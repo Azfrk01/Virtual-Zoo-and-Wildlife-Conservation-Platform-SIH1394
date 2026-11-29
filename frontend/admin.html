@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | WildSphere</title>
+    <link rel="stylesheet" href="./dist/styles.css">
+    <style>
+        body { background:#07110d; color:#e5eee7; font-family:Arial,sans-serif; }
+        .admin-card { background:#102019; border:1px solid #243c2e; border-radius:18px; padding:22px; }
+        .admin-input { width:100%; background:#0b1710; border:1px solid #314839; border-radius:10px; padding:11px 13px; color:#fff; outline:none; }
+        .admin-input:focus { border-color:#b7d3a5; }
+        .admin-btn { padding:9px 15px; border-radius:9px; font-weight:600; cursor:pointer; }
+        .admin-primary { background:#b7d3a5; color:#102016; }
+        .admin-secondary { border:1px solid #526b58; color:#dce9dd; }
+        .admin-danger { background:#7f2929; color:#fff; }
+        .admin-table th { text-align:left; padding:13px; color:#b7d3a5; font-size:12px; text-transform:uppercase; white-space:nowrap; }
+        .admin-table td { padding:13px; border-top:1px solid #243c2e; vertical-align:middle; }
+        .admin-table tr:hover { background:#14271b; }
+        .status-pill { padding:4px 9px; border-radius:20px; font-size:11px; background:#203c2b; color:#b7d3a5; }
+        .modal-bg:not(.hidden) { display:flex !important; }\n        .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:100; align-items:center; justify-content:center; padding:15px; display:none; }\n        .modal-bg.hidden { display:none !important; }
+        .modal-box { background:#102019; border:1px solid #38513e; border-radius:20px; width:100%; max-width:850px; max-height:90vh; overflow-y:auto; padding:24px; }\n        @media(max-width:640px){ .modal-box{padding:16px;max-height:94vh;} }
+    </style>
+</head>
+<body>
+
+<header class="border-b border-white/10 bg-[#07110d]">
+    <div class="max-w-7xl mx-auto px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+        <a href="index.html" class="text-xl font-bold text-[#b7d3a5]">WildSphere Admin</a>
+        <div class="flex gap-3 items-center">
+            <a href="index.html" class="admin-btn admin-secondary">View Website</a>
+            <a href="admin-users.html" class="admin-btn admin-secondary">User Management</a>
+            <button id="adminLogout" class="admin-btn admin-danger">Logout</button>
+        </div>
+    </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-5 py-8">
+    <section class="mb-8">
+        <p class="text-[#b7d3a5] uppercase tracking-widest text-xs mb-2">Management Panel</p>
+        <h1 class="text-3xl md:text-4xl font-bold">Admin Dashboard</h1>
+        <p class="text-gray-400 mt-2">Manage wildlife records and platform content.</p>
+    </section>
+
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <button id="animalsShortcut" class="admin-card text-left hover:border-[#b7d3a5] transition">
+            <div class="text-2xl mb-3">🦁</div>
+            <h3 class="font-bold text-lg">Animal Management</h3>
+            <p class="text-sm text-gray-400 mt-1">Add, edit, search and delete animal records.</p>
+        </button>
+        <button type="button" class="admin-card text-left opacity-80">
+            <div class="text-2xl mb-3">🌿</div>
+            <h3 class="font-bold text-lg">Conservation</h3>
+            <p class="text-sm text-gray-400 mt-1">Conservation content management — coming next.</p>
+        </button>
+        <button type="button" class="admin-card text-left opacity-80">
+            <div class="text-2xl mb-3">📚</div>
+            <h3 class="font-bold text-lg">Learning</h3>
+            <p class="text-sm text-gray-400 mt-1">Manage educational content and quizzes — coming next.</p>
+        </button>
+        <button type="button" class="admin-card text-left opacity-80">
+            <div class="text-2xl mb-3">👥</div>
+            <h3 class="font-bold text-lg">Users</h3>
+            <p class="text-sm text-gray-400 mt-1">User management — coming next.</p>
+        </button>
+    </section>
+
+    <div id="adminMessage" class="mb-5 text-sm"></div>
+
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="admin-card">
+            <p class="text-gray-400 text-sm">Total Animals</p>
+            <h2 id="totalAnimals" class="text-3xl font-bold mt-2">0</h2>
+        </div>
+        <div class="admin-card">
+            <p class="text-gray-400 text-sm">Featured Animals</p>
+            <h2 id="featuredAnimals" class="text-3xl font-bold mt-2">0</h2>
+        </div>
+        <div class="admin-card">
+            <p class="text-gray-400 text-sm">Extinct Species</p>
+            <h2 id="extinctAnimals" class="text-3xl font-bold mt-2">0</h2>
+        </div>
+        <div class="admin-card">
+            <p class="text-gray-400 text-sm">Categories</p>
+            <h2 id="animalCategories" class="text-3xl font-bold mt-2">0</h2>
+        </div>
+    </section>
+
+    <section id="animalManagementSection" class="admin-card">
+        <div class="flex flex-wrap justify-between items-center gap-4 mb-5">
+            <div>
+                <h2 class="text-2xl font-bold">Animal Management</h2>
+                <p class="text-gray-400 text-sm mt-1">Create, update and remove animal records.</p>
+            </div>
+            <button id="addAnimalButton" class="admin-btn admin-primary">+ Add Animal</button>
+        </div>
+
+        <div class="flex flex-wrap gap-3 mb-5">
+            <input id="animalSearch" class="admin-input max-w-md" placeholder="Search by name, category, habitat...">
+            <button id="refreshAnimals" class="admin-btn admin-secondary">Refresh</button>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="admin-table w-full text-sm">
+                <thead>
+                    <tr>
+                        <th>Animal</th>
+                        <th>Category</th>
+                        <th>Habitat</th>
+                        <th>Status</th>
+                        <th>Flags</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="animalsTable">
+                    <tr><td colspan="6" class="text-center text-gray-400 py-8">Loading animals...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div id="animalModal" class="modal-bg hidden">
+    <div class="modal-box">
+        <div class="flex justify-between items-center mb-6 gap-4">
+            <h2 id="modalTitle" class="text-2xl font-bold">Add Animal</h2>
+            <button id="closeModal" class="admin-btn admin-secondary">Close</button>
+        </div>
+
+        <form id="animalForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input type="hidden" id="animalId">
+
+            <div>
+                <label class="text-sm text-gray-300">Animal Name *</label>
+                <input id="animalName" class="admin-input mt-1" required>
+            </div>
+            <div>
+                <label class="text-sm text-gray-300">Scientific Name</label>
+                <input id="scientificName" class="admin-input mt-1">
+            </div>
+            <div>
+                <label class="text-sm text-gray-300">Category</label>
+                <input id="category" class="admin-input mt-1" placeholder="Mammal, Bird, Reptile...">
+            </div>
+            <div>
+                <label class="text-sm text-gray-300">Habitat</label>
+                <input id="habitat" class="admin-input mt-1">
+            </div>
+            <div>
+                <label class="text-sm text-gray-300">Region</label>
+                <input id="region" class="admin-input mt-1">
+            </div>
+            <div>
+                <label class="text-sm text-gray-300">Diet</label>
+                <input id="diet" class="admin-input mt-1">
+            </div>
+            <div>
+                <label class="text-sm text-gray-300">Conservation Status</label>
+                <input id="conservationStatus" class="admin-input mt-1" placeholder="Least Concern, Endangered...">
+            </div>
+            <div>
+                <label class="text-sm text-gray-300">Image URL</label>
+                <input id="imageUrl" class="admin-input mt-1">
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="text-sm text-gray-300">Description</label>
+                <textarea id="description" class="admin-input mt-1" rows="3"></textarea>
+            </div>
+            <div>
+                <label class="text-sm text-gray-300">Interesting Facts (one per line)</label>
+                <textarea id="interestingFacts" class="admin-input mt-1" rows="4"></textarea>
+            </div>
+            <div>
+                <label class="text-sm text-gray-300">Threats (one per line)</label>
+                <textarea id="threats" class="admin-input mt-1" rows="4"></textarea>
+            </div>
+            <div class="md:col-span-2">
+                <label class="text-sm text-gray-300">Conservation Actions (one per line)</label>
+                <textarea id="conservationActions" class="admin-input mt-1" rows="3"></textarea>
+            </div>
+
+            <div class="flex gap-6 md:col-span-2 flex-wrap">
+                <label class="flex gap-2 items-center"><input id="isExtinct" type="checkbox"> Extinct Species</label>
+                <label class="flex gap-2 items-center"><input id="isFeatured" type="checkbox"> Featured Animal</label>
+            </div>
+
+            <div class="md:col-span-2 flex justify-end gap-3 pt-3">
+                <button type="button" id="cancelForm" class="admin-btn admin-secondary">Cancel</button>
+                <button type="submit" class="admin-btn admin-primary" id="saveAnimalButton">Save Animal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="./src/api.js"></script>
+<script src="./src/admin.js"></script>
+<script src="src/wildlife-chatbot.js"></script>
+</body>
+</html>

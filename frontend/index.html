@@ -11,6 +11,17 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    body {
+        visibility: hidden;
+    }
+    html.authenticated body {
+        visibility: visible;
+    }
+</style>
+<script src="./src/auth-guard.js"></script>
+
 </head>
 <body>
 
@@ -29,13 +40,13 @@
             </a>
 
             <div class="hidden md:flex items-center gap-8 text-sm">
-                <a class="nav-link" href="explorer.html">Explore</a>
-                <a class="nav-link" href="habitats.html">Habitats</a>
-                <a class="nav-link" href="extinct.html">Lost Species</a>
-                <a class="nav-link" href="conservation.html">Conservation</a>
-                <a class="nav-link" href="learning.html">Learning</a>
-                <a href="account.html" class="nav-link">Account</a>
-            </div>
+<a href="explorer.html" class="nav-link">Explore</a>
+<a href="habitats.html" class="nav-link">Habitats</a>
+<a href="extinct.html" class="nav-link">Lost Species</a>
+<a href="conservation.html" class="nav-link">Conservation</a>
+<a href="learning.html" class="nav-link">Learning</a>
+<a href="account.html" class="nav-link">Account</a>
+</div>
 
             <div class="hidden md:flex items-center gap-3">
                 <a href="explorer.html" class="text-sm text-gray-300 hover:text-white">Discover</a>
@@ -401,7 +412,7 @@
                     <div>
                         <h3 class="font-semibold mb-4">Explore</h3>
                         <div class="flex flex-col gap-3 text-sm text-gray-400">
-                            <a href="explore.html" class="hover:text-white">Animals</a>
+                            <a href="explorer.html" class="hover:text-white">Animals</a>
                             <a href="habitats.html" class="hover:text-white">Habitats</a>
                             <a href="extinct.html" class="hover:text-white">Lost Species</a>
                             <a href="conservation.html" class="hover:text-white">Conservation</a>
@@ -453,7 +464,10 @@
     <!-- TOAST -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[110] hidden glass rounded-full px-6 py-4 text-sm shadow-xl">
     </div>
-
-    <script src="./src/app.js"></script>
+<script src="src/api.js"></script>
+<script src="src/app.js"></script>
+<script src="src/learning.js"></script>
+<script src="./src/profile-nav.js"></script>
+<script src="src/wildlife-chatbot.js"></script>
 </body>
 </html>

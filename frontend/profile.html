@@ -12,6 +12,17 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="./dist/styles.css">
+
+<style>
+    body {
+        visibility: hidden;
+    }
+    html.authenticated body {
+        visibility: visible;
+    }
+</style>
+<script src="./src/auth-guard.js"></script>
+
 </head>
 
 <body>
@@ -28,12 +39,14 @@
             </div>
         </a>
 
-        <div class="hidden md:flex items-center gap-7 text-sm">
-            <a href="explorer.html" class="nav-link">Explore</a>
-            <a href="habitats.html" class="nav-link">Habitats</a>
-            <a href="learning.html" class="nav-link">Learning</a>
-            <a href="conservation.html" class="nav-link">Conservation</a>
-        </div>
+        <div class="hidden md:flex items-center gap-8 text-sm">
+<a href="explorer.html" class="nav-link">Explore</a>
+<a href="habitats.html" class="nav-link">Habitats</a>
+<a href="extinct.html" class="nav-link">Lost Species</a>
+<a href="conservation.html" class="nav-link">Conservation</a>
+<a href="learning.html" class="nav-link">Learning</a>
+<a href="account.html" class="nav-link">Account</a>
+</div>
 
         <button id="logoutButton" class="btn-outline !px-4 !py-2 text-sm">
             Logout
@@ -104,6 +117,96 @@
 
         </div>
 
+    </section>
+
+
+    <!-- PROFILE SETTINGS -->
+    <section class="glass rounded-3xl p-6 md:p-8 mb-8">
+        <p class="eyebrow mb-2">Account settings</p>
+        <h2 class="text-3xl serif mb-6">Manage your account</h2>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+            <!-- CHANGE NAME -->
+            <form id="changeNameForm" class="space-y-4">
+                <h3 class="text-xl serif">Change your name</h3>
+
+                <div>
+                    <label for="newFullName" class="block text-sm text-gray-400 mb-2">
+                        Full name
+                    </label>
+                    <input
+                        id="newFullName"
+                        type="text"
+                        required
+                        maxlength="80"
+                        class="w-full rounded-xl bg-[#0b1711] border border-white/10 p-3 text-white"
+                        placeholder="Enter your name"
+                    >
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    Update name
+                </button>
+
+                <p id="nameUpdateMessage" class="text-sm"></p>
+            </form>
+
+            <!-- CHANGE PASSWORD -->
+            <form id="changePasswordForm" class="space-y-4">
+                <h3 class="text-xl serif">Change password</h3>
+
+                <div>
+                    <label for="currentPassword" class="block text-sm text-gray-400 mb-2">
+                        Current password
+                    </label>
+                    <input
+                        id="currentPassword"
+                        type="password"
+                        required
+                        autocomplete="current-password"
+                        class="w-full rounded-xl bg-[#0b1711] border border-white/10 p-3 text-white"
+                        placeholder="Current password"
+                    >
+                </div>
+
+                <div>
+                    <label for="newPassword" class="block text-sm text-gray-400 mb-2">
+                        New password (minimum 8 characters)
+                    </label>
+                    <input
+                        id="newPassword"
+                        type="password"
+                        required
+                        minlength="8"
+                        autocomplete="new-password"
+                        class="w-full rounded-xl bg-[#0b1711] border border-white/10 p-3 text-white"
+                        placeholder="New password"
+                    >
+                </div>
+
+                <div>
+                    <label for="confirmNewPassword" class="block text-sm text-gray-400 mb-2">
+                        Confirm new password
+                    </label>
+                    <input
+                        id="confirmNewPassword"
+                        type="password"
+                        required
+                        minlength="8"
+                        autocomplete="new-password"
+                        class="w-full rounded-xl bg-[#0b1711] border border-white/10 p-3 text-white"
+                        placeholder="Confirm new password"
+                    >
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    Change password
+                </button>
+
+                <p id="passwordUpdateMessage" class="text-sm"></p>
+            </form>
+        </div>
     </section>
 
     <!-- STATISTICS -->
@@ -214,7 +317,10 @@
 
 </main>
 
+<script src="./src/api.js"></script>
 <script src="./src/profile.js"></script>
 
+<script src="./src/profile-nav.js"></script>
+<script src="src/wildlife-chatbot.js"></script>
 </body>
 </html>

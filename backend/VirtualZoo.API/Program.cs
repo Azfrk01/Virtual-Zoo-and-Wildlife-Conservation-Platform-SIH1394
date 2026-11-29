@@ -1,33 +1,79 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using VirtualZoo.API.Services;
 using VirtualZoo.API.Data;
 using VirtualZoo.API.Configuration;
+using VirtualZoo.API.Services.Auth;
+
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddSingleton<MongoDbContext>();
-builder.Services.AddSingleton<MongoDbSeeder>();
+
 builder.Services.Configure<MongoDBSettings>(
     builder.Configuration.GetSection("MongoDB")
 );
 
+builder.Services.AddSingleton<MongoDbContext>();
+builder.Services.AddSingleton<MongoDbSeeder>();
 builder.Services.AddSingleton<MongoDbService>();
-// Add services to the container.
+builder.Services.AddSingleton<JwtService>();
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-var app = builder.Build();
-await app.Services
-    .GetRequiredService<MongoDbSeeder>()
-    .SeedAsync();
+var jwtKey = builder.Configuration["JWT:Key"];
 
-// Configure the HTTP request pipeline.
+if (string.IsNullOrWhiteSpace(jwtKey))
+{
+    throw new InvalidOperationException(
+        "JWT:Key is missing. Configure it using User Secrets or environment variables."
+    );
+}
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["JWT:Issuer"] ?? "WildSphereAPI",
+
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["JWT:Audience"] ?? "WildSphereUsers",
+
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtKey)
+            ),
+
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
+    });
+
+builder.Services.AddAuthorization();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("WildSphereFrontend", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
+var app = builder.Build();
+
+await app.Services.GetRequiredService<MongoDbSeeder>().SeedAsync();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+app.UseCors("WildSphereFrontend");
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

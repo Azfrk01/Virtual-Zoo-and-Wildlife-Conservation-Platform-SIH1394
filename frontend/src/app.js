@@ -59,7 +59,69 @@ const animals = [
         description: "Green sea turtles are marine reptiles that migrate long distances between feeding grounds and nesting beaches. Healthy seagrass ecosystems are vital to their survival.",
         image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?auto=format&fit=crop&w=900&q=85",
         tag: "Ocean traveller"
+    },
+
+    {
+        name: "Snow Leopard",
+        category: "Mammal",
+        scientific: "Panthera uncia",
+        habitat: "Central Asian Mountains",
+        status: "Vulnerable",
+        description: "Snow leopards are elusive mountain cats adapted to cold, rugged terrain. Their thick fur, wide paws and long tails help them survive in high-altitude habitats.",
+        image: "https://images.unsplash.com/photo-1518791841217-8f162f1e1131?auto=format&fit=crop&w=900&q=85",
+        tag: "Mountain ghost"
+    },
+    {
+        name: "Polar Bear",
+        category: "Mammal",
+        scientific: "Ursus maritimus",
+        habitat: "Arctic Sea Ice",
+        status: "Vulnerable",
+        description: "Polar bears are powerful Arctic predators that depend on sea ice to hunt seals. Rapid warming and shrinking ice are major threats to their survival.",
+        image: "https://images.unsplash.com/photo-1589656966895-2f33e7653819?auto=format&fit=crop&w=900&q=85",
+        tag: "Arctic survivor"
+    },
+    {
+        name: "Giraffe",
+        category: "Mammal",
+        scientific: "Giraffa camelopardalis",
+        habitat: "African Savanna",
+        status: "Vulnerable",
+        description: "Giraffes are the tallest land animals. Their long necks help them reach leaves high in trees, while their unique coat patterns help identify individuals.",
+        image: "https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=900&q=85",
+        tag: "Towering herbivore"
+    },
+    {
+        name: "Emperor Penguin",
+        category: "Bird",
+        scientific: "Aptenodytes forsteri",
+        habitat: "Antarctic Ice",
+        status: "Near Threatened",
+        description: "Emperor penguins are the largest penguin species. They breed during the Antarctic winter and rely on stable sea ice for their life cycle.",
+        image: "https://images.unsplash.com/photo-1551986782-d0169b3f8fa7?auto=format&fit=crop&w=900&q=85",
+        tag: "Ice specialist"
+    },
+    {
+        name: "Saltwater Crocodile",
+        category: "Reptile",
+        scientific: "Crocodylus porosus",
+        habitat: "Mangroves & Estuaries",
+        status: "Least Concern",
+        description: "Saltwater crocodiles are the largest living reptiles. They inhabit coastal wetlands, rivers and estuaries and are important apex predators.",
+        image: "https://images.unsplash.com/photo-1535591273668-578e31182c4f?auto=format&fit=crop&w=900&q=85",
+        tag: "Ancient predator"
+    },
+    {
+        name: "Orangutan",
+        category: "Mammal",
+        scientific: "Pongo",
+        habitat: "Southeast Asian Rainforests",
+        status: "Critically Endangered",
+        description: "Orangutans are highly intelligent great apes that spend much of their lives in trees. Habitat loss from forest conversion is a major threat to wild populations.",
+        image: "https://images.unsplash.com/photo-1564315368635-8e6e3f1d0c3a?auto=format&fit=crop&w=900&q=85",
+        tag: "Forest intelligence"
     }
+
 ];
 
 const animalGrid = document.getElementById("animalGrid");
@@ -68,6 +130,8 @@ const noAnimals = document.getElementById("noAnimals");
 const filterButtons = document.querySelectorAll(".filter-btn");
 
 let activeFilter = "All";
+
+if (animalGrid) {
 
 function createAnimalCard(animal, index) {
     return `
@@ -222,23 +286,29 @@ document.addEventListener("keydown", event => {
     }
 });
 
+}
+
 // Mobile navigation
 const menuButton = document.getElementById("menuButton");
 const mobileMenu = document.getElementById("mobileMenu");
 
-menuButton.addEventListener("click", () => {
-    mobileMenu.classList.toggle("open");
-});
-
-mobileMenu.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", () => {
-        mobileMenu.classList.remove("open");
+if (menuButton && mobileMenu) {
+    menuButton.addEventListener("click", () => {
+        mobileMenu.classList.toggle("open");
     });
-});
+
+    mobileMenu.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", () => {
+            mobileMenu.classList.remove("open");
+        });
+    });
+}
 
 // Toast messages
 function showToast(message) {
     const toast = document.getElementById("toast");
+
+    if (!toast) return;
 
     toast.textContent = message;
     toast.classList.remove("hidden");
@@ -251,13 +321,21 @@ function showToast(message) {
 }
 
 // Placeholder actions until we build real quiz and extinct species pages
-document.getElementById("quizButton").addEventListener("click", () => {
-    showToast("Wildlife Quiz is coming in our next development phase!");
-});
+const quizButton = document.getElementById("quizButton");
 
-document.getElementById("extinctButton").addEventListener("click", () => {
-    showToast("Extinct Species Explorer will be built soon!");
-});
+if (quizButton) {
+    quizButton.addEventListener("click", () => {
+        window.location.href = "learning.html";
+    });
+}
+
+const extinctButton = document.getElementById("extinctButton");
+
+if (extinctButton) {
+    extinctButton.addEventListener("click", () => {
+        window.location.href = "extinct.html";
+    });
+}
 
 // Initial render
 renderAnimals();

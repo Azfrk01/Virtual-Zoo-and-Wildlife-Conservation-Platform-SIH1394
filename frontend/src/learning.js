@@ -690,6 +690,9 @@ document.getElementById("learningEmptyReset")
 // =========================================
 
 // Quiz state
+// =========================================
+// QUIZ SYSTEM - API INTEGRATED
+// =========================================
 
 const quizState = {
     questions: [],
@@ -698,10 +701,9 @@ const quizState = {
     correct: 0,
     incorrect: 0,
     answered: false,
-    selectedAnswer: null
+    selectedAnswer: null,
+    category: "General"
 };
-
-// Quiz DOM
 
 const quizStart = document.getElementById("quizStart");
 const quizGame = document.getElementById("quizGame");
@@ -716,16 +718,11 @@ const quizOptions = document.getElementById("quizOptions");
 const quizFeedback = document.getElementById("quizFeedback");
 const quizNext = document.getElementById("quizNext");
 
-// -----------------------------------------
-// SHUFFLE ARRAY
-// -----------------------------------------
-
 function shuffleArray(array) {
     const result = [...array];
 
     for (let i = result.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-
         [result[i], result[j]] = [result[j], result[i]];
     }
 
@@ -733,27 +730,55 @@ function shuffleArray(array) {
 }
 
 // -----------------------------------------
-// START QUIZ
+// START QUIZ FROM DATABASE
 // -----------------------------------------
 
-function startQuiz() {
-    quizState.questions = shuffleArray(wildlifeQuizQuestions).map(question => ({
-        ...question,
-        options: shuffleArray(question.options)
-    }));
-
-    quizState.currentIndex = 0;
-    quizState.score = 0;
-    quizState.correct = 0;
-    quizState.incorrect = 0;
-    quizState.answered = false;
-    quizState.selectedAnswer = null;
-
+async function startQuiz() {
     quizStart.classList.add("hidden");
     quizResults.classList.add("hidden");
     quizGame.classList.remove("hidden");
 
-    renderQuizQuestion();
+    quizQuestion.textContent = "Loading quiz questions...";
+    quizOptions.innerHTML = "";
+    quizFeedback.classList.add("hidden");
+
+    try {
+        const result = await API.request("/api/learning/questions?count=20");
+
+        if (!result.data || result.data.length === 0) {
+            throw new Error("No quiz questions are currently available.");
+        }
+
+        quizState.questions = result.data.map(question => {
+            const options = question.options.map((option, index) => ({
+                text: option,
+                originalIndex: index
+            }));
+
+            return {
+                id: question.id,
+                category: question.category,
+                question: question.question,
+                options: shuffleArray(options),
+                relatedAnimal: question.relatedAnimal
+            };
+        });
+
+        quizState.currentIndex = 0;
+        quizState.score = 0;
+        quizState.correct = 0;
+        quizState.incorrect = 0;
+        quizState.answered = false;
+        quizState.selectedAnswer = null;
+
+        renderQuizQuestion();
+
+    } catch (error) {
+        quizGame.classList.add("hidden");
+        quizStart.classList.remove("hidden");
+
+        alert("Could not load quiz: " + error.message);
+    }
 }
 
 // -----------------------------------------
@@ -783,96 +808,139 @@ function renderQuizQuestion() {
     quizNext.classList.add("hidden");
 
     quizOptions.innerHTML = question.options.map((option, index) => `
-        <button class="quiz-option" data-answer="${option}">
+        <button class="quiz-option" data-option-index="${index}">
             <span class="quiz-option-letter">
                 ${String.fromCharCode(65 + index)}
             </span>
-
-            <span>${option}</span>
+            <span>${option.text}</span>
         </button>
     `).join("");
 
     quizOptions.querySelectorAll(".quiz-option").forEach(button => {
         button.addEventListener("click", () => {
-            selectQuizAnswer(button.dataset.answer);
+            const selectedOption = question.options[
+                Number(button.dataset.optionIndex)
+            ];
+
+            selectQuizAnswer(selectedOption);
         });
     });
 }
 
 // -----------------------------------------
-// SELECT ANSWER
+// CHECK ANSWER USING BACKEND
 // -----------------------------------------
 
-function selectQuizAnswer(selected) {
+async function selectQuizAnswer(selectedOption) {
     if (quizState.answered) return;
 
     quizState.answered = true;
-    quizState.selectedAnswer = selected;
+    quizState.selectedAnswer = selectedOption;
 
     const question = quizState.questions[quizState.currentIndex];
-    const correctAnswer = question.answer;
-
-    const isCorrect = selected === correctAnswer;
-
-    if (isCorrect) {
-        quizState.score++;
-        quizState.correct++;
-    } else {
-        quizState.incorrect++;
-    }
-
-    quizScoreText.textContent = `Score: ${quizState.score}`;
 
     quizOptions.querySelectorAll(".quiz-option").forEach(button => {
-        const option = button.dataset.answer;
-
         button.disabled = true;
-
-        if (option === correctAnswer) {
-            button.classList.add("correct");
-        }
-
-        if (option === selected && !isCorrect) {
-            button.classList.add("incorrect");
-        }
     });
 
     quizFeedback.classList.remove("hidden");
+    quizFeedback.innerHTML = `
+        <p class="text-gray-300">Checking answer...</p>
+    `;
 
-    if (isCorrect) {
-        quizFeedback.classList.add("quiz-feedback-correct");
+    try {
+        const result = await API.request("/api/learning/answer", {
+            method: "POST",
+            body: JSON.stringify({
+                questionId: question.id,
+                selectedAnswerIndex: selectedOption.originalIndex
+            })
+        });
+
+        const isCorrect = result.correct;
+
+        if (isCorrect) {
+            quizState.score++;
+            quizState.correct++;
+        } else {
+            quizState.incorrect++;
+        }
+
+        quizScoreText.textContent = `Score: ${quizState.score}`;
+
+        quizOptions.querySelectorAll(".quiz-option").forEach(button => {
+            const option = question.options[
+                Number(button.dataset.optionIndex)
+            ];
+
+            if (option.originalIndex === result.correctAnswerIndex) {
+                button.classList.add("correct");
+            }
+
+            if (
+                option.originalIndex === selectedOption.originalIndex &&
+                !isCorrect
+            ) {
+                button.classList.add("incorrect");
+            }
+        });
+
+        quizFeedback.className = "mt-6 rounded-2xl p-5";
+
+        if (isCorrect) {
+            quizFeedback.classList.add("quiz-feedback-correct");
+
+            quizFeedback.innerHTML = `
+                <p class="font-semibold text-green-300 mb-2">
+                    Correct answer!
+                </p>
+                <p class="text-sm text-gray-300 leading-7">
+                    ${result.explanation || ""}
+                </p>
+            `;
+        } else {
+            quizFeedback.classList.add("quiz-feedback-incorrect");
+
+            const correctOption = question.options.find(
+                option => option.originalIndex === result.correctAnswerIndex
+            );
+
+            quizFeedback.innerHTML = `
+                <p class="font-semibold text-red-300 mb-2">
+                    Not quite!
+                </p>
+                <p class="text-sm text-gray-300 mb-2">
+                    Correct answer:
+                    <strong>${correctOption?.text || ""}</strong>
+                </p>
+                <p class="text-sm text-gray-300 leading-7">
+                    ${result.explanation || ""}
+                </p>
+            `;
+        }
+
+        quizNext.classList.remove("hidden");
+
+        quizNext.textContent =
+            quizState.currentIndex === quizState.questions.length - 1
+                ? "View results →"
+                : "Next question →";
+
+    } catch (error) {
+        quizState.answered = false;
+
+        quizFeedback.className = "mt-6 rounded-2xl p-5";
         quizFeedback.innerHTML = `
-            <p class="font-semibold text-green-300 mb-2">
-                Correct answer!
-            </p>
-
-            <p class="text-sm text-gray-300 leading-7">
-                ${question.explanation}
+            <p class="text-red-300">
+                Could not check your answer. Please try again.
             </p>
         `;
-    } else {
-        quizFeedback.classList.add("quiz-feedback-incorrect");
-        quizFeedback.innerHTML = `
-            <p class="font-semibold text-red-300 mb-2">
-                Not quite!
-            </p>
 
-            <p class="text-sm text-gray-300 mb-2">
-                Correct answer: <strong>${correctAnswer}</strong>
-            </p>
+        quizOptions.querySelectorAll(".quiz-option").forEach(button => {
+            button.disabled = false;
+        });
 
-            <p class="text-sm text-gray-300 leading-7">
-                ${question.explanation}
-            </p>
-        `;
-    }
-
-    quizNext.classList.remove("hidden");
-
-    if (quizState.currentIndex === quizState.questions.length - 1) {
-        quizNext.textContent = "View results →";
-    } else {
-        quizNext.textContent = "Next question →";
+        console.error(error);
     }
 }
 
@@ -892,10 +960,36 @@ function nextQuizQuestion() {
 }
 
 // -----------------------------------------
-// QUIZ RESULTS
+// SAVE RESULT TO MONGODB
 // -----------------------------------------
 
-function showQuizResults() {
+async function saveQuizResult() {
+    if (!API.token()) {
+        return false;
+    }
+
+    try {
+        await API.request("/api/learning/results", {
+            method: "POST",
+            body: JSON.stringify({
+                quizCategory: "Wildlife",
+                totalQuestions: quizState.questions.length,
+                correctAnswers: quizState.correct
+            })
+        });
+
+        return true;
+    } catch (error) {
+        console.error("Quiz result could not be saved:", error);
+        return false;
+    }
+}
+
+// -----------------------------------------
+// DISPLAY RESULTS
+// -----------------------------------------
+
+async function showQuizResults() {
     const total = quizState.questions.length;
     const percentage = Math.round((quizState.score / total) * 100);
 
@@ -950,6 +1044,17 @@ function showQuizResults() {
             <span class="quiz-result-stat-label">Total questions</span>
         </div>
     `;
+
+    const saved = await saveQuizResult();
+
+    const saveMessage = document.getElementById("quizSaveMessage");
+
+    if (saveMessage) {
+        saveMessage.textContent = API.token()
+            ? (saved ? "Your quiz score has been saved to your account." :
+                "Quiz completed, but the score could not be saved.")
+            : "Log in to save your quiz score to your profile.";
+    }
 }
 
 // -----------------------------------------
@@ -965,7 +1070,7 @@ function restartQuiz() {
 }
 
 // -----------------------------------------
-// QUIZ EVENTS
+// EVENT LISTENERS
 // -----------------------------------------
 
 document.getElementById("startQuiz")
@@ -984,4 +1089,4 @@ renderLearningCategoryButtons();
 renderLearningContent();
 renderLearningVideos();
 
-console.log("WildSphere Learning Center initialized.");
+console.log("WildSphere Learning Center initialized with API.");

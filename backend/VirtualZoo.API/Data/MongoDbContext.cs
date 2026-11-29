@@ -40,5 +40,9 @@ namespace VirtualZoo.API.Data
 
         public IMongoCollection<EducationalVideo> EducationalVideos =>
             _database.GetCollection<EducationalVideo>("EducationalVideos");
+
+        public IMongoCollection<SavedHabitat> SavedHabitats =>
+            _database.GetCollection<SavedHabitat>("SavedHabitats");
+
     }
 }

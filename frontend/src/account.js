@@ -1,8 +1,4 @@
-
-/* =========================================
-   WILDSphere ACCOUNT SYSTEM
-   FRONTEND DEMO ONLY
-========================================= */
+console.log("WildSphere account initialized.");
 
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
@@ -10,68 +6,11 @@ const registerForm = document.getElementById("registerForm");
 const loginTab = document.getElementById("loginTab");
 const registerTab = document.getElementById("registerTab");
 
+const switchToRegister = document.getElementById("switchToRegister");
+const switchToLogin = document.getElementById("switchToLogin");
+
 const loginMessage = document.getElementById("loginMessage");
 const registerMessage = document.getElementById("registerMessage");
-
-// Demo local storage keys
-
-const USERS_KEY = "wildsphere_demo_users";
-const CURRENT_USER_KEY = "wildsphere_current_user";
-
-// -----------------------------------------
-// STORAGE HELPERS
-// -----------------------------------------
-
-function getUsers() {
-    try {
-        return JSON.parse(localStorage.getItem(USERS_KEY)) || [];
-    } catch {
-        return [];
-    }
-}
-
-function saveUsers(users) {
-    localStorage.setItem(USERS_KEY, JSON.stringify(users));
-}
-
-function getCurrentUser() {
-    try {
-        return JSON.parse(localStorage.getItem(CURRENT_USER_KEY));
-    } catch {
-        return null;
-    }
-}
-
-function setCurrentUser(user) {
-    const safeUser = {
-        id: user.id,
-        name: user.name,
-        email: user.email
-    };
-
-    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(safeUser));
-}
-
-// -----------------------------------------
-// MESSAGE HELPER
-// -----------------------------------------
-
-function showMessage(element, message, type) {
-    element.textContent = message;
-    element.className = `account-message ${type}`;
-}
-
-function clearMessages() {
-    loginMessage.textContent = "";
-    registerMessage.textContent = "";
-
-    loginMessage.className = "account-message";
-    registerMessage.className = "account-message";
-}
-
-// -----------------------------------------
-// FORM SWITCHING
-// -----------------------------------------
 
 function showLogin() {
     loginForm.classList.remove("hidden");
@@ -80,7 +19,8 @@ function showLogin() {
     loginTab.classList.add("active");
     registerTab.classList.remove("active");
 
-    clearMessages();
+    loginMessage.textContent = "";
+    registerMessage.textContent = "";
 }
 
 function showRegister() {
@@ -90,160 +30,139 @@ function showRegister() {
     registerTab.classList.add("active");
     loginTab.classList.remove("active");
 
-    clearMessages();
+    loginMessage.textContent = "";
+    registerMessage.textContent = "";
+}
+
+function showMessage(element, message, success = false) {
+    element.textContent = message;
+    element.style.color = success ? "#b7d3a5" : "#fca5a5";
+}
+
+function saveSession(data) {
+    if (!data || !data.token || !data.user) {
+        throw new Error("Authentication response is incomplete.");
+    }
+
+    API.saveAuth(data);
 }
 
 loginTab.addEventListener("click", showLogin);
 registerTab.addEventListener("click", showRegister);
 
-document.getElementById("switchToRegister")
-    .addEventListener("click", showRegister);
+switchToRegister.addEventListener("click", showRegister);
+switchToLogin.addEventListener("click", showLogin);
 
-document.getElementById("switchToLogin")
-    .addEventListener("click", showLogin);
+// ROLE-BASED REDIRECTION
+function redirectAfterLogin(user) {
+    const role = String(user?.role || "").toLowerCase();
 
-// -----------------------------------------
-// REGISTER
-// -----------------------------------------
-
-registerForm.addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const name = document.getElementById("registerName")
-        .value.trim();
-
-    const email = document.getElementById("registerEmail")
-        .value.trim().toLowerCase();
-
-    const password = document.getElementById("registerPassword")
-        .value;
-
-    const confirmPassword = document.getElementById("confirmPassword")
-        .value;
-
-    if (name.length < 2) {
-        showMessage(
-            registerMessage,
-            "Please enter a valid name.",
-            "error"
-        );
-        return;
+    if (role === "admin") {
+        window.location.href = "admin.html";
+    } else {
+        window.location.href = "index.html";
     }
-
-    if (password.length < 6) {
-        showMessage(
-            registerMessage,
-            "Password must contain at least 6 characters.",
-            "error"
-        );
-        return;
-    }
-
-    if (password !== confirmPassword) {
-        showMessage(
-            registerMessage,
-            "Passwords do not match.",
-            "error"
-        );
-        return;
-    }
-
-    const users = getUsers();
-
-    const existingUser = users.find(user => user.email === email);
-
-    if (existingUser) {
-        showMessage(
-            registerMessage,
-            "This email is already registered. Please login.",
-            "error"
-        );
-        return;
-    }
-
-    const newUser = {
-        id: crypto.randomUUID(),
-        name: name,
-        email: email,
-
-        // Demo-only storage. Do not use for production.
-        password: password,
-
-        favorites: [],
-        savedHabitats: [],
-        quizHistory: [],
-        createdAt: new Date().toISOString()
-    };
-
-    users.push(newUser);
-    saveUsers(users);
-
-    setCurrentUser(newUser);
-
-    showMessage(
-        registerMessage,
-        "Account created successfully! Opening your profile...",
-        "success"
-    );
-
-    setTimeout(() => {
-        window.location.href = "profile.html";
-    }, 800);
-});
-
-// -----------------------------------------
-// LOGIN
-// -----------------------------------------
-
-loginForm.addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const email = document.getElementById("loginEmail")
-        .value.trim().toLowerCase();
-
-    const password = document.getElementById("loginPassword")
-        .value;
-
-    const users = getUsers();
-
-    const user = users.find(
-        item => item.email === email && item.password === password
-    );
-
-    if (!user) {
-        showMessage(
-            loginMessage,
-            "Invalid email or password. Please try again.",
-            "error"
-        );
-        return;
-    }
-
-    setCurrentUser(user);
-
-    showMessage(
-        loginMessage,
-        "Login successful! Opening your profile...",
-        "success"
-    );
-
-    setTimeout(() => {
-        window.location.href = "profile.html";
-    }, 800);
-});
-
-// -----------------------------------------
-// IF USER IS ALREADY LOGGED IN
-// -----------------------------------------
-
-const currentUser = getCurrentUser();
-
-if (currentUser) {
-    showMessage(
-        loginMessage,
-        `Welcome back, ${currentUser.name}! You are already logged in.`,
-        "success"
-    );
 }
 
-console.log("WildSphere demo account system initialized.");
+// LOGIN
+loginForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    const button = loginForm.querySelector('button[type="submit"]');
+
+    button.disabled = true;
+    button.textContent = "Signing in...";
+    showMessage(loginMessage, "");
+
+    try {
+        const result = await API.request("/api/auth/login", {
+            method: "POST",
+            body: JSON.stringify({
+                email: email,
+                password: password
+            })
+        });
+
+        saveSession(result);
+
+        showMessage(loginMessage, "Login successful! Redirecting...", true);
+
+        setTimeout(() => {
+            redirectAfterLogin(result.user);
+        }, 700);
+
+    } catch (error) {
+        showMessage(loginMessage, error.message || "Login failed.");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Login →";
+    }
+});
+
+// REGISTER
+registerForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const fullName = document.getElementById("registerName").value.trim();
+    const email = document.getElementById("registerEmail").value.trim();
+    const password = document.getElementById("registerPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    const button = registerForm.querySelector('button[type="submit"]');
+
+    if (password !== confirmPassword) {
+        showMessage(registerMessage, "Passwords do not match.");
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Creating account...";
+    showMessage(registerMessage, "");
+
+    try {
+        const result = await API.request("/api/auth/register", {
+            method: "POST",
+            body: JSON.stringify({
+                fullName: fullName,
+                email: email,
+                password: password
+            })
+        });
+
+        // Registration may return an authentication token directly.
+        if (result.token && result.user) {
+            saveSession(result);
+
+            showMessage(registerMessage, "Account created! Redirecting...", true);
+
+            setTimeout(() => {
+                redirectAfterLogin(result.user);
+            }, 700);
+        } else {
+            showMessage(
+                registerMessage,
+                "Account created successfully. Please log in.",
+                true
+            );
+
+            registerForm.reset();
+            showLogin();
+
+            document.getElementById("loginEmail").value = email;
+        }
+
+    } catch (error) {
+        showMessage(registerMessage, error.message || "Registration failed.");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Create account →";
+    }
+});
+
+// If already logged in, redirect according to role.
+if (API.token()) {
+    redirectAfterLogin(API.user());
+}

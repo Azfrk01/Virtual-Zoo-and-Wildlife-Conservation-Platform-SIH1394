@@ -202,12 +202,58 @@ function getFilteredHabitats() {
 }
 
 // ------------------------------
+
+// Saved habitats
+let savedHabitatNames = [];
+
+async function loadSavedHabitats() {
+    try {
+        const response = await API.request("/api/saved-habitats");
+        savedHabitatNames = (response.data || []).map(item => item.habitatName);
+        renderHabitats();
+    } catch (error) {
+        console.error("Could not load saved habitats:", error);
+    }
+}
+
+async function toggleSavedHabitat(name) {
+    const isSaved = savedHabitatNames.includes(name);
+
+    try {
+        if (isSaved) {
+            await API.request("/api/saved-habitats/" + encodeURIComponent(name), {
+                method: "DELETE"
+            });
+            savedHabitatNames = savedHabitatNames.filter(item => item !== name);
+        } else {
+            await API.request("/api/saved-habitats", {
+                method: "POST",
+                body: JSON.stringify({ habitatName: name })
+            });
+            savedHabitatNames.push(name);
+        }
+
+        renderHabitats();
+    } catch (error) {
+        console.error(error);
+        alert("Unable to save habitat. Please login and try again.");
+    }
+}
+
 // RENDER HABITAT CARD
 // ------------------------------
 
 function renderHabitatCard(habitat) {
     return `
-        <article class="habitat-card" data-habitat="${habitat.id}">
+        <article class="habitat-card relative" data-habitat="${habitat.id}">
+            <button
+                type="button"
+                class="absolute right-4 top-4 z-[100] rounded-full border border-white/40 bg-black/75 px-4 py-2 text-sm font-semibold text-white shadow-lg cursor-pointer"
+                data-save-habitat="${habitat.name}"
+            >
+                ${savedHabitatNames.includes(habitat.name) ? "♥ Saved" : "♡ Save"}
+            </button>
+
             <img
                 class="habitat-card-image"
                 src="${habitat.image}"
@@ -236,6 +282,7 @@ function renderHabitatCard(habitat) {
                     <span>Explore ecosystem</span>
                     <span>↗</span>
                 </div>
+
             </div>
         </article>
     `;
@@ -257,7 +304,17 @@ function renderHabitats() {
     habitatGrid.classList.toggle("hidden", filtered.length === 0);
 
     document.querySelectorAll("[data-habitat]").forEach(card => {
-        card.addEventListener("click", () => {
+        const saveButton = card.querySelector("[data-save-habitat]");
+
+        if (saveButton) {
+            saveButton.addEventListener("click", async event => {
+                event.stopPropagation();
+                await toggleSavedHabitat(saveButton.dataset.saveHabitat);
+            });
+        }
+
+        card.addEventListener("click", event => {
+            if (event.target.closest("[data-save-habitat]")) return;
             openHabitatDetails(Number(card.dataset.habitat));
         });
     });
@@ -362,6 +419,6 @@ document.getElementById("habitatReset").addEventListener("click", () => {
 });
 
 // INITIALISE
-renderHabitats();
+loadSavedHabitats();
 
 console.log("WildSphere Habitat Explorer initialized.");

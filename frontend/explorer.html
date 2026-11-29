@@ -9,6 +9,17 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./dist/styles.css">
+
+<style>
+    body {
+        visibility: hidden;
+    }
+    html.authenticated body {
+        visibility: visible;
+    }
+</style>
+<script src="./src/auth-guard.js"></script>
+
 </head>
 <body>
 
@@ -23,12 +34,13 @@
         </a>
 
         <div class="hidden md:flex items-center gap-8 text-sm">
-            <a href="explorer.html" class="text-[#b7d3a5]">Explore</a>
-            <a href="habitats.html" class="nav-link">Habitats</a>
-            <a href="conservation.html" class="nav-link">Conservation</a>
-            <a href="learning.html" class="nav-link">Learning</a>
-            <a href="account.html" class="nav-link">Account</a>
-        </div>
+<a href="explorer.html" class="text-[#b7d3a5]">Explore</a>
+<a href="habitats.html" class="nav-link">Habitats</a>
+<a href="extinct.html" class="nav-link">Lost Species</a>
+<a href="conservation.html" class="nav-link">Conservation</a>
+<a href="learning.html" class="nav-link">Learning</a>
+<a href="account.html" class="nav-link">Account</a>
+</div>
 
         <a href="index.html" class="btn-primary !py-2.5 !px-5 !text-sm">
             Home ↗
@@ -211,7 +223,10 @@
         </div>
     </div>
 </div>
+<script src="src/api.js"></script>
 
 <script src="./src/explorer.js"></script>
+<script src="./src/profile-nav.js"></script>
+<script src="src/wildlife-chatbot.js"></script>
 </body>
 </html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin User Management | WildSphere</title>
+<link rel="stylesheet" href="./dist/styles.css">
+<style>
+body{background:#07110d;color:#e5eee7;font-family:Arial,sans-serif}
+.card{background:#102019;border:1px solid #243c2e;border-radius:18px;padding:22px}
+.input{width:100%;background:#0b1710;border:1px solid #314839;border-radius:10px;padding:11px;color:white}
+.btn{padding:9px 13px;border-radius:9px;font-weight:600;cursor:pointer}
+.green{background:#b7d3a5;color:#102016}
+.outline{border:1px solid #526b58;color:#dce9dd}
+.red{background:#7f2929;color:white}
+table th{text-align:left;color:#b7d3a5;padding:13px;font-size:12px;text-transform:uppercase;white-space:nowrap}
+table td{padding:13px;border-top:1px solid #243c2e;vertical-align:middle}
+</style>
+</head>
+<body>
+<header class="border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-5 py-4 flex flex-wrap justify-between items-center gap-3">
+        <h1 class="text-xl font-bold text-[#b7d3a5]">WildSphere Admin · User Management</h1>
+        <div class="flex gap-2">
+            <a href="admin.html" class="btn outline">Admin Dashboard</a>
+            <a href="index.html" class="btn outline">Website Home</a>
+            <button id="logout" class="btn red">Logout</button>
+        </div>
+    </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-5 py-8">
+    <div class="mb-7">
+        <p class="text-[#b7d3a5] uppercase tracking-widest text-xs mb-2">Admin profile & controls</p>
+        <h2 class="text-3xl font-bold">User Management</h2>
+        <p class="text-gray-400 mt-2">Manage registered accounts, administrator roles and account access.</p>
+    </div>
+
+    <div id="message" class="mb-5 text-sm"></div>
+
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
+        <div class="card"><p class="text-gray-400 text-sm">Total Users</p><h3 id="total" class="text-3xl mt-2 font-bold">—</h3></div>
+        <div class="card"><p class="text-gray-400 text-sm">Administrators</p><h3 id="admins" class="text-3xl mt-2 font-bold">—</h3></div>
+        <div class="card"><p class="text-gray-400 text-sm">Regular Users</p><h3 id="users" class="text-3xl mt-2 font-bold">—</h3></div>
+        <div class="card"><p class="text-gray-400 text-sm">Active Accounts</p><h3 id="active" class="text-3xl mt-2 font-bold">—</h3></div>
+    </section>
+
+    <section class="card">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+            <h3 class="text-xl font-bold">Registered Accounts</h3>
+            <div class="flex gap-2 flex-wrap">
+                <input id="search" class="input max-w-xs" placeholder="Search name/email...">
+                <button id="refresh" class="btn outline">Refresh</button>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Registered</th><th>Actions</th></tr></thead>
+                <tbody id="userTable"><tr><td colspan="6" class="text-center py-8 text-gray-400">Loading users...</td></tr></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script src="./src/api.js"></script>
+<script src="./src/admin-users.js"></script>
+<script src="src/wildlife-chatbot.js"></script>
+</body>
+</html>
