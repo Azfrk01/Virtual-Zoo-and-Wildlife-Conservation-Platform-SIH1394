@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700">
+  <rect width="1200" height="700" fill="#15251b"/>
+  <circle cx="600" cy="310" r="145" fill="#233c2c"/>
+  <path d="M600 420 C510 330 520 220 600 165 C680 220 690 330 600 420Z" fill="#58785c"/>
+  <path d="M600 420 C700 330 770 260 760 180 C670 210 620 310 600 420Z" fill="#75936e"/>
+  <path d="M600 420 C500 360 430 310 440 235 C525 260 580 340 600 420Z" fill="#45664a"/>
+  <path d="M600 420 L600 170" stroke="#c3d4b4" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <text x="600" y="535" fill="#d6e2d0" font-family="Arial,sans-serif" font-size="42" text-anchor="middle">WildSphere Wildlife</text>
+  <text x="600" y="590" fill="#9fb59b" font-family="Arial,sans-serif" font-size="25" text-anchor="middle">Image unavailable</text>
+</svg>

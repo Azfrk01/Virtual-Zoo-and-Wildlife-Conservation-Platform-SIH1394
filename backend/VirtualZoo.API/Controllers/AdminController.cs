@@ -167,6 +167,13 @@ public class AdminController : ControllerBase
             ConservationStatus = request.ConservationStatus,
             ImageUrl = request.ImageUrl,
             Description = request.Description,
+            Lifespan = request.Lifespan,
+            Size = request.Size,
+            Weight = request.Weight,
+            GeographicRange = request.GeographicRange,
+            Behavior = request.Behavior,
+            Reproduction = request.Reproduction,
+            Adaptations = request.Adaptations,
             InterestingFacts = request.InterestingFacts ?? [],
             Threats = request.Threats ?? [],
             ConservationActions = request.ConservationActions ?? [],
@@ -215,6 +222,13 @@ public class AdminController : ControllerBase
             .Set(a => a.ConservationStatus, request.ConservationStatus)
             .Set(a => a.ImageUrl, request.ImageUrl)
             .Set(a => a.Description, request.Description)
+            .Set(a => a.Lifespan, request.Lifespan)
+            .Set(a => a.Size, request.Size)
+            .Set(a => a.Weight, request.Weight)
+            .Set(a => a.GeographicRange, request.GeographicRange)
+            .Set(a => a.Behavior, request.Behavior)
+            .Set(a => a.Reproduction, request.Reproduction)
+            .Set(a => a.Adaptations, request.Adaptations)
             .Set(a => a.InterestingFacts, request.InterestingFacts ?? [])
             .Set(a => a.Threats, request.Threats ?? [])
             .Set(a => a.ConservationActions, request.ConservationActions ?? [])
@@ -277,6 +291,13 @@ public class AnimalRequest
     public string ConservationStatus { get; set; } = "";
     public string ImageUrl { get; set; } = "";
     public string Description { get; set; } = "";
+    public string Lifespan { get; set; } = "";
+    public string Size { get; set; } = "";
+    public string Weight { get; set; } = "";
+    public string GeographicRange { get; set; } = "";
+    public string Behavior { get; set; } = "";
+    public string Reproduction { get; set; } = "";
+    public string Adaptations { get; set; } = "";
     public string[]? InterestingFacts { get; set; }
     public string[]? Threats { get; set; }
     public string[]? ConservationActions { get; set; }

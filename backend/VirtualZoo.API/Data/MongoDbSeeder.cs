@@ -27,27 +27,27 @@ namespace VirtualZoo.API.Data
 
         private async Task SeedAnimalsAsync()
         {
-            long count = await _context.Animals.CountDocumentsAsync(
-                FilterDefinition<Animal>.Empty);
-
-            if (count > 0)
-            {
-                Console.WriteLine("Animals already exist. Skipping seed.");
-                return;
-            }
-
             List<Animal> animals = new()
             {
                 new Animal
                 {
                     Name = "Bengal Tiger",
+                    ImageUrl = "./assets/animals/bengal-tiger.jpg",
                     ScientificName = "Panthera tigris tigris",
                     Category = "Mammal",
                     Habitat = "Tropical Forest",
                     Region = "India",
                     Diet = "Carnivore",
                     ConservationStatus = "Endangered",
-                    Description = "The Bengal tiger is a powerful wild cat known for its distinctive orange coat and black stripes.",
+                    Description = "The Bengal tiger (Panthera tigris tigris) is a large solitary predator native to the Indian subcontinent. Its orange coat, dark vertical stripes and powerful body provide camouflage in forests and grasslands. It plays an important ecological role by regulating populations of large herbivores and maintaining healthy ecosystems.",
+                    Lifespan = "Approximately 10–15 years in the wild; some individuals live longer in managed care.",
+                    Size = "Head and body approximately 2.7–3.1 m in large males including measurements commonly reported with the tail; females are smaller. Tail is around 0.9–1.1 m.",
+                    Weight = "Adult males commonly around 180–260 kg; females often around 100–160 kg. Values vary by region and individual.",
+                    GeographicRange = "India, with smaller populations or populations in neighbouring parts of Bangladesh, Nepal and Bhutan. Historically its range was wider across the Indian subcontinent.",
+                    Behavior = "Primarily solitary and territorial. Tigers use scent marks, scratches and vocalisations to communicate. They are generally most active during cooler hours and can swim well.",
+                    Reproduction = "Gestation is approximately 3.5 months. Litters usually contain 2–4 cubs. Cubs remain dependent on their mother for roughly 18–24 months.",
+                    Adaptations = "Stripe patterns camouflage individuals in vegetation; strong forelimbs and retractable claws help capture prey; keen hearing and night vision aid hunting; powerful swimming ability helps cross waterways.",
+
                     InterestingFacts = new[]
                     {
                         "Every tiger has a unique stripe pattern.",
@@ -70,13 +70,22 @@ namespace VirtualZoo.API.Data
                 new Animal
                 {
                     Name = "African Elephant",
+                    ImageUrl = "./assets/animals/african-elephant.jpg",
                     ScientificName = "Loxodonta africana",
                     Category = "Mammal",
                     Habitat = "Savanna",
                     Region = "Africa",
                     Diet = "Herbivore",
                     ConservationStatus = "Endangered",
-                    Description = "The African elephant is the largest living land animal and is known for its intelligence and social behavior.",
+                    Description = "The African savanna elephant (Loxodonta africana) is the largest living land animal. Its trunk combines the nose and upper lip and is used for breathing, smelling, drinking, grasping food and communication. Elephants are intelligent, highly social mammals that shape landscapes by feeding, moving seeds and creating pathways and water access.",
+                    Lifespan = "Often around 60–70 years in the wild, although lifespan varies with conditions.",
+                    Size = "Shoulder height commonly about 2.5–4 m; adult males are generally larger than females.",
+                    Weight = "Approximately 2,000–6,000 kg, depending on sex, age and population.",
+                    GeographicRange = "Sub-Saharan Africa, including savannas, woodlands and some forest-edge environments. Populations are fragmented across many countries.",
+                    Behavior = "Females and young live in family groups led by an experienced matriarch. Adult males often live alone or in bachelor groups. Elephants communicate through touch, visual signals, vocalisations and low-frequency sounds.",
+                    Reproduction = "Gestation is about 22 months, one of the longest among mammals. Usually one calf is born and receives care from its mother and other females in the family group.",
+                    Adaptations = "The trunk has many muscles and can perform delicate tasks; large ears help release heat; tusks assist in digging, lifting and defence; broad feet support heavy body weight.",
+
                     InterestingFacts = new[]
                     {
                         "Elephants communicate using low-frequency sounds.",
@@ -99,13 +108,22 @@ namespace VirtualZoo.API.Data
                 new Animal
                 {
                     Name = "Blue Whale",
+                    ImageUrl = "./assets/animals/blue-whale.jpg",
                     ScientificName = "Balaenoptera musculus",
                     Category = "Mammal",
                     Habitat = "Ocean",
                     Region = "Worldwide Oceans",
                     Diet = "Krill",
                     ConservationStatus = "Endangered",
-                    Description = "The blue whale is the largest animal known to have ever lived on Earth.",
+                    Description = "The blue whale (Balaenoptera musculus) is the largest animal known to have lived on Earth. This marine mammal is a baleen whale that feeds mainly on krill by taking in large volumes of water and filtering prey through baleen plates. Blue whales migrate between feeding and breeding areas, although migration patterns differ among populations.",
+                    Lifespan = "Estimated at roughly 80–90 years or more; precise estimates vary among populations and individuals.",
+                    Size = "Commonly around 24–30 m long; some individuals are longer. Females are generally larger than males.",
+                    Weight = "Often approximately 100–150 tonnes; very large individuals may exceed this range.",
+                    GeographicRange = "Found in oceans worldwide, with population-specific distribution and migration routes. They are absent from some regions and their seasonal movements vary.",
+                    Behavior = "Usually observed alone or in small, loosely associated groups. They communicate with low-frequency calls that can travel long distances underwater and may migrate seasonally.",
+                    Reproduction = "Gestation is approximately 10–12 months. Calves are born in warm or lower-latitude waters in many populations and nurse for several months.",
+                    Adaptations = "Baleen plates filter krill; expandable throat grooves allow large volumes of water to be engulfed; streamlined bodies aid long-distance swimming; thick blubber stores energy and insulates.",
+
                     InterestingFacts = new[]
                     {
                         "Blue whales can reach enormous lengths.",
@@ -129,13 +147,22 @@ namespace VirtualZoo.API.Data
                 new Animal
                 {
                     Name = "Red Panda",
+                    ImageUrl = "./assets/animals/red-panda.jpg",
                     ScientificName = "Ailurus fulgens",
                     Category = "Mammal",
                     Habitat = "Temperate Forest",
                     Region = "Himalayas",
                     Diet = "Omnivore",
                     ConservationStatus = "Endangered",
-                    Description = "The red panda is a small tree-dwelling mammal with reddish fur and a long bushy tail.",
+                    Description = "The red panda (Ailurus fulgens) is a small arboreal mammal native to the eastern Himalayas and nearby mountain forests. Despite its name, it is not closely related to the giant panda. It has reddish fur, a bushy ringed tail and a diet dominated by bamboo, supplemented by other plant material and occasional animal foods.",
+                    Lifespan = "Approximately 8–10 years in the wild; longer lifespans are possible in managed care.",
+                    Size = "Head and body approximately 50–65 cm; bushy tail approximately 30–50 cm.",
+                    Weight = "Typically around 3–6 kg, with variation by sex, age and population.",
+                    GeographicRange = "Temperate mountain forests of Nepal, India, Bhutan, Myanmar and China, within a fragmented range in the eastern Himalayas and adjoining regions.",
+                    Behavior = "Usually solitary and largely arboreal. Red pandas rest in trees, are often more active during cooler periods and use scent marking to communicate and maintain territories.",
+                    Reproduction = "Breeding usually occurs seasonally. Gestation is approximately 130 days, though delayed implantation can affect timing. A litter commonly contains 1–4 cubs, often born in a sheltered nest.",
+                    Adaptations = "Dense fur insulates against cold; a bushy tail provides balance and can wrap around the body for warmth; curved claws help climb; a wrist bone acts like a thumb for gripping bamboo.",
+
                     InterestingFacts = new[]
                     {
                         "Red pandas spend much of their time in trees.",
@@ -158,13 +185,22 @@ namespace VirtualZoo.API.Data
                 new Animal
                 {
                     Name = "Dodo",
+                    ImageUrl = "./assets/animals/dodo.jpg",
                     ScientificName = "Raphus cucullatus",
                     Category = "Bird",
                     Habitat = "Island Forest",
                     Region = "Mauritius",
                     Diet = "Omnivore",
                     ConservationStatus = "Extinct",
-                    Description = "The dodo was a flightless bird that lived on Mauritius and became extinct during the late seventeenth century.",
+                    Description = "The dodo (Raphus cucullatus) was a large flightless bird endemic to Mauritius, an island in the Indian Ocean. It evolved in an ecosystem with few terrestrial predators and became extinct during the late seventeenth century after human arrival brought hunting, habitat change and introduced animals. Its biology is reconstructed from historical accounts, remains and modern research.",
+                    Lifespan = "Unknown. Reliable measurements of lifespan in the wild are unavailable because the species is extinct.",
+                    Size = "Estimated roughly 1 m tall, though reconstructions and estimates vary.",
+                    Weight = "Historical and modern estimates vary widely; often estimated at approximately 10–20 kg, with uncertainty.",
+                    GeographicRange = "Mauritius only. The dodo was endemic to this Indian Ocean island.",
+                    Behavior = "A flightless terrestrial bird. Its precise diet, social behaviour and seasonal patterns are not fully known; evidence suggests it used forest and other island habitats.",
+                    Reproduction = "Details are uncertain. Like other birds, it laid eggs, but dependable information on clutch size, nesting behaviour and breeding season is limited.",
+                    Adaptations = "Flightlessness was possible in an island environment with limited terrestrial predators. Strong legs supported walking and foraging; its large bill and body form are known mainly from skeletal remains and historical descriptions.",
+
                     InterestingFacts = new[]
                     {
                         "The dodo lived only on Mauritius.",
@@ -183,12 +219,165 @@ namespace VirtualZoo.API.Data
                     },
                     IsExtinct = true,
                     IsFeatured = false
+                },
+
+                new Animal
+                {
+                    Name = "Lion",
+                    ImageUrl = "./assets/animals/lion.jpg",
+                    ScientificName = "Panthera leo",
+                    Category = "Mammal",
+                    Habitat = "Savanna",
+                    Region = "Sub-Saharan Africa",
+                    Diet = "Carnivore",
+                    ConservationStatus = "Vulnerable",
+                    Description = "The lion is a large social cat that lives in groups called prides. It is an apex predator in many African ecosystems.",
+                    Lifespan = "Approximately 10–15 years in the wild.",
+                    Size = "Head and body approximately 1.4–2.5 m.",
+                    Weight = "Approximately 120–250 kg, varying by sex and population.",
+                    GeographicRange = "Mainly sub-Saharan Africa, with a small population in India's Gir landscape.",
+                    Behavior = "Social cats living in prides. Females commonly cooperate in hunting and raising cubs.",
+                    Reproduction = "Gestation around 110 days; litters commonly contain 1–4 cubs.",
+                    Adaptations = "Powerful jaws, retractable claws, camouflage coloration, strong night vision and cooperative hunting.",
+                    InterestingFacts = new[] { "Lions are the most social of the big cats.", "A lion's roar can be heard from several kilometres away." },
+                    Threats = new[] { "Habitat loss", "Human-wildlife conflict", "Declining prey populations" },
+                    ConservationActions = new[] { "Protect connected habitats", "Support community conservation", "Reduce human-lion conflict" },
+                    IsExtinct = false,
+                    IsFeatured = false
+                },
+                new Animal
+                {
+                    Name = "Giraffe",
+                    ImageUrl = "./assets/animals/giraffe.jpg",
+                    ScientificName = "Giraffa camelopardalis",
+                    Category = "Mammal",
+                    Habitat = "Savanna and Woodland",
+                    Region = "Africa",
+                    Diet = "Herbivore",
+                    ConservationStatus = "Vulnerable",
+                    Description = "Giraffes are the tallest living land animals. Their long necks and legs help them browse leaves high above the ground.",
+                    Lifespan = "Approximately 20–25 years in the wild.",
+                    Size = "Can reach approximately 5–6 m in height.",
+                    Weight = "Adult males can weigh around 1,000–1,900 kg; females are generally lighter.",
+                    GeographicRange = "Various regions of sub-Saharan Africa, with populations fragmented across their range.",
+                    Behavior = "Generally live in loose social groups whose membership changes over time.",
+                    Reproduction = "Gestation around 15 months; usually one calf is born.",
+                    Adaptations = "Long neck and tongue for browsing, patterned coat for camouflage, and specialised cardiovascular adaptations to manage blood flow.",
+                    InterestingFacts = new[] { "Giraffes have unique coat patterns.", "Their tongues can be around 45 cm long." },
+                    Threats = new[] { "Habitat loss", "Illegal hunting", "Habitat fragmentation" },
+                    ConservationActions = new[] { "Protect habitats and corridors", "Monitor wild populations", "Support community conservation" },
+                    IsExtinct = false,
+                    IsFeatured = false
+                },
+                new Animal
+                {
+                    Name = "Gorilla",
+                    ImageUrl = "./assets/animals/gorilla.jpg",
+                    ScientificName = "Gorilla beringei",
+                    Category = "Mammal",
+                    Habitat = "Tropical Forest",
+                    Region = "Central and East Africa",
+                    Diet = "Herbivore",
+                    ConservationStatus = "Critically Endangered",
+                    Description = "Gorillas are highly intelligent great apes that live in forest habitats. They have complex social relationships and are primarily plant-eating.",
+                    Lifespan = "Around 35–40 years in the wild, with longer lifespans possible in managed care.",
+                    Size = "Standing height approximately 1.2–1.8 m.",
+                    Weight = "Adult males may weigh approximately 140–200 kg or more depending on subspecies.",
+                    GeographicRange = "Central African forests; eastern gorillas occur in parts of the Democratic Republic of the Congo, Rwanda and Uganda.",
+                    Behavior = "Live in family groups often led by a dominant silverback. Groups communicate through vocalisations, gestures and body language.",
+                    Reproduction = "Gestation around 8.5 months; infants are dependent on their mothers for several years.",
+                    Adaptations = "Strong arms, grasping hands, large body size and specialised digestive systems for plant foods.",
+                    InterestingFacts = new[] { "Gorillas share much of their DNA with humans.", "They build nests to rest and sleep." },
+                    Threats = new[] { "Habitat loss", "Disease", "Poaching", "Conflict and instability in some habitats" },
+                    ConservationActions = new[] { "Protect forest habitat", "Anti-poaching efforts", "Wildlife health monitoring" },
+                    IsExtinct = false,
+                    IsFeatured = false
+                },
+                new Animal
+                {
+                    Name = "Polar Bear",
+                    ImageUrl = "./assets/animals/polar-bear.jpg",
+                    ScientificName = "Ursus maritimus",
+                    Category = "Mammal",
+                    Habitat = "Arctic Sea Ice",
+                    Region = "Arctic",
+                    Diet = "Carnivore",
+                    ConservationStatus = "Vulnerable",
+                    Description = "Polar bears are large Arctic predators strongly adapted to life on sea ice, where they hunt seals.",
+                    Lifespan = "Approximately 20–25 years in the wild.",
+                    Size = "Adult males can reach around 2.4–3 m in length.",
+                    Weight = "Adult males commonly weigh around 350–700 kg; females are smaller.",
+                    GeographicRange = "Arctic regions of Canada, Greenland, Norway, Russia and the United States (Alaska).",
+                    Behavior = "Usually solitary. They spend much of their time travelling, hunting and resting on sea ice.",
+                    Reproduction = "Mating occurs in spring; females give birth to usually 1–2 cubs in winter dens.",
+                    Adaptations = "Thick insulating fur and blubber, large paws for swimming and walking on ice, and a strong sense of smell.",
+                    InterestingFacts = new[] { "Polar bears are excellent swimmers.", "Their skin is black beneath their fur." },
+                    Threats = new[] { "Climate change and sea-ice loss", "Pollution", "Human-bear conflict" },
+                    ConservationActions = new[] { "Reduce greenhouse-gas emissions", "Protect denning areas", "Manage human-bear conflict" },
+                    IsExtinct = false,
+                    IsFeatured = false
+                },
+                new Animal
+                {
+                    Name = "Green Sea Turtle",
+                    ImageUrl = "./assets/animals/green-sea-turtle.jpg",
+                    ScientificName = "Chelonia mydas",
+                    Category = "Reptile",
+                    Habitat = "Tropical and Subtropical Oceans",
+                    Region = "Worldwide Tropical Oceans",
+                    Diet = "Herbivore",
+                    ConservationStatus = "Endangered",
+                    Description = "The green sea turtle is a marine turtle that migrates between feeding grounds and nesting beaches. Adults primarily eat seagrasses and algae.",
+                    Lifespan = "Several decades; exact lifespan estimates are uncertain.",
+                    Size = "Shell length commonly around 80–120 cm in adults.",
+                    Weight = "Often around 100–200 kg in mature individuals.",
+                    GeographicRange = "Tropical and subtropical oceans worldwide, nesting on suitable beaches.",
+                    Behavior = "Migrates long distances between feeding and nesting areas. Females return to beaches to lay eggs.",
+                    Reproduction = "Females lay clutches of eggs in sandy nests; incubation temperature influences hatchling sex.",
+                    Adaptations = "Streamlined shell, powerful flippers for swimming, salt glands to excrete excess salt and navigation abilities during migration.",
+                    InterestingFacts = new[] { "Green sea turtles migrate between feeding and nesting areas.", "Their name comes from the colour of their body fat, not their shell." },
+                    Threats = new[] { "Bycatch", "Plastic pollution", "Coastal development", "Climate change" },
+                    ConservationActions = new[] { "Protect nesting beaches", "Reduce fishing bycatch", "Reduce marine plastic pollution" },
+                    IsExtinct = false,
+                    IsFeatured = false
                 }
             };
 
-            await _context.Animals.InsertManyAsync(animals);
+            foreach (Animal animal in animals)
+            {
+                var filter = Builders<Animal>.Filter.Eq(a => a.Name, animal.Name);
 
-            Console.WriteLine($"{animals.Count} animals inserted.");
+                var update = Builders<Animal>.Update
+                    .Set(a => a.ScientificName, animal.ScientificName)
+                    .Set(a => a.Category, animal.Category)
+                    .Set(a => a.Habitat, animal.Habitat)
+                    .Set(a => a.Region, animal.Region)
+                    .Set(a => a.Diet, animal.Diet)
+                    .Set(a => a.ConservationStatus, animal.ConservationStatus)
+                    .Set(a => a.ImageUrl, animal.ImageUrl)
+                    .Set(a => a.Description, animal.Description)
+                    .Set(a => a.Lifespan, animal.Lifespan)
+                    .Set(a => a.Size, animal.Size)
+                    .Set(a => a.Weight, animal.Weight)
+                    .Set(a => a.GeographicRange, animal.GeographicRange)
+                    .Set(a => a.Behavior, animal.Behavior)
+                    .Set(a => a.Reproduction, animal.Reproduction)
+                    .Set(a => a.Adaptations, animal.Adaptations)
+                    .Set(a => a.InterestingFacts, animal.InterestingFacts)
+                    .Set(a => a.Threats, animal.Threats)
+                    .Set(a => a.ConservationActions, animal.ConservationActions)
+                    .Set(a => a.IsExtinct, animal.IsExtinct)
+                    .Set(a => a.IsFeatured, animal.IsFeatured)
+                    .Set(a => a.UpdatedAt, DateTime.UtcNow)
+                    .SetOnInsert(a => a.CreatedAt, animal.CreatedAt);
+
+                await _context.Animals.UpdateOneAsync(
+                    filter,
+                    update,
+                    new UpdateOptions { IsUpsert = true });
+            }
+
+            Console.WriteLine($"{animals.Count} animal profiles inserted/updated.");
         }
 
         private async Task SeedHabitatsAsync()

@@ -19,7 +19,7 @@ async function loadSpecies() {
             status: animal.conservationStatus || "Status unknown",
             diet: animal.diet || "Unknown",
             tag: animal.diet || "Wildlife species",
-            image: animal.imageUrl || "https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&w=900&q=85",
+            image: animal.imageUrl || "./assets/animals/placeholder.svg",
             description: animal.description || "Information about this species is being updated.",
             fact: Array.isArray(animal.interestingFacts) && animal.interestingFacts.length
                 ? animal.interestingFacts[0]
@@ -143,6 +143,7 @@ function renderCard(animal) {
                     src="${animal.image}"
                     alt="${animal.name}"
                     loading="lazy"
+                    onerror="this.onerror=null;this.src='./assets/animals/placeholder.svg';"
                 >
 
                 <span class="absolute top-4 left-4 status-pill status-${getStatusClass(animal.status)}">
@@ -360,7 +361,12 @@ function openDetails(id) {
 
     state.currentDetail = id;
 
-    document.getElementById("detailImage").src = animal.image;
+    const detailImage = document.getElementById("detailImage");
+    detailImage.onerror = () => {
+        detailImage.onerror = null;
+        detailImage.src = "./assets/animals/placeholder.svg";
+    };
+    detailImage.src = animal.image;
     document.getElementById("detailImage").alt = animal.name;
     document.getElementById("detailCategory").textContent = animal.category;
     document.getElementById("detailName").textContent = animal.name;

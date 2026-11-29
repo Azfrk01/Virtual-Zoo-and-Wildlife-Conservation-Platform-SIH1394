@@ -177,6 +177,13 @@ function openModal(animal = null) {
         $("conservationStatus").value = animal.conservationStatus || "";
         $("imageUrl").value = animal.imageUrl || "";
         $("description").value = animal.description || "";
+        $("lifespan").value = animal.lifespan || "";
+        $("size").value = animal.size || "";
+        $("weight").value = animal.weight || "";
+        $("geographicRange").value = animal.geographicRange || "";
+        $("behavior").value = animal.behavior || "";
+        $("reproduction").value = animal.reproduction || "";
+        $("adaptations").value = animal.adaptations || "";
         $("interestingFacts").value = (animal.interestingFacts || []).join("\n");
         $("threats").value = (animal.threats || []).join("\n");
         $("conservationActions").value = (animal.conservationActions || []).join("\n");
@@ -222,6 +229,13 @@ $("animalForm").addEventListener("submit", async event => {
         conservationStatus: $("conservationStatus").value.trim(),
         imageUrl: $("imageUrl").value.trim(),
         description: $("description").value.trim(),
+        lifespan: $("lifespan").value.trim(),
+        size: $("size").value.trim(),
+        weight: $("weight").value.trim(),
+        geographicRange: $("geographicRange").value.trim(),
+        behavior: $("behavior").value.trim(),
+        reproduction: $("reproduction").value.trim(),
+        adaptations: $("adaptations").value.trim(),
         interestingFacts: linesToArray($("interestingFacts").value),
         threats: linesToArray($("threats").value),
         conservationActions: linesToArray($("conservationActions").value),

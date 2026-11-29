@@ -26,6 +26,13 @@ namespace VirtualZoo.API.Models.Animals
         public string ImageUrl { get; set; } = "";
 
         public string Description { get; set; } = "";
+        public string Lifespan { get; set; } = "";
+        public string Size { get; set; } = "";
+        public string Weight { get; set; } = "";
+        public string GeographicRange { get; set; } = "";
+        public string Behavior { get; set; } = "";
+        public string Reproduction { get; set; } = "";
+        public string Adaptations { get; set; } = "";
 
         public string[] InterestingFacts { get; set; } = [];
 

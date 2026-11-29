@@ -1,0 +1,47 @@
+[
+  {
+    "localFile": "bengal-tiger.jpg",
+    "commonsFile": "File:Panthera tigris tigris.jpg",
+    "artist": "Hollingsworth, John and Karen, retouched by <a href=\"//commons.wikimedia.org/w/index.php?title=User:Zwoenitzer&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Zwoenitzer (page does not exist)\">Zwoenitzer</a>",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Panthera_tigris_tigris.jpg",
+    "description": "Bengal Tiger"
+  },
+  {
+    "localFile": "african-elephant.jpg",
+    "commonsFile": "File:African elephant (Loxodonta africana) 2.jpg",
+    "artist": "<bdi><a href=\"https://www.wikidata.org/wiki/Q54800218\" class=\"extiw\" title=\"d:Q54800218\"><span title=\"Scottish wildlife photographer\">Charles J. Sharp</span></a></bdi>",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:African_elephant_(Loxodonta_africana)_2.jpg",
+    "description": "African elephant (<i>Loxodonta africana</i>), Queen Elizabeth Park, Uganda"
+  },
+  {
+    "localFile": "blue-whale.jpg",
+    "commonsFile": "File:Blue-whale.jpg",
+    "artist": "NOAA Fisheries/Lisa Conger",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Blue-whale.jpg",
+    "description": "Blue near the surface after feeding"
+  },
+  {
+    "localFile": "red-panda.jpg",
+    "commonsFile": "File:The red panda.jpg",
+    "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Paliwalshreyansh&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Paliwalshreyansh (page does not exist)\">Shreyansh Paliwal</a>",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:The_red_panda.jpg",
+    "description": "the cute little red panda."
+  },
+  {
+    "localFile": "dodo.jpg",
+    "commonsFile": "File:Reconstruction of a dodo.jpg",
+    "artist": "<a href=\"//commons.wikimedia.org/wiki/User:1Veertje\" title=\"User:1Veertje\">Vera de Kok</a>",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Reconstruction_of_a_dodo.jpg",
+    "description": "Reconstruction of a dodo on display at the VOC-expo at the Nationaal Archief"
+  }
+]
