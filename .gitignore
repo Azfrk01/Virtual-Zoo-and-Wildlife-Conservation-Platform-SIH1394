@@ -1,0 +1,35 @@
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# .NET build files
+backend/**/bin/
+backend/**/obj/
+
+# .NET local development
+.vs/
+*.user
+*.suo
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+secrets.json
+
+# Certificates and private keys
+*.pfx
+*.pem
+*.key
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log

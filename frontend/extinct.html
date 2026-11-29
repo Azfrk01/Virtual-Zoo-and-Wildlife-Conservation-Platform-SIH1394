@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost Species | WildSphere</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./dist/styles.css">
+</head>
+
+<body>
+
+<header class="fixed top-0 left-0 right-0 z-50 border-b border-white/5 bg-[#07110d]/85 backdrop-blur-xl">
+    <nav class="site-container h-[76px] flex items-center justify-between">
+        <a href="index.html" class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#b7d3a5] text-[#102016] flex items-center justify-center text-xl">✳</div>
+            <div>
+                <div class="font-bold text-lg tracking-wide">WildSphere</div>
+                <div class="text-[9px] tracking-[0.25em] text-[#a5c89b] uppercase">Virtual Wildlife</div>
+            </div>
+        </a>
+
+        <div class="hidden md:flex items-center gap-8 text-sm">
+            <a href="explorer.html" class="nav-link">Explore</a>
+            <a href="habitats.html" class="nav-link">Habitats</a>
+            <a href="extinct.html" class="text-[#b7d3a5]">Lost Species</a>
+            <a href="learning.html" class="nav-link">Learning</a>
+            <a href="account.html" class="nav-link">Account</a>
+        </div>
+
+        <a href="explorer.html" class="btn-primary !py-2.5 !px-5 !text-sm">
+            Explore Wildlife ↗
+        </a>
+    </nav>
+</header>
+
+<main class="pt-28 pb-20">
+
+    <!-- HERO -->
+    <section class="site-container mb-14">
+        <p class="eyebrow mb-4">Remembering what we lost</p>
+
+        <h1 class="section-title">
+            Echoes of the <span class="text-[#a5c89b] italic">wild.</span>
+        </h1>
+
+        <p class="text-gray-400 leading-7 max-w-2xl mt-5">
+            Discover the remarkable species that once roamed our planet.
+            Explore their stories, understand their extinction and learn
+            how their history can help protect wildlife today.
+        </p>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-10">
+            <div class="glass rounded-2xl p-5">
+                <p class="stat-number">10</p>
+                <p class="text-gray-400 text-sm">Featured extinct species</p>
+            </div>
+
+            <div class="glass rounded-2xl p-5">
+                <p class="stat-number">4</p>
+                <p class="text-gray-400 text-sm">Extinction periods</p>
+            </div>
+
+            <div class="glass rounded-2xl p-5">
+                <p class="stat-number">5+</p>
+                <p class="text-gray-400 text-sm">Major extinction causes</p>
+            </div>
+
+            <div class="glass rounded-2xl p-5">
+                <p class="stat-number">1</p>
+                <p class="text-gray-400 text-sm">Planet to protect</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- TIMELINE -->
+    <section class="site-container mb-14">
+        <div class="flex items-end justify-between gap-4 mb-6">
+            <div>
+                <p class="eyebrow mb-3">Through the ages</p>
+                <h2 class="text-3xl serif">A timeline of loss</h2>
+            </div>
+        </div>
+
+        <div id="extinctionTimeline" class="timeline-container"></div>
+    </section>
+
+    <!-- SEARCH AND FILTERS -->
+    <section class="site-container">
+
+        <div class="glass rounded-3xl p-5 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                <div>
+                    <label class="text-xs text-gray-400 block mb-2">Search extinct species</label>
+                    <div class="search-box rounded-xl flex items-center gap-3 px-4">
+                        <span>⌕</span>
+                        <input id="extinctSearch" type="search"
+                            placeholder="Name, location, cause..."
+                            class="w-full py-3">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="periodFilter" class="text-xs text-gray-400 block mb-2">
+                        Extinction period
+                    </label>
+                    <select id="periodFilter" class="filter-select">
+                        <option value="All">All periods</option>
+                        <option value="Prehistoric">Prehistoric</option>
+                        <option value="Ancient">Ancient</option>
+                        <option value="Historical">Historical</option>
+                        <option value="Modern">Modern</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="causeFilter" class="text-xs text-gray-400 block mb-2">
+                        Primary extinction cause
+                    </label>
+                    <select id="causeFilter" class="filter-select">
+                        <option value="All">All causes</option>
+                        <option value="Climate change">Climate change</option>
+                        <option value="Human hunting">Human hunting</option>
+                        <option value="Invasive species">Invasive species</option>
+                        <option value="Multiple factors">Multiple factors</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex justify-end mt-4">
+                <button id="extinctReset" class="btn-outline !py-2 !px-5 text-sm">
+                    Reset filters
+                </button>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between mb-6">
+            <p id="extinctResultCount" class="text-gray-400 text-sm"></p>
+            <p class="text-xs text-gray-500">Select a species to read its story</p>
+        </div>
+
+        <div id="extinctGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <div id="extinctEmpty" class="hidden text-center py-20">
+            <h2 class="text-2xl serif mb-3">No species found</h2>
+            <p class="text-gray-400 mb-6">Try changing your search or filters.</p>
+            <button id="extinctEmptyReset" class="btn-primary">Reset search</button>
+        </div>
+
+    </section>
+</main>
+
+<!-- SPECIES DETAIL MODAL -->
+<div id="extinctModal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+
+    <div class="bg-[#0d1b12] border border-white/10 rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto relative">
+
+        <button id="extinctModalClose"
+            class="absolute right-4 top-4 z-20 bg-black/60 rounded-full w-10 h-10 text-white text-xl">
+            ×
+        </button>
+
+        <div class="relative">
+            <img id="extinctDetailImage" src="" alt=""
+                class="w-full h-72 md:h-[400px] object-cover">
+
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0d1b12] via-transparent to-black/10"></div>
+
+            <div class="absolute bottom-5 left-6 right-6">
+                <p id="extinctDetailPeriod" class="eyebrow mb-3"></p>
+                <h2 id="extinctDetailName" class="text-4xl md:text-5xl serif"></h2>
+                <p id="extinctDetailScientific" class="text-gray-300 italic mt-2"></p>
+            </div>
+        </div>
+
+        <div class="p-6 md:p-8">
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="bg-white/5 rounded-xl p-5">
+                    <p class="text-xs text-gray-500 mb-2">Last known period</p>
+                    <p id="extinctDetailDate" class="text-sm text-gray-200"></p>
+                </div>
+
+                <div class="bg-white/5 rounded-xl p-5">
+                    <p class="text-xs text-gray-500 mb-2">Former range</p>
+                    <p id="extinctDetailRange" class="text-sm text-gray-200"></p>
+                </div>
+
+                <div class="bg-white/5 rounded-xl p-5">
+                    <p class="text-xs text-gray-500 mb-2">Primary cause</p>
+                    <p id="extinctDetailCause" class="text-sm text-gray-200"></p>
+                </div>
+            </div>
+
+            <div class="mb-8">
+                <h3 class="text-2xl serif mb-4">The story of this species</h3>
+                <p id="extinctDetailStory" class="text-gray-400 leading-7"></p>
+            </div>
+
+            <div class="mb-8">
+                <h3 class="text-2xl serif mb-4">Why it disappeared</h3>
+                <p id="extinctDetailReasons" class="text-gray-400 leading-7"></p>
+            </div>
+
+            <div class="mb-8">
+                <h3 class="text-2xl serif mb-4">Ecological role</h3>
+                <p id="extinctDetailRole" class="text-gray-400 leading-7"></p>
+            </div>
+
+            <div class="rounded-2xl border border-[#b7d3a5]/15 bg-[#b7d3a5]/5 p-6">
+                <p class="eyebrow mb-3">A lesson for today</p>
+                <p id="extinctDetailLesson" class="text-gray-300 leading-7"></p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="./src/extinct.js"></script>
+
+</body>
+</html>

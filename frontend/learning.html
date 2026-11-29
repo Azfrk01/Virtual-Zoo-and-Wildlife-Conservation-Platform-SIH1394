@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Learning Center | WildSphere</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./dist/styles.css">
+</head>
+
+<body>
+
+<header class="fixed top-0 left-0 right-0 z-50 border-b border-white/5 bg-[#07110d]/85 backdrop-blur-xl">
+    <nav class="site-container h-[76px] flex items-center justify-between">
+
+        <a href="index.html" class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#b7d3a5] text-[#102016] flex items-center justify-center text-xl">✳</div>
+
+            <div>
+                <div class="font-bold text-lg tracking-wide">WildSphere</div>
+                <div class="text-[9px] tracking-[0.25em] text-[#a5c89b] uppercase">Virtual Wildlife</div>
+            </div>
+        </a>
+
+        <div class="hidden md:flex items-center gap-8 text-sm">
+            <a href="explorer.html" class="nav-link">Explore</a>
+            <a href="habitats.html" class="nav-link">Habitats</a>
+            <a href="extinct.html" class="nav-link">Lost Species</a>
+            <a href="conservation.html" class="nav-link">Conservation</a>
+            <a href="learning.html" class="text-[#b7d3a5]">Learning</a>
+            <a href="account.html" class="nav-link">Account</a>
+        </div>
+
+        <a href="explorer.html" class="btn-primary !py-2.5 !px-5 !text-sm">
+            Enter the Zoo ↗
+        </a>
+
+    </nav>
+</header>
+
+<main class="pt-28 pb-20">
+
+    <!-- HERO -->
+    <section class="site-container learning-hero mb-16">
+
+        <div class="learning-hero-content">
+
+            <p class="eyebrow mb-5">Curiosity is the beginning of conservation</p>
+
+            <h1 class="section-title">
+                Learn about the wild.<br>
+                <span class="text-[#b7d3a5] italic">Protect its future.</span>
+            </h1>
+
+            <p class="text-gray-300 leading-7 max-w-2xl mt-6">
+                Explore wildlife knowledge, understand the natural world,
+                discover how ecosystems work and challenge yourself
+                with interactive learning.
+            </p>
+
+            <div class="flex flex-wrap gap-3 mt-8">
+                <a href="#knowledge" class="btn-primary">Start learning ↓</a>
+                <a href="#quiz" class="btn-outline">Take the quiz ↗</a>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- LEARNING STATS -->
+    <section class="site-container mb-16">
+
+        <div class="learning-stats-grid">
+
+            <div class="learning-stat">
+                <span class="learning-stat-number">04</span>
+                <span class="learning-stat-label">Learning categories</span>
+            </div>
+
+            <div class="learning-stat">
+                <span class="learning-stat-number">12+</span>
+                <span class="learning-stat-label">Learning topics</span>
+            </div>
+
+            <div class="learning-stat">
+                <span class="learning-stat-number">20</span>
+                <span class="learning-stat-label">Quiz questions</span>
+            </div>
+
+            <div class="learning-stat">
+                <span class="learning-stat-number">∞</span>
+                <span class="learning-stat-label">Curiosity to explore</span>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- KNOWLEDGE -->
+    <section class="site-container mb-16" id="knowledge">
+
+        <div class="mb-8">
+            <p class="eyebrow mb-3">Explore knowledge</p>
+            <h2 class="text-3xl md:text-4xl serif">The wildlife knowledge library</h2>
+
+            <p class="text-gray-400 mt-4 max-w-2xl leading-7">
+                Discover bite-sized learning content covering animals,
+                ecosystems, biodiversity and conservation.
+            </p>
+        </div>
+
+        <!-- SEARCH -->
+        <div class="glass rounded-2xl p-5 mb-6">
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                <div class="md:col-span-2">
+                    <label for="learningSearch" class="text-xs text-gray-400 block mb-2">
+                        Search learning content
+                    </label>
+
+                    <div class="search-box rounded-xl flex items-center gap-3 px-4">
+                        <span>⌕</span>
+
+                        <input
+                            id="learningSearch"
+                            type="search"
+                            placeholder="Search animals, topics, ecosystems..."
+                            class="w-full py-3"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label for="learningCategory" class="text-xs text-gray-400 block mb-2">
+                        Category
+                    </label>
+
+                    <select id="learningCategory" class="filter-select">
+                        <option value="All">All categories</option>
+                        <option value="Wildlife">Wildlife</option>
+                        <option value="Habitats">Habitats</option>
+                        <option value="Biodiversity">Biodiversity</option>
+                        <option value="Conservation">Conservation</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="flex justify-end mt-4">
+                <button id="learningReset" class="btn-outline !py-2 !px-5 text-sm">
+                    Reset filters
+                </button>
+            </div>
+
+        </div>
+
+        <!-- CATEGORY BUTTONS -->
+        <div id="learningCategoryButtons" class="flex flex-wrap gap-2 mb-6"></div>
+
+        <div class="flex justify-between items-center mb-5">
+            <p id="learningResultCount" class="text-sm text-gray-400"></p>
+        </div>
+
+        <div id="learningGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <div id="learningEmpty" class="hidden text-center py-16">
+            <h3 class="text-2xl serif mb-3">No learning content found</h3>
+            <p class="text-gray-400 mb-5">Try another search or category.</p>
+            <button id="learningEmptyReset" class="btn-primary">Reset filters</button>
+        </div>
+
+    </section>
+
+    <!-- VIDEO RESOURCES -->
+    <section class="site-container mb-16" id="resources">
+
+        <div class="mb-8">
+            <p class="eyebrow mb-3">Watch and discover</p>
+            <h2 class="text-3xl md:text-4xl serif">Wildlife video resources</h2>
+
+            <p class="text-gray-400 mt-4 max-w-2xl leading-7">
+                Explore recommended educational videos and documentary
+                resources to learn more about wildlife and our planet.
+            </p>
+        </div>
+
+        <div id="learningVideos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+    </section>
+
+    <!-- QUIZ -->
+    <section class="site-container mb-16" id="quiz">
+
+        <div class="mb-8">
+            <p class="eyebrow mb-3">Test your knowledge</p>
+            <h2 class="text-3xl md:text-4xl serif">The wildlife challenge</h2>
+
+            <p class="text-gray-400 mt-4 max-w-2xl leading-7">
+                Challenge your knowledge about animals, habitats,
+                biodiversity and conservation.
+            </p>
+        </div>
+
+        <div class="quiz-shell rounded-3xl p-5 md:p-9">
+
+            <!-- QUIZ START SCREEN -->
+            <div id="quizStart" class="quiz-start text-center py-8">
+
+                <div class="quiz-symbol mb-5">✳</div>
+
+                <p class="eyebrow mb-3">WildSphere knowledge challenge</p>
+
+                <h3 class="text-3xl md:text-4xl serif mb-5">
+                    Are you a wildlife expert?
+                </h3>
+
+                <p class="text-gray-400 max-w-xl mx-auto leading-7">
+                    Answer questions about wildlife, ecosystems,
+                    animal adaptations and conservation.
+                    Your score will be calculated at the end.
+                </p>
+
+                <div class="quiz-info-row mt-7 mb-8">
+
+                    <div>
+                        <span class="quiz-info-value">20</span>
+                        <span class="quiz-info-label">Questions</span>
+                    </div>
+
+                    <div>
+                        <span class="quiz-info-value">4</span>
+                        <span class="quiz-info-label">Options each</span>
+                    </div>
+
+                    <div>
+                        <span class="quiz-info-value">1</span>
+                        <span class="quiz-info-label">Point per answer</span>
+                    </div>
+
+                </div>
+
+                <button id="startQuiz" class="btn-primary !px-8 !py-4">
+                    Start challenge →
+                </button>
+
+            </div>
+
+            <!-- QUIZ GAME SCREEN -->
+            <div id="quizGame" class="hidden">
+
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+
+                    <p id="quizProgressText" class="text-sm text-gray-400">
+                        Question 1 of 20
+                    </p>
+
+                    <p id="quizScoreText" class="text-sm text-[#b7d3a5]">
+                        Score: 0
+                    </p>
+
+                </div>
+
+                <div class="quiz-progress-track mb-8">
+                    <div id="quizProgressBar" class="quiz-progress-fill"></div>
+                </div>
+
+                <div class="mb-7">
+
+                    <span id="quizCategory" class="quiz-category-pill">
+                        Wildlife
+                    </span>
+
+                    <h3 id="quizQuestion" class="text-2xl md:text-3xl serif leading-relaxed mt-5">
+                        Question text
+                    </h3>
+
+                </div>
+
+                <div id="quizOptions" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+                <div id="quizFeedback" class="hidden mt-6 rounded-2xl p-5"></div>
+
+                <div class="flex justify-end mt-7">
+
+                    <button id="quizNext" class="btn-primary hidden">
+                        Next question →
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- QUIZ RESULTS SCREEN -->
+            <div id="quizResults" class="hidden text-center py-8">
+
+                <div id="quizResultIcon" class="quiz-symbol mb-5">🏆</div>
+
+                <p class="eyebrow mb-3">Challenge completed</p>
+
+                <h3 id="quizResultTitle" class="text-3xl md:text-4xl serif mb-4">
+                    Amazing work!
+                </h3>
+
+                <p id="quizResultMessage" class="text-gray-400 max-w-xl mx-auto leading-7">
+                    Your result summary.
+                </p>
+
+                <div class="quiz-result-score mt-8 mb-8">
+
+                    <span id="quizFinalScore" class="quiz-final-score">
+                        0/20
+                    </span>
+
+                    <span id="quizPercentage" class="quiz-final-percentage">
+                        0%
+                    </span>
+
+                </div>
+
+                <div id="quizResultStats" class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto mb-8"></div>
+
+                <button id="restartQuiz" class="btn-primary !px-8 !py-4">
+                    Play again ↻
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- LEARNING CTA -->
+    <section class="site-container">
+
+        <div class="learning-cta rounded-3xl p-8 md:p-12">
+
+            <p class="eyebrow mb-4">Keep exploring</p>
+
+            <h2 class="text-3xl md:text-5xl serif max-w-3xl">
+                Knowledge is the first step toward protecting nature.
+            </h2>
+
+            <p class="text-gray-300 leading-7 max-w-2xl mt-5">
+                Explore animal profiles, discover different habitats
+                and learn how conservation efforts protect our planet.
+            </p>
+
+            <div class="flex flex-wrap gap-3 mt-8">
+                <a href="explorer.html" class="btn-primary">Explore animals ↗</a>
+                <a href="conservation.html" class="btn-outline">Discover conservation</a>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script src="./src/learning.js"></script>
+
+</body>
+</html>

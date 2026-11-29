@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animal Explorer | WildSphere</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./dist/styles.css">
+</head>
+<body>
+
+<header class="fixed top-0 left-0 right-0 z-50 border-b border-white/5 bg-[#07110d]/85 backdrop-blur-xl">
+    <nav class="site-container h-[76px] flex items-center justify-between">
+        <a href="index.html" class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#b7d3a5] text-[#102016] flex items-center justify-center text-xl">✳</div>
+            <div>
+                <div class="font-bold text-lg tracking-wide">WildSphere</div>
+                <div class="text-[9px] tracking-[0.25em] text-[#a5c89b] uppercase">Virtual Wildlife</div>
+            </div>
+        </a>
+
+        <div class="hidden md:flex items-center gap-8 text-sm">
+            <a href="explorer.html" class="text-[#b7d3a5]">Explore</a>
+            <a href="habitats.html" class="nav-link">Habitats</a>
+            <a href="conservation.html" class="nav-link">Conservation</a>
+            <a href="learning.html" class="nav-link">Learning</a>
+            <a href="account.html" class="nav-link">Account</a>
+        </div>
+
+        <a href="index.html" class="btn-primary !py-2.5 !px-5 !text-sm">
+            Home ↗
+        </a>
+    </nav>
+</header>
+
+<main class="pt-28 pb-20">
+
+    <!-- PAGE HEADER -->
+    <section class="site-container mb-12">
+        <p class="eyebrow mb-4">Discover biodiversity</p>
+        <h1 class="section-title">
+            The Animal <span class="text-[#a5c89b] italic">Kingdom.</span>
+        </h1>
+        <p class="text-gray-400 leading-7 mt-5 max-w-2xl">
+            Explore fascinating species from across the planet.
+            Learn about their habitats, characteristics and conservation status.
+        </p>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-10">
+            <div class="glass rounded-2xl p-5">
+                <p class="stat-number" id="totalAnimals">30</p>
+                <p class="text-gray-400 text-sm">Species to explore</p>
+            </div>
+            <div class="glass rounded-2xl p-5">
+                <p class="stat-number" id="visibleAnimals">30</p>
+                <p class="text-gray-400 text-sm">Currently displayed</p>
+            </div>
+            <div class="glass rounded-2xl p-5">
+                <p class="stat-number" id="favoriteCount">0</p>
+                <p class="text-gray-400 text-sm">Your favorites</p>
+            </div>
+            <div class="glass rounded-2xl p-5">
+                <p class="stat-number">08</p>
+                <p class="text-gray-400 text-sm">Habitats</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FILTERS -->
+    <section class="site-container">
+
+        <div class="glass rounded-3xl p-5 md:p-7 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+
+                <div class="lg:col-span-2">
+                    <label class="text-xs text-gray-400 mb-2 block">Search species</label>
+                    <div class="search-box rounded-xl flex items-center gap-3 px-4">
+                        <span>⌕</span>
+                        <input id="searchInput" type="search"
+                            placeholder="Name, scientific name or keyword..."
+                            class="w-full py-3">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="categoryFilter" class="text-xs text-gray-400 mb-2 block">Animal category</label>
+                    <select id="categoryFilter" class="filter-select">
+                        <option value="All">All categories</option>
+                        <option value="Mammal">Mammals</option>
+                        <option value="Bird">Birds</option>
+                        <option value="Reptile">Reptiles</option>
+                        <option value="Fish">Fish</option>
+                        <option value="Amphibian">Amphibians</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="habitatFilter" class="text-xs text-gray-400 mb-2 block">Habitat</label>
+                    <select id="habitatFilter" class="filter-select">
+                        <option value="All">All habitats</option>
+                        <option value="Savanna">Savanna</option>
+                        <option value="Forest">Forest</option>
+                        <option value="Rainforest">Rainforest</option>
+                        <option value="Ocean">Ocean</option>
+                        <option value="Arctic">Arctic</option>
+                        <option value="Desert">Desert</option>
+                        <option value="Grassland">Grassland</option>
+                        <option value="Wetland">Wetland</option>
+                        <option value="Mountain">Mountain</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="statusFilter" class="text-xs text-gray-400 mb-2 block">Conservation status</label>
+                    <select id="statusFilter" class="filter-select">
+                        <option value="All">All statuses</option>
+                        <option value="Least Concern">Least Concern</option>
+                        <option value="Near Threatened">Near Threatened</option>
+                        <option value="Vulnerable">Vulnerable</option>
+                        <option value="Endangered">Endangered</option>
+                        <option value="Critically Endangered">Critically Endangered</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="sortFilter" class="text-xs text-gray-400 mb-2 block">Sort results</label>
+                    <select id="sortFilter" class="filter-select">
+                        <option value="default">Featured order</option>
+                        <option value="az">Name: A–Z</option>
+                        <option value="za">Name: Z–A</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="text-xs text-gray-400 mb-2 block">Favorites</label>
+                    <button id="favoritesToggle" class="filter-select w-full text-left">
+                        ♡ Show favorites only
+                    </button>
+                </div>
+
+                <div>
+                    <label class="text-xs text-gray-400 mb-2 block">Reset filters</label>
+                    <button id="resetFilters" class="filter-select w-full text-left hover:border-[#b7d3a5]">
+                        ↺ Reset everything
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- RESULTS -->
+        <div class="flex justify-between items-center gap-4 mb-6">
+            <p id="resultText" class="text-gray-400 text-sm">Showing species</p>
+            <p class="text-gray-500 text-xs">Select an animal to learn more</p>
+        </div>
+
+        <div id="explorerGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <div id="emptyState" class="hidden text-center py-20">
+            <div class="text-4xl mb-4">⌕</div>
+            <h2 class="text-2xl serif mb-3">No species found</h2>
+            <p class="text-gray-400 mb-6">Try changing your search or filters.</p>
+            <button id="emptyReset" class="btn-primary">Reset filters</button>
+        </div>
+
+        <!-- PAGINATION -->
+        <div id="pagination" class="flex justify-center items-center gap-2 mt-12"></div>
+
+    </section>
+</main>
+
+<!-- DETAIL MODAL -->
+<div id="explorerModal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-[#0d1b12] border border-white/10 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto relative">
+        <button id="modalClose" class="absolute right-4 top-4 z-10 bg-black/60 rounded-full w-10 h-10 text-white text-xl">×</button>
+
+        <img id="detailImage" class="w-full h-72 object-cover" src="" alt="">
+
+        <div class="p-7">
+            <p id="detailCategory" class="eyebrow mb-3"></p>
+            <h2 id="detailName" class="text-4xl serif mb-2"></h2>
+            <p id="detailScientific" class="italic text-gray-400 mb-6"></p>
+            <p id="detailDescription" class="text-gray-300 leading-7 mb-6"></p>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                <div class="bg-white/5 rounded-xl p-4">
+                    <p class="text-xs text-gray-500 mb-1">Habitat</p>
+                    <p id="detailHabitat" class="text-sm"></p>
+                </div>
+                <div class="bg-white/5 rounded-xl p-4">
+                    <p class="text-xs text-gray-500 mb-1">Conservation</p>
+                    <p id="detailStatus" class="text-sm"></p>
+                </div>
+                <div class="bg-white/5 rounded-xl p-4">
+                    <p class="text-xs text-gray-500 mb-1">Diet</p>
+                    <p id="detailDiet" class="text-sm"></p>
+                </div>
+            </div>
+
+            <div class="mt-5 bg-white/5 rounded-xl p-5">
+                <p class="text-xs text-gray-500 mb-2">Did you know?</p>
+                <p id="detailFact" class="text-gray-300 leading-6"></p>
+            </div>
+
+            <button id="detailFavorite" class="btn-outline mt-6 w-full">
+                ♡ Add to favorites
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="./src/explorer.js"></script>
+</body>
+</html>

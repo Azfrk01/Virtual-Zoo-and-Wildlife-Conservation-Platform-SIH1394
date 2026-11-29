@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Wildlife Profile | WildSphere</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./dist/styles.css">
+</head>
+
+<body>
+
+<header class="fixed top-0 left-0 right-0 z-50 border-b border-white/5 bg-[#07110d]/85 backdrop-blur-xl">
+    <nav class="site-container h-[76px] flex items-center justify-between">
+
+        <a href="index.html" class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#b7d3a5] text-[#102016] flex items-center justify-center text-xl">✳</div>
+
+            <div>
+                <div class="font-bold text-lg tracking-wide">WildSphere</div>
+                <div class="text-[9px] tracking-[0.25em] text-[#a5c89b] uppercase">Virtual Wildlife</div>
+            </div>
+        </a>
+
+        <div class="hidden md:flex items-center gap-7 text-sm">
+            <a href="explorer.html" class="nav-link">Explore</a>
+            <a href="habitats.html" class="nav-link">Habitats</a>
+            <a href="learning.html" class="nav-link">Learning</a>
+            <a href="conservation.html" class="nav-link">Conservation</a>
+        </div>
+
+        <button id="logoutButton" class="btn-outline !px-4 !py-2 text-sm">
+            Logout
+        </button>
+
+    </nav>
+</header>
+
+<main class="profile-main site-container">
+
+    <!-- WELCOME -->
+    <section class="profile-welcome">
+
+        <div>
+            <p class="eyebrow mb-3">Personal wildlife dashboard</p>
+
+            <h1 class="text-3xl md:text-5xl serif">
+                Welcome back,
+                <span id="profileWelcomeName" class="text-[#b7d3a5] italic">
+                    Explorer
+                </span>
+            </h1>
+
+            <p class="text-gray-400 mt-4 leading-7">
+                Your wildlife journey, favourites and learning progress
+                are all in one place.
+            </p>
+        </div>
+
+        <div class="profile-avatar" id="profileAvatar">
+            W
+        </div>
+
+    </section>
+
+    <!-- PROFILE CARD -->
+    <section class="profile-card glass rounded-3xl p-6 md:p-8 mb-8">
+
+        <div class="flex flex-wrap items-center justify-between gap-5">
+
+            <div class="flex items-center gap-5">
+
+                <div class="profile-avatar profile-avatar-large" id="profileCardAvatar">
+                    W
+                </div>
+
+                <div>
+                    <h2 id="profileName" class="text-2xl serif">
+                        Explorer
+                    </h2>
+
+                    <p id="profileEmail" class="text-sm text-gray-400 mt-2">
+                        user@example.com
+                    </p>
+
+                    <p id="profileJoined" class="text-xs text-gray-500 mt-2">
+                        Member since
+                    </p>
+                </div>
+
+            </div>
+
+            <div>
+                <span class="profile-member-badge">
+                    ✳ Wildlife Explorer
+                </span>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- STATISTICS -->
+    <section class="profile-stats-grid mb-10">
+
+        <div class="profile-stat-card">
+            <span class="profile-stat-icon">♡</span>
+            <span class="profile-stat-number" id="favoriteCount">0</span>
+            <span class="profile-stat-label">Favourite animals</span>
+        </div>
+
+        <div class="profile-stat-card">
+            <span class="profile-stat-icon">⌖</span>
+            <span class="profile-stat-number" id="habitatCount">0</span>
+            <span class="profile-stat-label">Saved habitats</span>
+        </div>
+
+        <div class="profile-stat-card">
+            <span class="profile-stat-icon">✦</span>
+            <span class="profile-stat-number" id="quizCount">0</span>
+            <span class="profile-stat-label">Quizzes completed</span>
+        </div>
+
+        <div class="profile-stat-card">
+            <span class="profile-stat-icon">★</span>
+            <span class="profile-stat-number" id="averageScore">0%</span>
+            <span class="profile-stat-label">Average quiz score</span>
+        </div>
+
+    </section>
+
+    <!-- FAVORITES -->
+    <section class="profile-section mb-12">
+
+        <div class="flex items-center justify-between gap-4 mb-6">
+
+            <div>
+                <p class="eyebrow mb-2">Your collection</p>
+                <h2 class="text-3xl serif">Favourite animals</h2>
+            </div>
+
+            <a href="explorer.html" class="btn-outline !px-4 !py-2 text-sm">
+                Explore animals ↗
+            </a>
+
+        </div>
+
+        <div id="favoriteAnimals" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+    </section>
+
+    <!-- SAVED HABITATS -->
+    <section class="profile-section mb-12">
+
+        <div class="flex items-center justify-between gap-4 mb-6">
+
+            <div>
+                <p class="eyebrow mb-2">Places worth exploring</p>
+                <h2 class="text-3xl serif">Saved habitats</h2>
+            </div>
+
+            <a href="habitats.html" class="btn-outline !px-4 !py-2 text-sm">
+                Explore habitats ↗
+            </a>
+
+        </div>
+
+        <div id="savedHabitats" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+    </section>
+
+    <!-- QUIZ HISTORY -->
+    <section class="profile-section mb-12">
+
+        <div class="mb-6">
+            <p class="eyebrow mb-2">Knowledge progress</p>
+            <h2 class="text-3xl serif">Quiz history</h2>
+        </div>
+
+        <div class="profile-history-box">
+
+            <div id="quizHistory"></div>
+
+        </div>
+
+    </section>
+
+    <!-- CTA -->
+    <section class="profile-cta rounded-3xl p-8 md:p-10 mb-12">
+
+        <p class="eyebrow mb-3">Your journey continues</p>
+
+        <h2 class="text-3xl md:text-4xl serif">
+            Discover something wild today.
+        </h2>
+
+        <p class="text-gray-400 leading-7 max-w-2xl mt-4">
+            Explore new species, learn about ecosystems and
+            challenge your knowledge of the natural world.
+        </p>
+
+        <div class="flex flex-wrap gap-3 mt-7">
+            <a href="explorer.html" class="btn-primary">Explore wildlife ↗</a>
+            <a href="learning.html#quiz" class="btn-outline">Take a quiz ↗</a>
+        </div>
+
+    </section>
+
+</main>
+
+<script src="./src/profile.js"></script>
+
+</body>
+</html>

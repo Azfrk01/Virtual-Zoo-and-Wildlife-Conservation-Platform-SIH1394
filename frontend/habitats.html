@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habitats | WildSphere</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./dist/styles.css">
+</head>
+<body>
+
+<header class="fixed top-0 left-0 right-0 z-50 border-b border-white/5 bg-[#07110d]/85 backdrop-blur-xl">
+    <nav class="site-container h-[76px] flex items-center justify-between">
+        <a href="index.html" class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#b7d3a5] text-[#102016] flex items-center justify-center text-xl">✳</div>
+            <div>
+                <div class="font-bold text-lg tracking-wide">WildSphere</div>
+                <div class="text-[9px] tracking-[0.25em] text-[#a5c89b] uppercase">Virtual Wildlife</div>
+            </div>
+        </a>
+
+        <div class="hidden md:flex items-center gap-8 text-sm">
+            <a href="explorer.html" class="nav-link">Explore</a>
+            <a href="habitats.html" class="text-[#b7d3a5]">Habitats</a>
+            <a href="extinct.html" class="nav-link">Lost Species</a>
+           <a href="conservation.html" class="nav-link">Conservation</a>
+           <a href="learning.html" class="nav-link">Learning</a>
+           <a href="account.html" class="nav-link">Account</a>
+        </div>
+
+        <a href="explorer.html" class="btn-primary !py-2.5 !px-5 !text-sm">
+            Explore Animals ↗
+        </a>
+    </nav>
+</header>
+
+<main class="pt-28 pb-20">
+
+    <!-- HERO -->
+    <section class="site-container mb-14">
+        <p class="eyebrow mb-4">Explore Earth's ecosystems</p>
+
+        <h1 class="section-title">
+            Life in every <span class="text-[#a5c89b] italic">landscape.</span>
+        </h1>
+
+        <p class="text-gray-400 leading-7 max-w-2xl mt-5">
+            From sun-drenched grasslands to the deepest oceans,
+            discover the environments that support life and the wildlife
+            that calls each one home.
+        </p>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-10">
+            <div class="glass rounded-2xl p-5">
+                <p class="stat-number">08</p>
+                <p class="text-gray-400 text-sm">Ecosystems</p>
+            </div>
+
+            <div class="glass rounded-2xl p-5">
+                <p class="stat-number">06</p>
+                <p class="text-gray-400 text-sm">Continents explored</p>
+            </div>
+
+            <div class="glass rounded-2xl p-5">
+                <p class="stat-number">30+</p>
+                <p class="text-gray-400 text-sm">Featured species</p>
+            </div>
+
+            <div class="glass rounded-2xl p-5">
+                <p class="stat-number">∞</p>
+                <p class="text-gray-400 text-sm">Natural wonders</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEARCH -->
+    <section class="site-container">
+
+        <div class="glass rounded-3xl p-5 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                <div class="md:col-span-2">
+                    <label class="text-xs text-gray-400 block mb-2">Search habitats</label>
+
+                    <div class="search-box rounded-xl flex items-center gap-3 px-4">
+                        <span>⌕</span>
+                        <input
+                            id="habitatSearch"
+                            type="search"
+                            placeholder="Search by ecosystem, climate, wildlife..."
+                            class="w-full py-3"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label for="habitatTypeFilter" class="text-xs text-gray-400 block mb-2">
+                        Environment type
+                    </label>
+
+                    <select id="habitatTypeFilter" class="filter-select">
+                        <option value="All">All environments</option>
+                        <option value="Terrestrial">Terrestrial</option>
+                        <option value="Aquatic">Aquatic</option>
+                        <option value="Mixed">Mixed ecosystems</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between mb-6">
+            <p id="habitatResultText" class="text-gray-400 text-sm">Showing 8 ecosystems</p>
+            <p class="text-xs text-gray-500">Select a landscape to explore</p>
+        </div>
+
+        <!-- HABITAT GRID -->
+        <div id="habitatGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <!-- EMPTY STATE -->
+        <div id="habitatEmpty" class="hidden text-center py-20">
+            <h2 class="text-2xl serif mb-3">No habitats found</h2>
+            <p class="text-gray-400 mb-6">Try a different keyword or environment.</p>
+            <button id="habitatReset" class="btn-primary">Reset search</button>
+        </div>
+
+    </section>
+</main>
+
+<!-- HABITAT DETAIL MODAL -->
+<div id="habitatModal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+
+    <div class="bg-[#0d1b12] border border-white/10 rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto relative">
+
+        <button id="habitatModalClose"
+            class="absolute right-4 top-4 z-20 bg-black/60 rounded-full w-10 h-10 text-white text-xl">
+            ×
+        </button>
+
+        <div class="relative">
+            <img id="habitatDetailImage" src="" alt=""
+                class="w-full h-72 md:h-[400px] object-cover">
+
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0d1b12] via-transparent to-black/10"></div>
+
+            <div class="absolute bottom-5 left-6 right-6">
+                <p id="habitatDetailType" class="eyebrow mb-3"></p>
+                <h2 id="habitatDetailName" class="text-4xl md:text-5xl serif"></h2>
+            </div>
+        </div>
+
+        <div class="p-6 md:p-8">
+
+            <p id="habitatDetailDescription" class="text-gray-300 leading-7 mb-8"></p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="bg-white/5 rounded-xl p-5">
+                    <p class="text-xs text-gray-500 mb-2">Climate</p>
+                    <p id="habitatDetailClimate" class="text-sm text-gray-200"></p>
+                </div>
+
+                <div class="bg-white/5 rounded-xl p-5">
+                    <p class="text-xs text-gray-500 mb-2">Vegetation</p>
+                    <p id="habitatDetailVegetation" class="text-sm text-gray-200"></p>
+                </div>
+
+                <div class="bg-white/5 rounded-xl p-5">
+                    <p class="text-xs text-gray-500 mb-2">Major threats</p>
+                    <p id="habitatDetailThreats" class="text-sm text-gray-200"></p>
+                </div>
+            </div>
+
+            <div class="mb-8">
+                <h3 class="text-2xl serif mb-4">Why this ecosystem matters</h3>
+                <p id="habitatDetailImportance" class="text-gray-400 leading-7"></p>
+            </div>
+
+            <div class="mb-8">
+                <h3 class="text-2xl serif mb-4">Conservation actions</h3>
+                <div id="habitatDetailConservation" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-2xl serif">Wildlife in this habitat</h3>
+                    <a href="explorer.html" class="text-sm text-[#b7d3a5] hover:underline">
+                        All species ↗
+                    </a>
+                </div>
+
+                <div id="habitatSpecies" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="./src/habitats.js"></script>
+
+</body>
+</html>

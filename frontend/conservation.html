@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Conservation | WildSphere</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./dist/styles.css">
+</head>
+
+<body>
+
+<header class="fixed top-0 left-0 right-0 z-50 border-b border-white/5 bg-[#07110d]/85 backdrop-blur-xl">
+    <nav class="site-container h-[76px] flex items-center justify-between">
+
+        <a href="index.html" class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#b7d3a5] text-[#102016] flex items-center justify-center text-xl">✳</div>
+
+            <div>
+                <div class="font-bold text-lg tracking-wide">WildSphere</div>
+                <div class="text-[9px] tracking-[0.25em] text-[#a5c89b] uppercase">Virtual Wildlife</div>
+            </div>
+        </a>
+
+        <div class="hidden md:flex items-center gap-8 text-sm">
+            <a href="explorer.html" class="nav-link">Explore</a>
+            <a href="habitats.html" class="nav-link">Habitats</a>
+            <a href="extinct.html" class="nav-link">Lost Species</a>
+            <a href="conservation.html" class="text-[#b7d3a5]">Conservation</a>
+            <a href="learning.html" class="nav-link">Learning</a>
+            <a href="account.html" class="nav-link">Account</a>
+        </div>
+
+        <a href="explorer.html" class="btn-primary !py-2.5 !px-5 !text-sm">
+            Explore Wildlife ↗
+        </a>
+
+    </nav>
+</header>
+
+<main class="pt-28 pb-20">
+
+    <!-- HERO -->
+    <section class="site-container conservation-hero mb-16">
+
+        <div class="conservation-hero-content">
+
+            <p class="eyebrow mb-5">Protect what makes our planet alive</p>
+
+            <h1 class="section-title">
+                The future of wildlife<br>
+                <span class="text-[#b7d3a5] italic">is in our hands.</span>
+            </h1>
+
+            <p class="text-gray-300 leading-7 max-w-2xl mt-6">
+                Conservation is more than protecting individual animals.
+                It means safeguarding habitats, restoring ecosystems,
+                supporting communities and ensuring wildlife has a future.
+            </p>
+
+            <div class="flex flex-wrap gap-3 mt-8">
+                <a href="#species" class="btn-primary">Explore species ↓</a>
+                <a href="#take-action" class="btn-outline">Take action ↗</a>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- INTRO -->
+    <section class="site-container mb-16">
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+
+            <div>
+                <p class="eyebrow mb-4">Why conservation matters</p>
+
+                <h2 class="text-3xl md:text-4xl serif leading-tight">
+                    Every species has a role.
+                    <span class="text-[#b7d3a5] italic">Every loss matters.</span>
+                </h2>
+
+                <p class="text-gray-400 leading-7 mt-5">
+                    Wildlife contributes to healthy ecosystems through pollination,
+                    seed dispersal, nutrient cycling, food-web relationships and
+                    ecosystem balance. Conservation helps protect these processes
+                    and the natural systems that support life.
+                </p>
+            </div>
+
+            <div class="glass rounded-3xl p-7">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+
+                    <div>
+                        <div class="conservation-icon">🌿</div>
+                        <h3 class="font-semibold mb-2">Healthy ecosystems</h3>
+                        <p class="text-sm text-gray-400 leading-6">
+                            Protect the natural systems that support life.
+                        </p>
+                    </div>
+
+                    <div>
+                        <div class="conservation-icon">🦋</div>
+                        <h3 class="font-semibold mb-2">Biodiversity</h3>
+                        <p class="text-sm text-gray-400 leading-6">
+                            Preserve the variety of life on Earth.
+                        </p>
+                    </div>
+
+                    <div>
+                        <div class="conservation-icon">🌎</div>
+                        <h3 class="font-semibold mb-2">Climate resilience</h3>
+                        <p class="text-sm text-gray-400 leading-6">
+                            Support ecosystems that adapt to environmental changes.
+                        </p>
+                    </div>
+
+                    <div>
+                        <div class="conservation-icon">🤝</div>
+                        <h3 class="font-semibold mb-2">Communities</h3>
+                        <p class="text-sm text-gray-400 leading-6">
+                            Work with people living alongside wildlife.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- THREATS -->
+    <section class="site-container mb-16" id="threats">
+
+        <div class="mb-8">
+            <p class="eyebrow mb-3">Understanding the challenges</p>
+            <h2 class="text-3xl md:text-4xl serif">Threats to wildlife</h2>
+            <p class="text-gray-400 mt-4 max-w-2xl leading-7">
+                Wildlife faces multiple pressures. Many species are affected
+                by several threats at the same time.
+            </p>
+        </div>
+
+        <div id="threatGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+    </section>
+
+    <!-- STATUS GUIDE -->
+    <section class="site-container mb-16" id="status-guide">
+
+        <div class="mb-8">
+            <p class="eyebrow mb-3">Understanding species status</p>
+            <h2 class="text-3xl md:text-4xl serif">The conservation status guide</h2>
+
+            <p class="text-gray-400 mt-4 max-w-2xl leading-7">
+                The IUCN Red List evaluates extinction risk using scientific
+                evidence. These categories help communicate the risk facing species.
+            </p>
+        </div>
+
+        <div id="statusGuideGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <p class="text-xs text-gray-500 mt-5 leading-6">
+            This is an educational overview of the IUCN categories.
+            A species' status can change when new assessments become available.
+            Always verify the latest assessment before using status data in formal reports.
+        </p>
+
+    </section>
+
+    <!-- SPECIES SPOTLIGHT -->
+    <section class="site-container mb-16" id="species">
+
+        <div class="mb-8">
+            <p class="eyebrow mb-3">Wildlife that needs our attention</p>
+            <h2 class="text-3xl md:text-4xl serif">Species spotlight</h2>
+
+            <p class="text-gray-400 mt-4 max-w-2xl leading-7">
+                Explore selected species, their conservation categories
+                and the major pressures affecting their survival.
+            </p>
+        </div>
+
+        <div class="glass rounded-3xl p-5 mb-8">
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                <div>
+                    <label for="conservationSearch" class="text-xs text-gray-400 block mb-2">
+                        Search species
+                    </label>
+
+                    <div class="search-box rounded-xl flex items-center gap-3 px-4">
+                        <span>⌕</span>
+                        <input id="conservationSearch" type="search"
+                            placeholder="Species, habitat, threat..."
+                            class="w-full py-3">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="statusFilter" class="text-xs text-gray-400 block mb-2">
+                        Conservation status
+                    </label>
+
+                    <select id="statusFilter" class="filter-select">
+                        <option value="All">All categories</option>
+                        <option value="CR">Critically Endangered</option>
+                        <option value="EN">Endangered</option>
+                        <option value="VU">Vulnerable</option>
+                        <option value="NT">Near Threatened</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="threatFilter" class="text-xs text-gray-400 block mb-2">
+                        Major threat
+                    </label>
+
+                    <select id="threatFilter" class="filter-select">
+                        <option value="All">All threats</option>
+                        <option value="Habitat loss">Habitat loss</option>
+                        <option value="Poaching">Poaching</option>
+                        <option value="Climate change">Climate change</option>
+                        <option value="Fishing">Fishing</option>
+                        <option value="Human conflict">Human conflict</option>
+                        <option value="Multiple threats">Multiple threats</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="flex justify-end mt-4">
+                <button id="conservationReset" class="btn-outline !py-2 !px-5 text-sm">
+                    Reset filters
+                </button>
+            </div>
+
+        </div>
+
+        <div class="flex justify-between items-center mb-5">
+            <p id="conservationResultText" class="text-sm text-gray-400"></p>
+        </div>
+
+        <div id="conservationSpeciesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <div id="conservationEmpty" class="hidden text-center py-16">
+            <h3 class="text-2xl serif mb-3">No species found</h3>
+            <p class="text-gray-400 mb-5">Try a different search or filter.</p>
+            <button id="conservationEmptyReset" class="btn-primary">Reset filters</button>
+        </div>
+
+    </section>
+
+    <!-- INITIATIVES -->
+    <section class="site-container mb-16" id="initiatives">
+
+        <div class="mb-8">
+            <p class="eyebrow mb-3">Conservation in action</p>
+            <h2 class="text-3xl md:text-4xl serif">Ways conservation works</h2>
+        </div>
+
+        <div id="initiativeGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+    </section>
+
+    <!-- TAKE ACTION -->
+    <section class="site-container" id="take-action">
+
+        <div class="action-section rounded-3xl p-7 md:p-12">
+
+            <p class="eyebrow mb-4">Small actions. Lasting impact.</p>
+
+            <h2 class="text-3xl md:text-5xl serif max-w-3xl">
+                You don't have to be a scientist to protect wildlife.
+            </h2>
+
+            <p class="text-gray-300 leading-7 mt-5 max-w-2xl">
+                Responsible everyday choices can help reduce pressure
+                on wildlife and support conservation efforts.
+            </p>
+
+            <div id="actionGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8"></div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script src="./src/conservation.js"></script>
+
+</body>
+</html>

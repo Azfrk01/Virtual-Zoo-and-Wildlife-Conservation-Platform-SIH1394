@@ -1,0 +1,459 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Explore the Virtual Zoo — discover wildlife, ecosystems, endangered animals, habitats and conservation through an immersive digital experience.">
+    <meta name="theme-color" content="#07110d">
+    <title>WildSphere — Virtual Zoo & Wildlife Discovery</title>
+    <link rel="stylesheet" href="./dist/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <header class="fixed top-0 left-0 right-0 z-50 border-b border-white/5 bg-[#07110d]/75 backdrop-blur-xl">
+        <nav class="site-container h-[76px] flex items-center justify-between">
+
+            <a href="#" class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#b7d3a5] text-[#102016] flex items-center justify-center text-xl">
+                    <span>✳</span>
+                </div>
+                <div>
+                    <div class="font-bold text-lg tracking-wide">WildSphere</div>
+                    <div class="text-[9px] tracking-[0.25em] text-[#a5c89b] uppercase">Virtual Wildlife</div>
+                </div>
+            </a>
+
+            <div class="hidden md:flex items-center gap-8 text-sm">
+                <a class="nav-link" href="explorer.html">Explore</a>
+                <a class="nav-link" href="habitats.html">Habitats</a>
+                <a class="nav-link" href="extinct.html">Lost Species</a>
+                <a class="nav-link" href="conservation.html">Conservation</a>
+                <a class="nav-link" href="learning.html">Learning</a>
+                <a href="account.html" class="nav-link">Account</a>
+            </div>
+
+            <div class="hidden md:flex items-center gap-3">
+                <a href="explorer.html" class="text-sm text-gray-300 hover:text-white">Discover</a>
+                <a href="explorer.html" class="btn-primary !py-2.5 !px-5 !text-sm">Enter the Zoo <span>↗</span>
+                </a>
+            </div>
+
+            <button id="menuButton" class="md:hidden text-2xl p-2" aria-label="Open navigation menu">
+                ☰
+            </button>
+        </nav>
+
+        <!-- MOBILE MENU -->
+        <div id="mobileMenu" class="mobile-menu flex-col gap-4 px-6 pb-6 bg-[#0a1710] border-t border-white/5">
+            <a href="explorer.html" class="nav-link">Explore Animals</a>
+            <a href="habitats.html" class="nav-link">Habitats</a>
+            <a class="nav-link" href="extinct.html">Lost Species</a>
+            <a href="conservation.html" class="nav-link">Conservation</a>
+            <a href="learning.html" class="nav-link">Learning Center</a>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero flex items-center pt-24">
+        <div class="site-container relative z-10 py-20">
+
+            <div class="max-w-3xl">
+                <div class="inline-flex items-center gap-3 glass rounded-full px-4 py-2 mb-8">
+                    <span class="w-2 h-2 rounded-full bg-[#b7d3a5] animate-pulse"></span>
+                    <span class="text-xs tracking-[0.18em] uppercase text-gray-300">
+                        A new way to experience wildlife
+                    </span>
+                </div>
+
+                <h1 class="text-6xl md:text-8xl leading-[1.02] font-medium mb-7">
+                    Discover the<br>
+                    <span class="italic text-[#b7d3a5]">untamed.</span>
+                </h1>
+
+                <p class="text-gray-300 text-base md:text-lg leading-8 max-w-xl mb-9">
+                    Step into a world beyond the ordinary. Explore extraordinary species,
+                    breathtaking habitats and the stories that connect us to the wild.
+                </p>
+
+                <div class="flex flex-wrap gap-4">
+                    <a href="explorer.html" class="btn-primary">
+                    Explore wildlife <span>↗</span>
+                    </a>
+                    <a href="habitats.html" class="btn-primary">
+                    Explore all habitats ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="mt-20 grid grid-cols-2 md:grid-cols-4 gap-8 max-w-3xl border-t border-white/15 pt-8">
+                <div>
+                    <div class="stat-number">30+</div>
+                    <p class="text-gray-400 text-xs mt-1">Wildlife species</p>
+                </div>
+                <div>
+                    <div class="stat-number">08</div>
+                    <p class="text-gray-400 text-xs mt-1">Natural habitats</p>
+                </div>
+                <div>
+                    <div class="stat-number">10</div>
+                    <p class="text-gray-400 text-xs mt-1">Extinct species</p>
+                </div>
+                <div>
+                    <div class="stat-number">∞</div>
+                    <p class="text-gray-400 text-xs mt-1">Things to discover</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- INTRO STRIP -->
+    <section class="py-16 border-b border-white/5">
+        <div class="site-container flex flex-col md:flex-row md:items-center justify-between gap-8">
+            <div>
+                <p class="eyebrow mb-4">More than a zoo</p>
+                <h2 class="text-3xl md:text-4xl serif max-w-xl">
+                    Every creature has a story.<br>
+                    <span class="text-[#a5c89b]">Come closer.</span>
+                </h2>
+            </div>
+            <p class="text-gray-400 leading-7 max-w-md">
+                From the smallest insect to the largest mammal, discover the beauty,
+                behaviour and importance of life across our planet.
+            </p>
+        </div>
+    </section>
+
+    <!-- ANIMAL EXPLORER -->
+    <section id="explore" class="py-24">
+        <div class="site-container">
+
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12">
+                <div>
+                    <p class="eyebrow mb-4">The animal kingdom</p>
+                    <h2 class="section-title">Meet the <span class="text-[#a5c89b] italic">wild.</span></h2>
+                    <p class="text-gray-400 mt-4 max-w-lg">
+                        Get closer to the incredible animals that make our planet extraordinary.
+                    </p>
+                </div>
+                <a href="explorer.html" class="btn-outline">Explore all species ↗</a>
+            </div>
+
+            <!-- SEARCH -->
+            <div class="search-box rounded-2xl p-4 md:p-5 flex flex-col md:flex-row gap-4 md:items-center mb-8">
+                <div class="flex items-center gap-3 flex-1">
+                    <span class="text-xl">⌕</span>
+                    <input
+                        id="animalSearch"
+                        type="search"
+                        placeholder="Search animals — lion, elephant, tiger..."
+                        class="w-full py-2"
+                    >
+                </div>
+                <div class="flex flex-wrap gap-2" id="filterButtons">
+                    <button class="filter-btn px-4 py-2 rounded-full text-sm border border-[#b7d3a5] bg-[#b7d3a5] text-[#102016]" data-filter="All">All</button>
+                    <button class="filter-btn px-4 py-2 rounded-full text-sm border border-white/10 text-gray-300 hover:border-[#b7d3a5]" data-filter="Mammal">Mammals</button>
+                    <button class="filter-btn px-4 py-2 rounded-full text-sm border border-white/10 text-gray-300 hover:border-[#b7d3a5]" data-filter="Bird">Birds</button>
+                    <button class="filter-btn px-4 py-2 rounded-full text-sm border border-white/10 text-gray-300 hover:border-[#b7d3a5]" data-filter="Reptile">Reptiles</button>
+                </div>
+            </div>
+
+            <!-- ANIMAL CARDS -->
+            <div id="animalGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+            <div id="noAnimals" class="hidden text-center py-16 text-gray-400">
+                No animals found. Try a different search.
+            </div>
+
+        </div>
+    </section>
+
+    <!-- HABITATS -->
+    <section id="habitats" class="py-24 bg-[#0b1811] border-y border-white/5">
+        <div class="site-container">
+
+            <div class="mb-12">
+                <p class="eyebrow mb-4">Explore ecosystems</p>
+                <h2 class="section-title">Life in every <span class="text-[#a5c89b] italic">landscape.</span></h2>
+                <p class="text-gray-400 mt-4 max-w-xl">
+                    Discover the diverse environments that wildlife calls home.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <article class="habitat-card group">
+                    <img class="absolute inset-0 w-full h-full object-cover"
+                         src="https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=1200&q=85"
+                         alt="Dense tropical rainforest"
+                         loading="lazy">
+                    <div class="absolute z-10 bottom-0 left-0 right-0 p-7">
+                        <span class="text-xs uppercase tracking-widest text-[#b7d3a5]">01 · Tropical</span>
+                        <h3 class="text-3xl serif mt-2 mb-2">Rainforest</h3>
+                        <p class="text-gray-300 text-sm max-w-md">A world of towering trees, hidden creatures and incredible biodiversity.</p>
+                        <span class="inline-block mt-5 text-sm">Explore habitat ↗</span>
+                    </div>
+                </article>
+
+                <article class="habitat-card group">
+                    <img class="absolute inset-0 w-full h-full object-cover"
+                         src="https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=1200&q=85"
+                         alt="African savanna landscape"
+                         loading="lazy">
+                    <div class="absolute z-10 bottom-0 left-0 right-0 p-7">
+                        <span class="text-xs uppercase tracking-widest text-[#b7d3a5]">02 · Grassland</span>
+                        <h3 class="text-3xl serif mt-2 mb-2">Savanna</h3>
+                        <p class="text-gray-300 text-sm max-w-md">Where powerful predators and magnificent herds roam vast open plains.</p>
+                        <span class="inline-block mt-5 text-sm">Explore habitat ↗</span>
+                    </div>
+                </article>
+
+                <article class="habitat-card group">
+                    <img class="absolute inset-0 w-full h-full object-cover"
+                         src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1200&q=85"
+                         alt="Ocean water and waves"
+                         loading="lazy">
+                    <div class="absolute z-10 bottom-0 left-0 right-0 p-7">
+                        <span class="text-xs uppercase tracking-widest text-[#b7d3a5]">03 · Aquatic</span>
+                        <h3 class="text-3xl serif mt-2 mb-2">Ocean</h3>
+                        <p class="text-gray-300 text-sm max-w-md">Dive into an immense blue world filled with remarkable life.</p>
+                        <span class="inline-block mt-5 text-sm">Explore habitat ↗</span>
+                    </div>
+                </article>
+
+                <article class="habitat-card group">
+                    <img class="absolute inset-0 w-full h-full object-cover"
+                         src="https://images.unsplash.com/photo-1517299321609-52687d1bc55a?auto=format&fit=crop&w=1200&q=85"
+                         alt="Snowy arctic landscape"
+                         loading="lazy">
+                    <div class="absolute z-10 bottom-0 left-0 right-0 p-7">
+                        <span class="text-xs uppercase tracking-widest text-[#b7d3a5]">04 · Polar</span>
+                        <h3 class="text-3xl serif mt-2 mb-2">Arctic</h3>
+                        <p class="text-gray-300 text-sm max-w-md">Meet the extraordinary survivors of the planet's coldest regions.</p>
+                        <span class="inline-block mt-5 text-sm">Explore habitat ↗</span>
+                    </div>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- CONSERVATION -->
+    <section id="conservation" class="py-24">
+        <div class="site-container grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+
+            <div class="relative min-h-[450px] rounded-3xl overflow-hidden">
+                <img
+                    src="https://images.unsplash.com/photo-1561731216-c3a4d994a3f4?auto=format&fit=crop&w=1400&q=85"
+                    alt="Wildlife in its natural environment"
+                    class="absolute inset-0 w-full h-full object-cover"
+                    loading="lazy"
+                >
+                <div class="absolute inset-0 bg-gradient-to-t from-[#07110d]/80 via-transparent to-transparent"></div>
+                <div class="absolute bottom-7 left-7 glass rounded-2xl p-5">
+                    <p class="eyebrow mb-2">Our planet, our responsibility</p>
+                    <p class="text-xl serif">Protect wildlife.<br>Protect our future.</p>
+                </div>
+            </div>
+
+            <div>
+                <p class="eyebrow mb-5">Conservation matters</p>
+                <h2 class="section-title mb-6">
+                    The future of wildlife<br>
+                    <span class="text-[#a5c89b] italic">is in our hands.</span>
+                </h2>
+                <p class="text-gray-400 leading-8 mb-6">
+                    Habitat loss, climate change, poaching and pollution threaten
+                    countless species. Understanding these challenges is the first
+                    step toward protecting our planet's biodiversity.
+                </p>
+
+                <div class="space-y-4 mb-8">
+                    <div class="flex gap-4 items-start">
+                        <div class="w-10 h-10 rounded-xl bg-[#182a1d] flex items-center justify-center text-[#b7d3a5]">01</div>
+                        <div>
+                            <h3 class="font-semibold mb-1">Learn about endangered species</h3>
+                            <p class="text-gray-400 text-sm">Understand why species are threatened and what they need to survive.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 items-start">
+                        <div class="w-10 h-10 rounded-xl bg-[#182a1d] flex items-center justify-center text-[#b7d3a5]">02</div>
+                        <div>
+                            <h3 class="font-semibold mb-1">Explore conservation efforts</h3>
+                            <p class="text-gray-400 text-sm">Discover the work being done to restore habitats and protect wildlife.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 items-start">
+                        <div class="w-10 h-10 rounded-xl bg-[#182a1d] flex items-center justify-center text-[#b7d3a5]">03</div>
+                        <div>
+                            <h3 class="font-semibold mb-1">Make informed choices</h3>
+                            <p class="text-gray-400 text-sm">Small everyday decisions can make a meaningful difference.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="learning.html" class="btn-primary">Start learning <span>↗</span></a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- LEARNING -->
+    <section id="learn" class="py-24 bg-[#0b1811] border-y border-white/5">
+        <div class="site-container">
+
+            <div class="flex flex-col md:flex-row md:justify-between md:items-end gap-8 mb-12">
+                <div>
+                    <p class="eyebrow mb-4">Knowledge meets adventure</p>
+                    <h2 class="section-title">Explore. Learn. <span class="text-[#a5c89b] italic">Protect.</span></h2>
+                </div>
+                <p class="text-gray-400 max-w-md leading-7">
+                    Discover surprising facts, challenge your knowledge and become
+                    a wildlife explorer.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                <article class="glass rounded-3xl p-7 hover:border-[#a5c89b]/30 transition">
+                    <div class="text-3xl mb-6">◉</div>
+                    <p class="eyebrow mb-3">Wildlife knowledge</p>
+                    <h3 class="text-2xl serif mb-3">Amazing animal facts</h3>
+                    <p class="text-gray-400 text-sm leading-6 mb-6">
+                        Discover the fascinating abilities, behaviours and adaptations of animals.
+                    </p>
+                    <a href="#explore" class="text-[#b7d3a5] text-sm">Discover animals →</a>
+                </article>
+
+                <article class="glass rounded-3xl p-7 hover:border-[#a5c89b]/30 transition">
+                    <div class="text-3xl mb-6">✦</div>
+                    <p class="eyebrow mb-3">Test your knowledge</p>
+                    <h3 class="text-2xl serif mb-3">Wildlife quiz</h3>
+                    <p class="text-gray-400 text-sm leading-6 mb-6">
+                        Challenge yourself with fun questions about nature and the animal kingdom.
+                    </p>
+                    <button id="quizButton" class="text-[#b7d3a5] text-sm">Take a quiz →</button>
+                </article>
+
+                <article class="glass rounded-3xl p-7 hover:border-[#a5c89b]/30 transition">
+                    <div class="text-3xl mb-6">⌘</div>
+                    <p class="eyebrow mb-3">Explore the past</p>
+                    <h3 class="text-2xl serif mb-3">Extinct species</h3>
+                    <p class="text-gray-400 text-sm leading-6 mb-6">
+                        Meet remarkable species that once walked, flew or swam on Earth.
+                    </p>
+                    <button id="extinctButton" class="text-[#b7d3a5] text-sm">Explore extinct species →</button>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="py-24">
+        <div class="site-container">
+            <div class="relative overflow-hidden rounded-[32px] border border-white/10 p-10 md:p-16 text-center bg-gradient-to-br from-[#183122] to-[#0a1710]">
+                <div class="absolute w-80 h-80 rounded-full bg-[#a5c89b]/10 blur-3xl top-0 left-1/2 -translate-x-1/2"></div>
+
+                <div class="relative">
+                    <p class="eyebrow mb-5">Your adventure starts here</p>
+                    <h2 class="text-4xl md:text-6xl serif mb-6">
+                        The wild is waiting.
+                    </h2>
+                    <p class="text-gray-400 max-w-xl mx-auto leading-7 mb-8">
+                        Explore the world's incredible biodiversity, discover new species
+                        and learn how we can protect the planet together.
+                    </p>
+                    <a href="#explore" class="btn-primary">Begin your exploration ↗</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-white/5 bg-[#050c08] py-12">
+        <div class="site-container">
+
+            <div class="flex flex-col md:flex-row justify-between gap-10 pb-10 border-b border-white/5">
+
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-[#b7d3a5] text-[#102016] flex items-center justify-center text-xl">✳</div>
+                        <div>
+                            <div class="font-bold text-lg">WildSphere</div>
+                            <div class="text-[9px] tracking-[0.25em] text-[#a5c89b] uppercase">Virtual Wildlife</div>
+                        </div>
+                    </div>
+                    <p class="text-gray-500 text-sm max-w-sm leading-6">
+                        A digital wildlife experience built to inspire curiosity,
+                        knowledge and conservation.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-12">
+                    <div>
+                        <h3 class="font-semibold mb-4">Explore</h3>
+                        <div class="flex flex-col gap-3 text-sm text-gray-400">
+                            <a href="explore.html" class="hover:text-white">Animals</a>
+                            <a href="habitats.html" class="hover:text-white">Habitats</a>
+                            <a href="extinct.html" class="hover:text-white">Lost Species</a>
+                            <a href="conservation.html" class="hover:text-white">Conservation</a>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold mb-4">Discover</h3>
+                        <div class="flex flex-col gap-3 text-sm text-gray-400">
+                            <a href="learning.html" class="hover:text-white">Learning Center</a>
+                            <a href="learning.html" class="hover:text-white">Wildlife Quiz</a>
+                            <a href="learning.html" class="hover:text-white">Extinct Species</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between gap-4 pt-6 text-xs text-gray-500">
+                <p>© 2026 WildSphere · Virtual Zoo Project SIH1394</p>
+                <p>Built for wildlife awareness and education.</p>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- ANIMAL DETAIL MODAL -->
+    <div id="animalModal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+        <div class="bg-[#0d1b12] border border-white/10 rounded-3xl max-w-lg w-full overflow-hidden relative">
+            <button id="closeModal" class="absolute right-4 top-4 z-10 bg-black/50 rounded-full w-10 h-10 text-white text-xl">×</button>
+            <img id="modalImage" src="" alt="" class="w-full h-64 object-cover">
+            <div class="p-7">
+                <p id="modalCategory" class="eyebrow mb-3"></p>
+                <h2 id="modalName" class="text-3xl serif mb-4"></h2>
+                <p id="modalDescription" class="text-gray-400 leading-7 mb-5"></p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white/5 p-4 rounded-xl">
+                        <p class="text-xs text-gray-500 mb-1">Habitat</p>
+                        <p id="modalHabitat" class="text-sm"></p>
+                    </div>
+                    <div class="bg-white/5 p-4 rounded-xl">
+                        <p class="text-xs text-gray-500 mb-1">Conservation</p>
+                        <p id="modalStatus" class="text-sm"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[110] hidden glass rounded-full px-6 py-4 text-sm shadow-xl">
+    </div>
+
+    <script src="./src/app.js"></script>
+</body>
+</html>
