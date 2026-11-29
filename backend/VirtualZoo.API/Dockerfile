@@ -1,11 +1,11 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-COPY VirtualZoo.API.csproj .
-RUN dotnet restore VirtualZoo.API.csproj
+COPY backend/VirtualZoo.API/VirtualZoo.API.csproj backend/VirtualZoo.API/
+RUN dotnet restore backend/VirtualZoo.API/VirtualZoo.API.csproj
 
-COPY . .
-RUN dotnet publish VirtualZoo.API.csproj -c Release -o /app/publish
+COPY backend/VirtualZoo.API/ backend/VirtualZoo.API/
+RUN dotnet publish backend/VirtualZoo.API/VirtualZoo.API.csproj -c Release -o /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
