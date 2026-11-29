@@ -10,9 +10,26 @@
 
     // Validate the token with the backend
     const host = window.location.hostname;
-    const API_BASE = host.includes("-3000.")
-        ? "https://" + host.replace("-3000.", "-5065.")
-        : "http://localhost:5065";
+    const API_BASE = (() => {
+        if (window.WILDSphere_API_URL) {
+            return window.WILDSphere_API_URL.replace(/\/$/, "");
+        }
+
+        if (host.endsWith(".app.github.dev")) {
+            const backendHost = host.replace(
+                /-\d+\.app\.github\.dev$/,
+                "-5065.app.github.dev"
+            );
+            return window.location.protocol + "//" + backendHost;
+        }
+
+        if (host === "localhost" || host === "127.0.0.1") {
+            return "http://localhost:5065";
+        }
+
+        console.warn("WildSphere production API URL has not been configured.");
+        return "";
+    })();
 
     try {
         const response = await fetch(API_BASE + "/api/auth/me", {

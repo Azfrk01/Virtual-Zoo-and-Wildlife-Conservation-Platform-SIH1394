@@ -1,20 +1,28 @@
 // WildSphere API Configuration
 
 const API_BASE = (() => {
+    if (window.WILDSphere_API_URL) {
+        return window.WILDSphere_API_URL.replace(/\/$/, "");
+    }
+
     const host = window.location.hostname;
 
-    // GitHub Codespaces forwarded-port URL
+    // GitHub Codespaces
     if (host.endsWith(".app.github.dev")) {
         const backendHost = host.replace(
             /-\d+\.app\.github\.dev$/,
             "-5065.app.github.dev"
         );
-
         return `${window.location.protocol}//${backendHost}`;
     }
 
     // Local development
-    return "http://localhost:5065";
+    if (host === "localhost" || host === "127.0.0.1") {
+        return "http://localhost:5065";
+    }
+
+    console.warn("WildSphere production API URL has not been configured.");
+    return "";
 })();
 
 const API = {
