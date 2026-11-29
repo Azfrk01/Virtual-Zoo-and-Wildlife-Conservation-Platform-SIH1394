@@ -1,3 +1,1 @@
-// WildSphere deployment configuration
-// Set this to your deployed Render backend URL after backend deployment.
-window.WILDSphere_API_URL = "";
+window.WILDSphere_API_URL = "https://virtual-zoo-and-wildlife-conservation.onrender.com";
