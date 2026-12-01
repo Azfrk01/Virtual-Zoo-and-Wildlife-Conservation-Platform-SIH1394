@@ -22,7 +22,7 @@ async function loadZooAnimals(){
  if(!root)return;
  root.innerHTML='<p class="zoo-gallery-loading">Loading animals from the WildSphere animal database…</p>';
  try{
-  const result=await API.request('/api/animals?page=1&pageSize=100');
+  const result=await window.API.request('/api/animals?page=1&pageSize=100');
   zooAnimals=(result.data||[]).filter(a=>!a.isExtinct&&a.imageUrl).map(a=>({name:a.name||'Wildlife species',scientific:a.scientificName||'',habitat:a.habitat||'Habitat information',category:a.category||'Animal',status:a.conservationStatus||'',image:a.imageUrl,description:a.description||'Explore this animal and learn about its life in the wild.',diet:a.diet||'',facts:Array.isArray(a.interestingFacts)?a.interestingFacts:[]}));
   if(!zooAnimals.length){root.innerHTML='<p class="zoo-gallery-loading">No animal photos are currently available. Visit the Animal Explorer to see all records.</p>';return;}
   root.innerHTML=zooAnimals.map((a,i)=>'<button class="zoo-animal-card" data-zoo-view="'+i+'"><img src="'+escapeZooAttr(a.image)+'" alt="'+escapeZooAttr(a.name)+'" loading="lazy" onerror="this.onerror=null;this.src=\'./assets/animals/placeholder.svg\'"><span class="zoo-animal-card-info"><small>'+escapeZooHtml(a.category)+'</small><strong>'+escapeZooHtml(a.name)+'</strong><em>'+escapeZooHtml(a.scientific)+'</em><span class="zoo-animal-card-cta">VIEW ANIMAL ↗</span></span></button>').join('');
@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded',()=>{init();loadZooAnimals();initAn
    const query=input.value.trim();if(!query)return;
    results.innerHTML='<p>Searching public species databases…</p>';
    try{
-    const [inat,gbif]=await Promise.all([API.inatSearch(query),API.gbifSearch(query)]);
+    const [inat,gbif]=await Promise.all([window.API.inatSearch(query),window.API.gbifSearch(query)]);
     const taxa=Array.isArray(inat)?inat:[(inat.results||[])];
     const list=(inat.results||inat||[]).slice(0,10);
     const g=gbif||{};
@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded',()=>{init();loadZooAnimals();initAn
   async function openStreetView(){
    const location=mapQuery.value.trim();if(!location)return;
    mapFrame.src='about:blank';
-   try{const keyData=await API.request('/api/wildlife/maps-key');const key=keyData.key;
+   try{const keyData=await window.API.request('/api/wildlife/maps-key');const key=keyData.key;
     mapFrame.src='https://www.google.com/maps/embed/v1/streetview?key='+encodeURIComponent(key)+'&location='+encodeURIComponent(location)+'&fov=90&pitch=0';
    }catch(err){mapFrame.parentElement.innerHTML='<p>Google Maps key unavailable: '+escapeZooHtml(err.message)+'. Street View embed needs a valid enabled and referrer-restricted Maps Embed API key.</p>';}
   }
