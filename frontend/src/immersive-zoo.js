@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded',()=>{init();loadZooAnimals();initAn
     const data=await response.json();
     records=(data.elements||[]).map(e=>{const lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon,t=e.tags||{};return {lat,lon,name:t.name||t['name:en']||'Zoo location',address:[t['addr:city'],t['addr:state'],t['addr:country']].filter(Boolean).join(', ')};}).filter(r=>Number.isFinite(Number(r.lat))&&Number.isFinite(Number(r.lon)));
    }else{
-    const response=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=12&q='+encodeURIComponent(q),{headers:{Accept:'application/json'}});
+    const zooQuery=/\\bzoo\\b|wildlife park|safari park/i.test(q)?q:q+' zoo';\n    const response=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=12&q='+encodeURIComponent(zooQuery),{headers:{Accept:'application/json'}});
     if(!response.ok)throw new Error('Location search returned HTTP '+response.status);
     records=(await response.json()).map(r=>({lat:r.lat,lon:r.lon,name:r.name||r.display_name.split(',')[0],address:r.display_name}));
    }
