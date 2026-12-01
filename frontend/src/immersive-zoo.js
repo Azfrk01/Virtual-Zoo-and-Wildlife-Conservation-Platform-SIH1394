@@ -9,8 +9,35 @@ const destinations=[
 let viewer;let active='entry';
 function buildCards(){const root=document.getElementById('sceneCards');root.innerHTML=destinations.map(d=>'<button class="scene-card '+(d.id===active?'active':'')+'" data-scene="'+d.id+'"><span class="scene-emoji">'+d.emoji+'</span><h3>'+d.name+'</h3><p>'+d.short+'</p></button>').join('');root.querySelectorAll('[data-scene]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.scene)))}
 function go(id){const d=destinations.find(x=>x.id===id);if(!d)return;active=id;if(viewer&&viewer.loadScene)viewer.loadScene(id);document.getElementById('sceneTag').textContent='WILDSphere · '+d.tag;document.querySelector('.scene-label').textContent=d.label;document.querySelector('.scene-info h2').textContent=d.name;document.querySelector('.scene-info p:last-child').textContent=d.desc;buildCards()}
-function init(){if(!window.pannellum){document.getElementById('pano').innerHTML='<div class="viewer-fallback">360 viewer library could not load. Check internet connection and refresh.</div>';return;}viewer=pannellum.viewer('pano',{default:{firstScene:'entry',sceneFadeDuration:800,autoLoad:true,showControls:false,compass:false,mouseZoom:true,orientationOnByDefault:false},scenes:Object.fromEntries(destinations.map(d=>[d.id,{title:d.name,type:'equirectangular',panorama:d.image,hotSpots:[]}]))});buildCards();const panoStatus=document.createElement('div');panoStatus.id='panoStatus';panoStatus.className='pano-status';panoStatus.textContent='Loading 360° panorama…';document.querySelector('.viewer-wrap').appendChild(panoStatus);viewer.on('load',()=>{panoStatus.classList.add('hidden');});viewer.on('error',err=>{panoStatus.classList.remove('hidden');panoStatus.textContent='This 360° image could not load. Check your connection or try another habitat. Details: '+(typeof err==='string'?err:'Panorama image loading failed.');});const credits=document.createElement('p');credits.className='panorama-credits';credits.innerHTML='Panorama sources: '+destinations.filter(d=>d.credit).map(d=>'<a href="'+d.creditUrl+'" target="_blank" rel="noopener">'+d.tag+' — '+d.credit+'</a>').join(' · ');document.querySelector('.habitat-selector').appendChild(credits);document.getElementById('scenePrev').onclick=()=>go(destinations[(destinations.findIndex(x=>x.id===active)-1+destinations.length)%destinations.length].id);document.getElementById('sceneNext').onclick=()=>go(destinations[(destinations.findIndex(x=>x.id===active)+1)%destinations.length].id);document.getElementById('zoomIn').onclick=()=>viewer.setHfov(Math.max(40,viewer.getHfov()-10));document.getElementById('zoomOut').onclick=()=>viewer.setHfov(Math.min(120,viewer.getHfov()+10));document.getElementById('resetView').onclick=()=>viewer.setYaw(0);document.getElementById('fullscreen').onclick=()=>viewer.toggleFullscreen();document.getElementById('immersiveMenuToggle').onclick=()=>document.querySelector('.immersive-nav').classList.toggle('open');document.getElementById('zooAnimalClose').onclick=closeZooAnimal;document.getElementById('zooAnimalPrev').onclick=()=>changeZooAnimal(-1);document.getElementById('zooAnimalNext').onclick=()=>changeZooAnimal(1);document.getElementById('zooAnimalModal').addEventListener('click',e=>{if(e.target.id==='zooAnimalModal')closeZooAnimal();});document.addEventListener('keydown',e=>{if(document.getElementById('zooAnimalModal').classList.contains('open')){if(e.key==='Escape')closeZooAnimal();if(e.key==='ArrowLeft')changeZooAnimal(-1);if(e.key==='ArrowRight')changeZooAnimal(1);}});}
-
+function init(){
+ const root=document.getElementById('pano');
+ const status=document.createElement('div');
+ status.id='panoStatus';status.className='pano-status';status.textContent='Loading 360° panorama…';
+ document.querySelector('.viewer-wrap')?.appendChild(status);
+ const setStatus=(message)=>{status.textContent=message;status.classList.remove('hidden');};
+ buildCards();
+ document.getElementById('scenePrev')?.addEventListener('click',()=>go(destinations[(destinations.findIndex(x=>x.id===active)-1+destinations.length)%destinations.length].id));
+ document.getElementById('sceneNext')?.addEventListener('click',()=>go(destinations[(destinations.findIndex(x=>x.id===active)+1)%destinations.length].id));
+ document.getElementById('immersiveMenuToggle')?.addEventListener('click',()=>document.querySelector('.immersive-nav')?.classList.toggle('open'));
+ document.getElementById('zooAnimalClose')?.addEventListener('click',closeZooAnimal);
+ document.getElementById('zooAnimalPrev')?.addEventListener('click',()=>changeZooAnimal(-1));
+ document.getElementById('zooAnimalNext')?.addEventListener('click',()=>changeZooAnimal(1));
+ document.getElementById('zooAnimalModal')?.addEventListener('click',e=>{if(e.target.id==='zooAnimalModal')closeZooAnimal();});
+ document.addEventListener('keydown',e=>{if(document.getElementById('zooAnimalModal')?.classList.contains('open')){if(e.key==='Escape')closeZooAnimal();if(e.key==='ArrowLeft')changeZooAnimal(-1);if(e.key==='ArrowRight')changeZooAnimal(1);}});
+ const credits=document.createElement('p');credits.className='panorama-credits';
+ credits.innerHTML='Panorama sources: '+destinations.filter(d=>d.credit).map(d=>'<a href="'+d.creditUrl+'" target="_blank" rel="noopener">'+d.tag+' — '+d.credit+'</a>').join(' · ');
+ document.querySelector('.habitat-selector')?.appendChild(credits);
+ if(!window.pannellum){root.innerHTML='<div class="viewer-fallback">360 viewer library could not load. You can still browse habitat cards and gallery below. Check your internet connection and refresh.</div>';setStatus('Panorama viewer library unavailable.');return;}
+ try{
+  viewer=window.pannellum.viewer('pano',{default:{firstScene:'entry',sceneFadeDuration:800,autoLoad:true,showControls:false,compass:false,mouseZoom:true,orientationOnByDefault:false},scenes:Object.fromEntries(destinations.map(d=>[d.id,{title:d.name,type:'equirectangular',panorama:d.image,hotSpots:[]}]))});
+  viewer.on('load',()=>status.classList.add('hidden'));
+  viewer.on('error',err=>setStatus('This 360° image could not load. Check connection or try another habitat. '+(typeof err==='string'?err:'Panorama image loading failed.')));
+  document.getElementById('zoomIn')?.addEventListener('click',()=>viewer&&viewer.setHfov(Math.max(40,viewer.getHfov()-10)));
+  document.getElementById('zoomOut')?.addEventListener('click',()=>viewer&&viewer.setHfov(Math.min(120,viewer.getHfov()+10)));
+  document.getElementById('resetView')?.addEventListener('click',()=>{if(viewer){viewer.setYaw(0);viewer.setPitch(0);viewer.setHfov(100);}});
+  document.getElementById('fullscreen')?.addEventListener('click',()=>viewer&&viewer.toggleFullscreen());
+ }catch(err){root.innerHTML='<div class="viewer-fallback">The 360° viewer could not initialize. Habitat cards and animal gallery are still available.</div>';setStatus('Viewer initialization error: '+err.message);console.error('Pannellum initialization failed',err);}
+}
 // ------------------------------
 // ZOO ANIMAL VIEWING GALLERY
 // Loads the real animal records and image URLs from WildSphere API.
@@ -140,20 +167,21 @@ document.addEventListener('DOMContentLoaded',()=>{init();loadZooAnimals();initAn
   try{
    let records=[];
    if(!q||/^(zoos?|zoo locations|all zoos)$/i.test(q)){
-    const query='[out:json][timeout:25];(node[tourism=zoo];way[tourism=zoo];relation[tourism=zoo];node[amenity=zoo];way[amenity=zoo];relation[amenity=zoo];);out center 25;';
+    const query='[out:json][timeout:25];(node[tourism=zoo];way[tourism=zoo];relation[tourism=zoo];node[amenity=zoo];way[amenity=zoo];relation[amenity=zoo];);out center 100;';
     const response=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(query)});
     if(!response.ok)throw new Error('Zoo database returned HTTP '+response.status);
     const data=await response.json();
     records=(data.elements||[]).map(e=>{const lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon,t=e.tags||{};return {lat,lon,name:t.name||t['name:en']||'Zoo location',address:[t['addr:city'],t['addr:state'],t['addr:country']].filter(Boolean).join(', ')};}).filter(r=>Number.isFinite(Number(r.lat))&&Number.isFinite(Number(r.lon)));
    }else{
-    const zooQuery=/\bzoo|wildlife park|safari park/i.test(q)?q:q+' zoo';
-    const response=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=12&q='+encodeURIComponent(zooQuery),{headers:{Accept:'application/json'}});
+    const zooQuery=/zoo|wildlife park|safari park/i.test(q)?q:q+' zoo';
+    const response=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=25&q='+encodeURIComponent(zooQuery),{headers:{Accept:'application/json'}});
     if(!response.ok)throw new Error('Location search returned HTTP '+response.status);
     records=(await response.json()).map(r=>({lat:r.lat,lon:r.lon,name:r.name||r.display_name.split(',')[0],address:r.display_name}));
    }
    if(!records.length){zooResults.innerHTML='<p>No locations found. Try a zoo name plus city/country or search “zoos”.</p>';return;}
-   const shown=records.slice(0,25);zooResults._records=shown;
-   zooResults.innerHTML=shown.map((r,i)=>'<article class="wildlife-zoo-result"><div><strong>'+escapeZooHtml(r.name)+'</strong><small>'+escapeZooHtml(r.address||'Zoo / wildlife attraction')+'</small></div><button type="button" data-zoo-index="'+i+'">Open Street View</button></article>').join('');
+   const unique=records.filter((r,i,a)=>a.findIndex(x=>String(x.name).toLowerCase()===String(r.name).toLowerCase()&&Math.abs(Number(x.lat)-Number(r.lat))<0.0001&&Math.abs(Number(x.lon)-Number(r.lon))<0.0001)===i);
+   const shown=unique.slice(0,50);zooResults._records=shown;
+   zooResults.innerHTML=shown.map((r,i)=>'<article class="wildlife-zoo-result"><div><strong>'+escapeZooHtml(r.name)+'</strong><small>'+escapeZooHtml(r.address||'Zoo / wildlife attraction')+'</small></div><button type="button" data-zoo-index="'+i+'">Open Street View</button></article>').join('')+(q&&/^(zoos?|zoo locations|all zoos)$/i.test(q)?'<p class="wildlife-api-note">Showing a limited set of mapped worldwide zoo records. Search by city, region or country to narrow the list and find more local results.</p>':'');
   }catch(e){zooResults.innerHTML='<p>Zoo search failed: '+escapeZooHtml(e.message)+'</p>';}
   finally{mapBtn.disabled=false;mapBtn.textContent='Search zoos';}
  }
