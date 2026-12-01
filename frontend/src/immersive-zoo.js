@@ -77,9 +77,20 @@ document.addEventListener('DOMContentLoaded',()=>{init();loadZooAnimals();initAn
   async function openStreetView(){
    const location=mapQuery.value.trim();if(!location)return;
    mapFrame.src='about:blank';
-   try{const keyData=await window.API.request('/api/wildlife/maps-key');const key=keyData.key;
-    mapFrame.src='https://www.google.com/maps/embed/v1/streetview?key='+encodeURIComponent(key)+'&location='+encodeURIComponent(location)+'&fov=90&pitch=0';
-   }catch(err){mapFrame.parentElement.innerHTML='<p>Google Maps key unavailable: '+escapeZooHtml(err.message)+'. Street View embed needs a valid enabled and referrer-restricted Maps Embed API key.</p>';}
+   mapBtn.disabled=true;mapBtn.textContent='Finding location…';
+   try{
+    // Resolve human-readable zoo/location queries to coordinates first.
+    const geoUrl='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(location);
+    const geoResponse=await fetch(geoUrl,{headers:{'Accept':'application/json'}});
+    if(!geoResponse.ok)throw new Error('Location lookup service returned '+geoResponse.status);
+    const matches=await geoResponse.json();
+    if(!matches.length)throw new Error('Could not locate “'+location+'”. Add city and country (e.g. Singapore Zoo, Singapore).');
+    const coords=matches[0].lat+','+matches[0].lon;
+    const keyData=await window.API.request('/api/wildlife/maps-key');const key=keyData.key;
+    if(!key)throw new Error('Google Maps Embed API key is not configured on the backend.');
+    mapFrame.src='https://www.google.com/maps/embed/v1/streetview?key='+encodeURIComponent(key)+'&location='+encodeURIComponent(coords)+'&fov=90&pitch=0';
+   }catch(err){const view=mapFrame.parentElement;view.innerHTML='<p class="wildlife-map-error">'+escapeZooHtml(err.message)+'</p>';}
+   finally{mapBtn.disabled=false;mapBtn.textContent='Open Street View';}
   }
   mapBtn.addEventListener('click',openStreetView);mapQuery.addEventListener('keydown',e=>{if(e.key==='Enter')openStreetView()});
  }
