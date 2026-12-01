@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Immersive 360° Zoo | WildSphere</title>
+<meta name="description" content="Explore wildlife ecosystems in an immersive 360 degree virtual zoo.">
+<link rel="stylesheet" href="./dist/styles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
+<link rel="stylesheet" href="./src/immersive-zoo.css">
+<script src="./src/config.js"></script><script src="./src/auth-guard.js"></script>
+</head>
+<body class="immersive-page">
+<header class="immersive-header">
+<a href="index.html" class="immersive-brand"><span class="brand-mark">✳</span><span><strong>WildSphere</strong><small>360° IMMERSIVE ZOO</small></span></a>
+<nav class="immersive-nav"><a href="index.html">Home</a><a href="explorer.html">Explore</a><a href="habitats.html">Habitats</a><a href="extinct.html">Lost Species</a><a href="conservation.html">Conservation</a><a href="learning.html">Learning</a><a href="profile.html" aria-label="Profile">Profile</a></nav>
+<button id="immersiveMenuToggle" aria-label="Toggle navigation">☰</button>
+</header>
+<main>
+<section class="immersive-intro"><div><p class="immersive-kicker">WILDLIFE WITHOUT BOUNDARIES</p><h1>Enter the <em>wild.</em></h1><p>Look around, explore habitats, and discover life from every direction.</p></div><div class="immersive-status"><span class="status-dot"></span> 360° EXPERIENCE</div></section>
+<section class="viewer-wrap"><div id="pano" aria-label="Interactive 360 panorama viewer"></div><div class="viewer-overlay-top"><span id="sceneTag">WILDSphere · Entrance</span><span>Drag to look around · Scroll to zoom</span></div><div class="viewer-controls"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="resetView" aria-label="Reset view">↺</button><button id="fullscreen" aria-label="Fullscreen">⛶</button></div><div id="sceneInfo" class="scene-info"><p class="scene-label">WELCOME</p><h2>Welcome to WildSphere</h2><p>Choose a habitat below to begin your journey.</p></div></section>
+<section class="habitat-selector"><div class="selector-heading"><div><p class="immersive-kicker">CHOOSE YOUR DESTINATION</p><h2>Explore ecosystems</h2></div><span id="sceneCount">07 DESTINATIONS</span></div><div id="sceneCards" class="scene-cards"></div><p class="panorama-credits">Panorama image credits and licenses are listed below the destination cards.</p></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+<script src="./src/immersive-zoo.js"></script>
+<script src="./src/api.js"></script><script src="./src/profile-nav.js"></script><script src="./src/wildlife-chatbot.js"></script>
+</body></html>
