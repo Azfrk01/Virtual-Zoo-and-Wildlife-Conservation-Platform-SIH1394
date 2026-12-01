@@ -27,7 +27,7 @@ for (const name of htmlFiles) {
   const html = fs.readFileSync(file, "utf8");
   const ids = [...html.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi)].map(m => m[1]);
   const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
-  if (duplicates.length) errors.push("Duplicate IDs in " + name + ": " + [...new Set(duplicates)].join(", ");
+  if (duplicates.length) errors.push("Duplicate IDs in " + name + ": " + [...new Set(duplicates)].join(", "));
 
   for (const m of html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)) {
     const scriptSrc = m[1];
