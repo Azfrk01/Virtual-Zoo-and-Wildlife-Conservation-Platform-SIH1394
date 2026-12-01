@@ -110,4 +110,11 @@ const API = {
     }
 };
 
+    async wildlife(endpoint) { return this.request(endpoint); },
+    async inatSearch(query) { return this.wildlife('/api/wildlife/inat-search?q='+encodeURIComponent(query)); },
+    async gbifSearch(query) { return this.wildlife('/api/wildlife/gbif-search?q='+encodeURIComponent(query)); },
+    async commonsImages(query) { return this.wildlife('/api/wildlife/commons-images?q='+encodeURIComponent(query)); },
+    async inatObservations(taxonId) { return this.wildlife('/api/wildlife/inat-observations?taxonId='+encodeURIComponent(taxonId)); },
+    async gbifOccurrences(taxonKey) { return this.wildlife('/api/wildlife/gbif-occurrences?taxonKey='+encodeURIComponent(taxonKey)); }
+    
 console.log("WildSphere API:", API.base);
