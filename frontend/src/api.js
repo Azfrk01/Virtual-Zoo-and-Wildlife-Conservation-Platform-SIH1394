@@ -10,7 +10,7 @@ const API_BASE = (() => {
     console.warn("WildSphere production API URL has not been configured.");
     return "";
 })();
-const API = {
+window.API = {
     base: API_BASE,
     token() { return localStorage.getItem("wildsphere_token"); },
     user() { try { return JSON.parse(localStorage.getItem("wildsphere_user")); } catch { return null; } },
