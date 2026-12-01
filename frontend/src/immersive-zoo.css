@@ -18,3 +18,6 @@
 .wildlife-map-view{width:100%;height:430px;overflow:hidden;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:#14251b}
 .wildlife-map-view iframe{width:100%;height:100%;border:0}
 .wildlife-map-heading{margin-top:2rem}.wildlife-data-credits{font-size:.85rem;opacity:.75;margin-top:1rem}
+
+/* Street View next-location controls and clear navigation states */
+.wildlife-map-controls{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin:.7rem 0 1rem}.wildlife-map-controls button{padding:.8rem 1.2rem;border-radius:12px;border:1px solid rgba(141,220,160,.35);background:rgba(76,150,90,.25);color:inherit;cursor:pointer;font-weight:600}.wildlife-map-controls button:hover{background:rgba(76,150,90,.4)}.wildlife-map-controls a{color:#b5e8bd}.wildlife-map-controls a[hidden]{display:none}.wildlife-map-status{min-height:1.5em;line-height:1.5;color:#b8c8ba;margin:.6rem 0}.wildlife-map-status:empty{display:none}
