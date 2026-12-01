@@ -58,8 +58,10 @@ document.addEventListener('DOMContentLoaded',()=>{init();loadZooAnimals();initAn
  const mapBtn=document.getElementById('wildlifeMapBtn'),mapQuery=document.getElementById('wildlifeMapQuery'),mapFrame=document.getElementById('wildlifeMapFrame');
  const mapStatus=document.getElementById('wildlifeMapStatus'),mapNext=document.getElementById('wildlifeMapNext'),mapExternal=document.getElementById('wildlifeMapExternal');
  const locations=[
-  'Singapore Zoo, Singapore','Elephant enclosure, Singapore Zoo, Singapore','Tiger habitat, Singapore Zoo, Singapore',
-  'San Diego Zoo, California, USA','London Zoo, London, UK','Bronx Zoo, New York, USA','National Zoological Park, New Delhi, India'
+  'Singapore Zoo, Singapore','Lucknow Zoological Garden, Lucknow, Uttar Pradesh, India',
+  'National Zoological Park, New Delhi, India','Nehru Zoological Park, Hyderabad, Telangana, India',
+  'Mysore Zoo, Mysuru, Karnataka, India','Alipore Zoological Garden, Kolkata, West Bengal, India',
+  'San Diego Zoo, California, USA','London Zoo, London, UK','Bronx Zoo, New York, USA'
  ];
  let nextLocation=0, lastCoordinates=null;
  function setMapStatus(message){if(mapStatus)mapStatus.textContent=message;}
@@ -93,10 +95,17 @@ document.addEventListener('DOMContentLoaded',()=>{init();loadZooAnimals();initAn
   mapBtn.disabled=true;mapBtn.textContent='Locating…';setMapStatus('Resolving location and finding nearby Street View coverage…');
   if(mapExternal){mapExternal.hidden=true;mapExternal.removeAttribute('href');}
   try{
-   const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(location);
-   const res=await fetch(url,{headers:{Accept:'application/json'}});
-   if(!res.ok)throw new Error('Location search returned HTTP '+res.status);
-   const matches=await res.json();if(!matches.length)throw new Error('Location not found. Include the city and country.');
+   // Retry broad/named zoo queries with geographic context; Nominatim often misses local zoo aliases.
+   const variants=[location];
+   if(!/india|,\s*[a-z]{2,}/i.test(location))variants.push(location+', Lucknow, Uttar Pradesh, India',location+', India');
+   let matches=[],lookupError='';
+   for(const q of [...new Set(variants)]){
+    const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&q='+encodeURIComponent(q);
+    const res=await fetch(url,{headers:{Accept:'application/json'}});
+    if(!res.ok){lookupError='Location search returned HTTP '+res.status;continue;}
+    const data=await res.json();if(data?.length){matches=data;break;}
+   }
+   if(!matches.length)throw new Error((lookupError?lookupError+'; ':'')+'Location not found after trying the name and India/Lucknow context. Enter zoo name with city and country.');
    const m=matches[0],lat=Number(m.lat),lon=Number(m.lon);if(!Number.isFinite(lat)||!Number.isFinite(lon))throw new Error('Location coordinates were invalid.');
    lastCoordinates={lat,lon,label:m.display_name||location};
    const keyResult=await window.API.request('/api/wildlife/maps-key');const key=keyResult?.key;
