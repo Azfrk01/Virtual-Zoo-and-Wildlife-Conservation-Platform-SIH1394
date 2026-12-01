@@ -52,46 +52,61 @@ function closeZooAnimal(){const modal=document.getElementById('zooAnimalModal');
 
 function initAnimal360(){const frame=document.getElementById('animal360Frame');const choices=document.querySelectorAll('.animal-360-choice');choices.forEach(btn=>btn.addEventListener('click',()=>{choices.forEach(x=>x.classList.remove('active'));btn.classList.add('active');const id=btn.dataset.video,start=btn.dataset.start||'0';frame.src='https://www.youtube-nocookie.com/embed/'+id+'?start='+start+'&rel=0&playsinline=1';document.getElementById('animal360Category').textContent=btn.dataset.category;document.getElementById('animal360Title').textContent=btn.dataset.title;document.getElementById('animal360Description').textContent=btn.dataset.desc;}));}
 document.addEventListener('DOMContentLoaded',()=>{init();loadZooAnimals();initAnimal360();});
-/* Live species intelligence: iNaturalist + GBIF + Google Maps Embed Street View */
+/* Wildlife intelligence + Street View controls */
 (function wildlifeIntelligenceInit(){
  const searchBtn=document.getElementById('wildlifeSearchBtn'),input=document.getElementById('wildlifeSearchInput'),results=document.getElementById('wildlifeResults');
  const mapBtn=document.getElementById('wildlifeMapBtn'),mapQuery=document.getElementById('wildlifeMapQuery'),mapFrame=document.getElementById('wildlifeMapFrame');
- if(searchBtn&&input&&results){
-  async function searchSpecies(){
-   const query=input.value.trim();if(!query)return;
-   results.innerHTML='<p>Searching public species databases…</p>';
-   try{
-    const [inat,gbif]=await Promise.all([window.API.inatSearch(query),window.API.gbifSearch(query)]);
-    const taxa=Array.isArray(inat)?inat:[(inat.results||[])];
-    const list=(inat.results||inat||[]).slice(0,10);
-    const g=gbif||{};
-    results.innerHTML=list.map(t=>{const n=t.name||t.preferred_common_name||query;const common=t.preferred_common_name||t.common_name||'';const rank=t.rank||'taxon';const img=t.default_photo?.medium_url||t.default_photo?.url||'';
-      return '<article class="wildlife-card">'+(img?'<img src="'+escapeZooAttr(img)+'" alt="'+escapeZooAttr(n)+'" style="width:100%;height:170px;object-fit:cover;border-radius:9px" loading="lazy">':'')+'<small>'+escapeZooHtml(rank)+'</small><h4>'+escapeZooHtml(common||n)+'</h4><p><em>'+escapeZooHtml(n)+'</em></p><p>iNaturalist taxon: '+(t.id||'—')+'</p><a target="_blank" rel="noopener" href="https://www.inaturalist.org/taxa/'+(t.id||'')+'">Open iNaturalist species page ↗</a></article>';
-    }).join('')||'<p>No species results returned.</p>';
-    if(g.scientificName||g.canonicalName||g.key){results.insertAdjacentHTML('beforeend','<article class="wildlife-card"><small>GBIF TAXONOMY MATCH</small><h4>'+escapeZooHtml(g.canonicalName||g.scientificName||query)+'</h4><p>Rank: '+escapeZooHtml(g.rank||'—')+' · Status: '+escapeZooHtml(g.status||'—')+'</p><p>GBIF taxon key: '+escapeZooHtml(g.speciesKey||g.taxonKey||g.key||'—')+'</p><a target="_blank" rel="noopener" href="https://www.gbif.org/species/'+(g.speciesKey||g.taxonKey||g.key||'')+'">GBIF species page ↗</a></article>');}
-   }catch(err){results.innerHTML='<p>Wildlife lookup failed: '+escapeZooHtml(err.message)+' (the API may be waking up or unavailable).</p>';}
-  }
-  searchBtn.addEventListener('click',searchSpecies);input.addEventListener('keydown',e=>{if(e.key==='Enter')searchSpecies()});
+ const mapStatus=document.getElementById('wildlifeMapStatus'),mapNext=document.getElementById('wildlifeMapNext'),mapExternal=document.getElementById('wildlifeMapExternal');
+ const locations=[
+  'Singapore Zoo, Singapore','Elephant enclosure, Singapore Zoo, Singapore','Tiger habitat, Singapore Zoo, Singapore',
+  'San Diego Zoo, California, USA','London Zoo, London, UK','Bronx Zoo, New York, USA','National Zoological Park, New Delhi, India'
+ ];
+ let nextLocation=0, lastCoordinates=null;
+ function setMapStatus(message){if(mapStatus)mapStatus.textContent=message;}
+ async function searchSpecies(){
+  const query=input.value.trim();if(!query)return;
+  searchBtn.disabled=true;searchBtn.textContent='Searching…';results.innerHTML='<p>Searching iNaturalist and GBIF…</p>';
+  try{
+   const [inatResult,gbifResult]=await Promise.allSettled([window.API.inatSearch(query),window.API.gbifSearch(query)]);
+   const inat=inatResult.status==='fulfilled'?inatResult.value:null;
+   const gbif=gbifResult.status==='fulfilled'?gbifResult.value:null;
+   const taxa=Array.isArray(inat)?inat:(Array.isArray(inat?.results)?inat.results:Array.isArray(inat?.taxa)?inat.taxa:[]);
+   let html=taxa.slice(0,10).map(t=>{
+    const scientific=t.name||t.scientific_name||query,common=t.preferred_common_name||t.common_name||t.vernacular_name||'';
+    const photo=t.default_photo?.medium_url||t.default_photo?.url||t.image_url||'';
+    const id=t.id||t.taxon_id||'';
+    return '<article class="wildlife-card">'+(photo?'<img src="'+escapeZooAttr(photo)+'" alt="'+escapeZooAttr(common||scientific)+'" style="width:100%;height:170px;object-fit:cover;border-radius:9px" loading="lazy" onerror="this.style.display=\'none\'">':'')+'<small>'+escapeZooHtml(t.rank||'Taxon')+'</small><h4>'+escapeZooHtml(common||scientific)+'</h4><p><em>'+escapeZooHtml(scientific)+'</em></p><p>iNaturalist taxon: '+escapeZooHtml(id||'—')+'</p>'+(id?'<a target="_blank" rel="noopener" href="https://www.inaturalist.org/taxa/'+encodeURIComponent(id)+'">Open iNaturalist species page ↗</a>':'')+'</article>';
+   }).join('');
+   if(gbifResult.status==='fulfilled'&&gbif){
+    const g=gbif.result||gbif;const name=g.canonicalName||g.scientificName||g.name||query;const key=g.speciesKey||g.taxonKey||g.key||g.usageKey||'';
+    html+='<article class="wildlife-card"><small>GBIF TAXONOMY MATCH</small><h4>'+escapeZooHtml(name)+'</h4><p>Rank: '+escapeZooHtml(g.rank||'—')+' · Status: '+escapeZooHtml(g.status||'—')+'</p><p>GBIF taxon key: '+escapeZooHtml(key||'—')+'</p>'+(key?'<a target="_blank" rel="noopener" href="https://www.gbif.org/species/'+encodeURIComponent(key)+'">Open GBIF species page ↗</a>':'')+'</article>';
+   }
+   const errors=[inatResult,gbifResult].filter(x=>x.status==='rejected');
+   results.innerHTML=html||'<p>No results returned. Try the scientific name or a simpler species query.</p>';
+   if(errors.length)results.insertAdjacentHTML('beforeend','<p class="wildlife-api-note">Some database sources were unavailable during this search; successful source results are still shown.</p>');
+  }catch(err){results.innerHTML='<p>Wildlife search failed: '+escapeZooHtml(err.message)+'</p>';}
+  finally{searchBtn.disabled=false;searchBtn.textContent='Search species';}
  }
- if(mapBtn&&mapQuery&&mapFrame){
-  async function openStreetView(){
-   const location=mapQuery.value.trim();if(!location)return;
-   mapFrame.src='about:blank';
-   mapBtn.disabled=true;mapBtn.textContent='Finding location…';
-   try{
-    // Resolve human-readable zoo/location queries to coordinates first.
-    const geoUrl='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(location);
-    const geoResponse=await fetch(geoUrl,{headers:{'Accept':'application/json'}});
-    if(!geoResponse.ok)throw new Error('Location lookup service returned '+geoResponse.status);
-    const matches=await geoResponse.json();
-    if(!matches.length)throw new Error('Could not locate “'+location+'”. Add city and country (e.g. Singapore Zoo, Singapore).');
-    const coords=matches[0].lat+','+matches[0].lon;
-    const keyData=await window.API.request('/api/wildlife/maps-key');const key=keyData.key;
-    if(!key)throw new Error('Google Maps Embed API key is not configured on the backend.');
-    mapFrame.src='https://www.google.com/maps/embed/v1/streetview?key='+encodeURIComponent(key)+'&location='+encodeURIComponent(coords)+'&fov=90&pitch=0';
-   }catch(err){const view=mapFrame.parentElement;view.innerHTML='<p class="wildlife-map-error">'+escapeZooHtml(err.message)+'</p>';}
-   finally{mapBtn.disabled=false;mapBtn.textContent='Open Street View';}
-  }
-  mapBtn.addEventListener('click',openStreetView);mapQuery.addEventListener('keydown',e=>{if(e.key==='Enter')openStreetView()});
+ if(searchBtn&&input&&results){searchBtn.addEventListener('click',searchSpecies);input.addEventListener('keydown',e=>{if(e.key==='Enter')searchSpecies()});}
+ async function openStreetView(location){
+  location=(location||mapQuery?.value||'').trim();if(!location||!mapFrame)return;
+  mapBtn.disabled=true;mapBtn.textContent='Locating…';setMapStatus('Resolving location and finding nearby Street View coverage…');
+  if(mapExternal){mapExternal.hidden=true;mapExternal.removeAttribute('href');}
+  try{
+   const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(location);
+   const res=await fetch(url,{headers:{Accept:'application/json'}});
+   if(!res.ok)throw new Error('Location search returned HTTP '+res.status);
+   const matches=await res.json();if(!matches.length)throw new Error('Location not found. Include the city and country.');
+   const m=matches[0],lat=Number(m.lat),lon=Number(m.lon);if(!Number.isFinite(lat)||!Number.isFinite(lon))throw new Error('Location coordinates were invalid.');
+   lastCoordinates={lat,lon,label:m.display_name||location};
+   const keyResult=await window.API.request('/api/wildlife/maps-key');const key=keyResult?.key;
+   if(!key)throw new Error('Google Maps Embed key is missing from backend configuration.');
+   mapFrame.src='https://www.google.com/maps/embed/v1/streetview?key='+encodeURIComponent(key)+'&location='+encodeURIComponent(lat+','+lon)+'&fov=90&pitch=0';
+   setMapStatus('Street View opened for '+location+'. Use the panorama navigation arrows inside the viewer to move along available paths. Coverage and animal visibility vary.');
+   if(mapExternal){mapExternal.href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+lat+','+lon;mapExternal.hidden=false;}
+  }catch(err){mapFrame.src='about:blank';setMapStatus('Street View could not be opened: '+err.message+' Try adding a city/country or another zoo location.');}
+  finally{mapBtn.disabled=false;mapBtn.textContent='Open Street View';}
  }
+ if(mapBtn&&mapQuery&&mapFrame){mapBtn.addEventListener('click',()=>openStreetView());mapQuery.addEventListener('keydown',e=>{if(e.key==='Enter')openStreetView()});}
+ if(mapNext&&mapQuery){mapNext.addEventListener('click',()=>{const place=locations[nextLocation%locations.length];nextLocation++;mapQuery.value=place;openStreetView(place);});}
 })();
