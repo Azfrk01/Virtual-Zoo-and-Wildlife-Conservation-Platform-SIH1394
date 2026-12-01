@@ -18,6 +18,8 @@ builder.Services.AddSingleton<MongoDbService>();
 builder.Services.AddSingleton<JwtService>();
 
 builder.Services.AddControllers();
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient("wildlife", client => { client.Timeout = TimeSpan.FromSeconds(20); client.DefaultRequestHeaders.UserAgent.ParseAdd("WildSphereVirtualZoo/1.0 (educational wildlife explorer)"); });
 builder.Services.AddOpenApi();
 
 var jwtKey = builder.Configuration["JWT:Key"];
