@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using System.Net.Http;
+using System.Net.Http.Json;
 
 namespace VirtualZoo.API.Controllers;
 
