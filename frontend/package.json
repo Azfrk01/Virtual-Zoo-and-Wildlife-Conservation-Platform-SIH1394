@@ -4,8 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "npx @tailwindcss/cli -i ./src/input.css -o ./dist/styles.css",
+    "test": "node ./tests/audit.js",
+    "build": "npm test && npx @tailwindcss/cli -i ./src/input.css -o ./dist/styles.css",
     "dev": "npx @tailwindcss/cli -i ./src/input.css -o ./dist/styles.css --watch"
   },
   "keywords": [],
