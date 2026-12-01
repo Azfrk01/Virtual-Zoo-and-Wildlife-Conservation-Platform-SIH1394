@@ -27,7 +27,7 @@ const habitats = [
         climate: "Hot, humid and rainy throughout much of the year",
         vegetation: "Dense evergreen trees, vines, epiphytes and layered canopy",
         threats: "Deforestation, agriculture, logging, mining and climate change",
-        image: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=85",
+        image: "https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=1200&q=85",
         description: "Tropical rainforests contain complex layers of vegetation and exceptionally high biodiversity. Warm temperatures and abundant rainfall create ideal conditions for countless plants, animals, fungi and microorganisms.",
         importance: "Rainforests regulate climate, store carbon, influence rainfall patterns, protect soil and contain immense biological diversity. They also support Indigenous peoples and local communities.",
         conservation: [
@@ -55,7 +55,7 @@ const habitats = [
             "Connect fragmented forest habitats.",
             "Control invasive species."
         ],
-        animals: ["Gray Wolf", "Giant Panda", "Red Panda", "Bengal Tiger"]
+        animals: ["Gray Wolf", "Giant Panda", "Red Panda", "Brown Bear", "Deer"]
     },
     {
         id: 4,
@@ -74,7 +74,7 @@ const habitats = [
             "Limit disturbance from industrial activity.",
             "Monitor permafrost and wildlife populations."
         ],
-        animals: ["Polar Bear", "Snowy Owl", "Snow Leopard", "Penguin"]
+        animals: ["Polar Bear", "Arctic Fox", "Caribou", "Snowy Owl"]
     },
     {
         id: 5,
