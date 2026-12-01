@@ -114,7 +114,7 @@ const API = {
         localStorage.removeItem("wildsphere_user");
         localStorage.removeItem("wildsphere_current_user");
         localStorage.removeItem("wildsphere_demo_users");
-    }
+    },
     async wildlife(endpoint) { return this.request(endpoint); },
     async inatSearch(query) { return this.wildlife('/api/wildlife/inat-search?q='+encodeURIComponent(query)); },
     async gbifSearch(query) { return this.wildlife('/api/wildlife/gbif-search?q='+encodeURIComponent(query)); },
