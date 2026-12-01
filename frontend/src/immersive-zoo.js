@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded',()=>{init();loadZooAnimals();initAn
     const data=await response.json();
     records=(data.elements||[]).map(e=>{const lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon,t=e.tags||{};return {lat,lon,name:t.name||t['name:en']||'Zoo location',address:[t['addr:city'],t['addr:state'],t['addr:country']].filter(Boolean).join(', ')};}).filter(r=>Number.isFinite(Number(r.lat))&&Number.isFinite(Number(r.lon)));
    }else{
-    const zooQuery=/\\bzoo\\b|wildlife park|safari park/i.test(q)?q:q+' zoo';
+    const zooQuery=/\bzoo|wildlife park|safari park/i.test(q)?q:q+' zoo';
     const response=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=12&q='+encodeURIComponent(zooQuery),{headers:{Accept:'application/json'}});
     if(!response.ok)throw new Error('Location search returned HTTP '+response.status);
     records=(await response.json()).map(r=>({lat:r.lat,lon:r.lon,name:r.name||r.display_name.split(',')[0],address:r.display_name}));
@@ -159,5 +159,5 @@ document.addEventListener('DOMContentLoaded',()=>{init();loadZooAnimals();initAn
  }
  if(mapBtn&&mapQuery&&mapFrame){mapBtn.addEventListener('click',searchZoos);mapQuery.addEventListener('keydown',e=>{if(e.key==='Enter')searchZoos()});}
  if(zooResults){zooResults.addEventListener('click',e=>{const btn=e.target.closest('[data-zoo-index]');if(!btn)return;const r=zooResults._records?.[Number(btn.dataset.zooIndex)];if(!r)return;mapQuery.value=r.name+(r.address?', '+r.address:'');openStreetView(mapQuery.value,{lat:r.lat,lon:r.lon});});}
- if(mapNext&&mapQuery){mapNext.addEventListener('click',()=>{const place=locations[nextLocation%locations.length];nextLocation++;mapQuery.value=place;searchZoos();});}
+ if(mapNext&&mapQuery){mapNext.addEventListener('click',()=>{const place=locations[nextLocation%locations.length];nextLocation++;mapQuery.value=place;openStreetView(place);});}
 })();
