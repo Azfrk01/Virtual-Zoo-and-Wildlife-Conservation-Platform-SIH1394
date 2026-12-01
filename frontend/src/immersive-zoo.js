@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded',()=>{init();loadZooAnimals();initAn
 (function wildlifeIntelligenceInit(){
  const searchBtn=document.getElementById('wildlifeSearchBtn'),input=document.getElementById('wildlifeSearchInput'),results=document.getElementById('wildlifeResults');
  const mapBtn=document.getElementById('wildlifeMapBtn'),mapQuery=document.getElementById('wildlifeMapQuery'),mapFrame=document.getElementById('wildlifeMapFrame');
- const mapStatus=document.getElementById('wildlifeMapStatus'),mapNext=document.getElementById('wildlifeMapNext'),mapExternal=document.getElementById('wildlifeMapExternal');
+ const mapStatus=document.getElementById('wildlifeMapStatus'),mapNext=document.getElementById('wildlifeMapNext'),mapExternal=document.getElementById('wildlifeMapExternal'),zooResults=document.getElementById('wildlifeZooResults');
  const locations=[
   'Singapore Zoo, Singapore','Lucknow Zoological Garden, Lucknow, Uttar Pradesh, India',
   'National Zoological Park, New Delhi, India','Nehru Zoological Park, Hyderabad, Telangana, India',
@@ -90,20 +90,24 @@ document.addEventListener('DOMContentLoaded',()=>{init();loadZooAnimals();initAn
   finally{searchBtn.disabled=false;searchBtn.textContent='Search species';}
  }
  if(searchBtn&&input&&results){searchBtn.addEventListener('click',searchSpecies);input.addEventListener('keydown',e=>{if(e.key==='Enter')searchSpecies()});}
- async function openStreetView(location){
+ async function openStreetView(location,coordinates=null){
   location=(location||mapQuery?.value||'').trim();if(!location||!mapFrame)return;
   mapBtn.disabled=true;mapBtn.textContent='Locating…';setMapStatus('Resolving location and finding nearby Street View coverage…');
   if(mapExternal){mapExternal.hidden=true;mapExternal.removeAttribute('href');}
   try{
-   // Retry broad/named zoo queries with geographic context; Nominatim often misses local zoo aliases.
-   const variants=[location];
-   if(!/india|,\s*[a-z]{2,}/i.test(location))variants.push(location+', Lucknow, Uttar Pradesh, India',location+', India');
+   // Search results can provide coordinates, bypassing geocoder failures.
    let matches=[],lookupError='';
-   for(const q of [...new Set(variants)]){
-    const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&q='+encodeURIComponent(q);
-    const res=await fetch(url,{headers:{Accept:'application/json'}});
-    if(!res.ok){lookupError='Location search returned HTTP '+res.status;continue;}
-    const data=await res.json();if(data?.length){matches=data;break;}
+   if(coordinates&&Number.isFinite(Number(coordinates.lat))&&Number.isFinite(Number(coordinates.lon))){
+    matches=[{lat:String(coordinates.lat),lon:String(coordinates.lon),display_name:location}];
+   }else{
+    const variants=[location];
+    if(!/india|,\\s*[a-z]{2,}/i.test(location))variants.push(location+', India');
+    for(const q of [...new Set(variants)]){
+     const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q='+encodeURIComponent(q);
+     const res=await fetch(url,{headers:{Accept:'application/json'}});
+     if(!res.ok){lookupError='Location search returned HTTP '+res.status;continue;}
+     const data=await res.json();if(data?.length){matches=data;break;}
+    }
    }
    // Offline fallback for well-known zoo aliases, including local names entered without city.
    const fallback=[
@@ -129,6 +133,30 @@ document.addEventListener('DOMContentLoaded',()=>{init();loadZooAnimals();initAn
   }catch(err){mapFrame.src='about:blank';setMapStatus('Street View could not be opened: '+err.message+' Try adding a city/country or another zoo location.');}
   finally{mapBtn.disabled=false;mapBtn.textContent='Open Street View';}
  }
- if(mapBtn&&mapQuery&&mapFrame){mapBtn.addEventListener('click',()=>openStreetView());mapQuery.addEventListener('keydown',e=>{if(e.key==='Enter')openStreetView()});}
- if(mapNext&&mapQuery){mapNext.addEventListener('click',()=>{const place=locations[nextLocation%locations.length];nextLocation++;mapQuery.value=place;openStreetView(place);});}
+ async function searchZoos(){
+  const q=(mapQuery.value||'').trim();
+  if(!zooResults)return;
+  mapBtn.disabled=true;mapBtn.textContent='Searching…';zooResults.innerHTML='<p>Searching zoo locations…</p>';
+  try{
+   let records=[];
+   if(!q||/^(zoos?|zoo locations|all zoos)$/i.test(q)){
+    const query='[out:json][timeout:25];(node[tourism=zoo];way[tourism=zoo];relation[tourism=zoo];node[amenity=zoo];way[amenity=zoo];relation[amenity=zoo];);out center 25;';
+    const response=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(query)});
+    if(!response.ok)throw new Error('Zoo database returned HTTP '+response.status);
+    const data=await response.json();
+    records=(data.elements||[]).map(e=>{const lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon,t=e.tags||{};return {lat,lon,name:t.name||t['name:en']||'Zoo location',address:[t['addr:city'],t['addr:state'],t['addr:country']].filter(Boolean).join(', ')};}).filter(r=>Number.isFinite(Number(r.lat))&&Number.isFinite(Number(r.lon)));
+   }else{
+    const response=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=12&q='+encodeURIComponent(q),{headers:{Accept:'application/json'}});
+    if(!response.ok)throw new Error('Location search returned HTTP '+response.status);
+    records=(await response.json()).map(r=>({lat:r.lat,lon:r.lon,name:r.name||r.display_name.split(',')[0],address:r.display_name}));
+   }
+   if(!records.length){zooResults.innerHTML='<p>No locations found. Try a zoo name plus city/country or search “zoos”.</p>';return;}
+   const shown=records.slice(0,25);zooResults._records=shown;
+   zooResults.innerHTML=shown.map((r,i)=>'<article class="wildlife-zoo-result"><div><strong>'+escapeZooHtml(r.name)+'</strong><small>'+escapeZooHtml(r.address||'Zoo / wildlife attraction')+'</small></div><button type="button" data-zoo-index="'+i+'">Open Street View</button></article>').join('');
+  }catch(e){zooResults.innerHTML='<p>Zoo search failed: '+escapeZooHtml(e.message)+'</p>';}
+  finally{mapBtn.disabled=false;mapBtn.textContent='Search zoos';}
+ }
+ if(mapBtn&&mapQuery&&mapFrame){mapBtn.addEventListener('click',searchZoos);mapQuery.addEventListener('keydown',e=>{if(e.key==='Enter')searchZoos()});}
+ if(zooResults){zooResults.addEventListener('click',e=>{const btn=e.target.closest('[data-zoo-index]');if(!btn)return;const r=zooResults._records?.[Number(btn.dataset.zooIndex)];if(!r)return;mapQuery.value=r.name+(r.address?', '+r.address:'');openStreetView(mapQuery.value,{lat:r.lat,lon:r.lon});});}
+ if(mapNext&&mapQuery){mapNext.addEventListener('click',()=>{const place=locations[nextLocation%locations.length];nextLocation++;mapQuery.value=place;searchZoos();});}
 })();
