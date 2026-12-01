@@ -52,3 +52,35 @@ function closeZooAnimal(){const modal=document.getElementById('zooAnimalModal');
 
 function initAnimal360(){const frame=document.getElementById('animal360Frame');const choices=document.querySelectorAll('.animal-360-choice');choices.forEach(btn=>btn.addEventListener('click',()=>{choices.forEach(x=>x.classList.remove('active'));btn.classList.add('active');const id=btn.dataset.video,start=btn.dataset.start||'0';frame.src='https://www.youtube-nocookie.com/embed/'+id+'?start='+start+'&rel=0&playsinline=1';document.getElementById('animal360Category').textContent=btn.dataset.category;document.getElementById('animal360Title').textContent=btn.dataset.title;document.getElementById('animal360Description').textContent=btn.dataset.desc;}));}
 document.addEventListener('DOMContentLoaded',()=>{init();loadZooAnimals();initAnimal360();});
+/* Live species intelligence: iNaturalist + GBIF + Google Maps Embed Street View */
+(function wildlifeIntelligenceInit(){
+ const searchBtn=document.getElementById('wildlifeSearchBtn'),input=document.getElementById('wildlifeSearchInput'),results=document.getElementById('wildlifeResults');
+ const mapBtn=document.getElementById('wildlifeMapBtn'),mapQuery=document.getElementById('wildlifeMapQuery'),mapFrame=document.getElementById('wildlifeMapFrame');
+ if(searchBtn&&input&&results){
+  async function searchSpecies(){
+   const query=input.value.trim();if(!query)return;
+   results.innerHTML='<p>Searching public species databases…</p>';
+   try{
+    const [inat,gbif]=await Promise.all([API.inatSearch(query),API.gbifSearch(query)]);
+    const taxa=Array.isArray(inat)?inat:[(inat.results||[])];
+    const list=(inat.results||inat||[]).slice(0,10);
+    const g=gbif||{};
+    results.innerHTML=list.map(t=>{const n=t.name||t.preferred_common_name||query;const common=t.preferred_common_name||t.common_name||'';const rank=t.rank||'taxon';const img=t.default_photo?.medium_url||t.default_photo?.url||'';
+      return '<article class="wildlife-card">'+(img?'<img src="'+escapeZooAttr(img)+'" alt="'+escapeZooAttr(n)+'" style="width:100%;height:170px;object-fit:cover;border-radius:9px" loading="lazy">':'')+'<small>'+escapeZooHtml(rank)+'</small><h4>'+escapeZooHtml(common||n)+'</h4><p><em>'+escapeZooHtml(n)+'</em></p><p>iNaturalist taxon: '+(t.id||'—')+'</p><a target="_blank" rel="noopener" href="https://www.inaturalist.org/taxa/'+(t.id||'')+'">Open iNaturalist species page ↗</a></article>';
+    }).join('')||'<p>No species results returned.</p>';
+    if(g.scientificName||g.canonicalName||g.key){results.insertAdjacentHTML('beforeend','<article class="wildlife-card"><small>GBIF TAXONOMY MATCH</small><h4>'+escapeZooHtml(g.canonicalName||g.scientificName||query)+'</h4><p>Rank: '+escapeZooHtml(g.rank||'—')+' · Status: '+escapeZooHtml(g.status||'—')+'</p><p>GBIF taxon key: '+escapeZooHtml(g.speciesKey||g.taxonKey||g.key||'—')+'</p><a target="_blank" rel="noopener" href="https://www.gbif.org/species/'+(g.speciesKey||g.taxonKey||g.key||'')+'">GBIF species page ↗</a></article>');}
+   }catch(err){results.innerHTML='<p>Wildlife lookup failed: '+escapeZooHtml(err.message)+' (the API may be waking up or unavailable).</p>';}
+  }
+  searchBtn.addEventListener('click',searchSpecies);input.addEventListener('keydown',e=>{if(e.key==='Enter')searchSpecies()});
+ }
+ if(mapBtn&&mapQuery&&mapFrame){
+  async function openStreetView(){
+   const location=mapQuery.value.trim();if(!location)return;
+   mapFrame.src='about:blank';
+   try{const keyData=await API.request('/api/wildlife/maps-key');const key=keyData.key;
+    mapFrame.src='https://www.google.com/maps/embed/v1/streetview?key='+encodeURIComponent(key)+'&location='+encodeURIComponent(location)+'&fov=90&pitch=0';
+   }catch(err){mapFrame.parentElement.innerHTML='<p>Google Maps key unavailable: '+escapeZooHtml(err.message)+'. Street View embed needs a valid enabled and referrer-restricted Maps Embed API key.</p>';}
+  }
+  mapBtn.addEventListener('click',openStreetView);mapQuery.addEventListener('keydown',e=>{if(e.key==='Enter')openStreetView()});
+ }
+})();
