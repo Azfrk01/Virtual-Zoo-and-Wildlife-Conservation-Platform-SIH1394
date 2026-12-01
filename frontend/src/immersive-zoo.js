@@ -105,8 +105,21 @@ document.addEventListener('DOMContentLoaded',()=>{init();loadZooAnimals();initAn
     if(!res.ok){lookupError='Location search returned HTTP '+res.status;continue;}
     const data=await res.json();if(data?.length){matches=data;break;}
    }
-   if(!matches.length)throw new Error((lookupError?lookupError+'; ':'')+'Location not found after trying the name and India/Lucknow context. Enter zoo name with city and country.');
-   const m=matches[0],lat=Number(m.lat),lon=Number(m.lon);if(!Number.isFinite(lat)||!Number.isFinite(lon))throw new Error('Location coordinates were invalid.');
+   // Offline fallback for well-known zoo aliases, including local names entered without city.
+   const fallback=[
+    {match:/nawab wajid ali shah|lucknow zoo|lucknow zoological garden/i,lat:26.8568,lon:80.9457,label:'Lucknow Zoological Garden, India'},
+    {match:/singapore zoo|mandai/i,lat:1.4040,lon:103.7930,label:'Singapore Zoo, Singapore'},
+    {match:/national zoological park|delhi zoo/i,lat:28.6129,lon:77.2432,label:'National Zoological Park, Delhi, India'},
+    {match:/nehru zoological|hyderabad zoo/i,lat:17.3500,lon:78.4510,label:'Nehru Zoological Park, Hyderabad, India'},
+    {match:/mysore zoo|mysuru zoo/i,lat:12.3020,lon:76.6660,label:'Mysore Zoo, Mysuru, India'},
+    {match:/alipore zoo|kolkata zoo/i,lat:22.5360,lon:88.3310,label:'Alipore Zoological Garden, Kolkata, India'},
+    {match:/san diego zoo/i,lat:32.7353,lon:-117.1490,label:'San Diego Zoo, USA'},
+    {match:/london zoo/i,lat:51.5350,lon:-0.1530,label:'London Zoo, UK'},
+    {match:/bronx zoo/i,lat:40.8500,lon:-73.8770,label:'Bronx Zoo, New York, USA'}
+   ];
+   const known=fallback.find(x=>x.match.test(location));
+   if(!matches.length&&!known)throw new Error((lookupError?lookupError+'; ':'')+'Location not found. Try including city and country.');
+   const m=matches[0]||{lat:String(known.lat),lon:String(known.lon),display_name:known.label},lat=Number(m.lat),lon=Number(m.lon);if(!Number.isFinite(lat)||!Number.isFinite(lon))throw new Error('Location coordinates were invalid.');
    lastCoordinates={lat,lon,label:m.display_name||location};
    const keyResult=await window.API.request('/api/wildlife/maps-key');const key=keyResult?.key;
    if(!key)throw new Error('Google Maps Embed key is missing from backend configuration.');
