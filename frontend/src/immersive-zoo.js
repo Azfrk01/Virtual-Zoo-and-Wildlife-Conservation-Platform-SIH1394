@@ -50,4 +50,5 @@ function openZooAnimal(index){
 function changeZooAnimal(step){if(!zooAnimals.length)return;zooViewingIndex=(zooViewingIndex+step+zooAnimals.length)%zooAnimals.length;openZooAnimal(zooViewingIndex);}
 function closeZooAnimal(){const modal=document.getElementById('zooAnimalModal');if(modal){modal.classList.remove('open');document.body.style.overflow='';}}
 
-document.addEventListener('DOMContentLoaded',()=>{init();loadZooAnimals();});
+function initAnimal360(){const frame=document.getElementById('animal360Frame');const choices=document.querySelectorAll('.animal-360-choice');choices.forEach(btn=>btn.addEventListener('click',()=>{choices.forEach(x=>x.classList.remove('active'));btn.classList.add('active');const id=btn.dataset.video,start=btn.dataset.start||'0';frame.src='https://www.youtube-nocookie.com/embed/'+id+'?start='+start+'&rel=0&playsinline=1';document.getElementById('animal360Category').textContent=btn.dataset.category;document.getElementById('animal360Title').textContent=btn.dataset.title;document.getElementById('animal360Description').textContent=btn.dataset.desc;}));}
+document.addEventListener('DOMContentLoaded',()=>{init();loadZooAnimals();initAnimal360();});
