@@ -39,8 +39,22 @@ Educational topics, learning media and quiz content; conservation awareness and 
 ### Accounts, Profile & Admin
 Registration/login, JWT authenticated requests, user profile and saved content; administrative user management is intended to be role protected.
 
-### Wildlife chat UI
-A wildlife-chat interface is included. Its available response features depend on the current implementation/configuration; it should not be assumed to be connected to an AI model unless configured.
+### AI Wildlife Assistant (Gemini)
+WildSphere includes a real AI-powered wildlife assistant, not a fixed list of predefined replies. The chat interface sends the conversation to the ASP.NET Core backend, which securely calls the Google Gemini API and returns a generated answer.
+
+**What it can do**
+- Answer general wildlife questions about animals, species, habitats, biodiversity, animal behaviour, ecosystems, conservation, endangered species and extinction—even when a species is not present in the WildSphere database.
+- Provide scientific explanations and approximate population estimates where reliable information is available, while explaining uncertainty and distinguishing species from subspecies.
+- Answer questions about navigating and using WildSphere.
+- Use recent conversation turns to support follow-up questions within the chat session.
+- Respond in accessible English or Hinglish, matching the visitor's language where practical.
+- Use the live WildSphere animal catalogue as additional context for questions specifically about animals listed on the platform.
+
+**Important knowledge distinction:** Gemini's general wildlife knowledge is not restricted to the website catalogue. The catalogue is used as supplementary, installation-specific context; it is not the assistant's complete knowledge base. The assistant does not have guaranteed live wildlife research or real-time population monitoring, so estimates may be approximate or outdated and should be checked against current scientific/conservation sources for research use.
+
+**Request flow:** Chat UI (`frontend/src/wildlife-chatbot.js`) → `POST /api/chatbot/chat` → `ChatbotController` → `GeminiChatService` → Google Gemini API → generated reply. The backend adds a limited selection of animal catalogue records as context. The Gemini API key is stored only as a backend environment variable and must never be placed in frontend code or committed to GitHub.
+
+**Model:** `gemini-3.5-flash-lite` via the Gemini Developer API. Model availability, quotas, rate limits and free-tier eligibility are controlled by Google and may change.
 
 ## Technology Stack — what and how it is used
 
@@ -76,9 +90,11 @@ flowchart TD
  Browser --> Frontend[HTML / CSS / JavaScript]
  Frontend -->|REST JSON; JWT for authenticated calls| API[ASP.NET Core Web API]
  API --> DB[(MongoDB Atlas)]
+ API --> Gemini[Google Gemini API]
  API --> iNat[iNaturalist]
  API --> GBIF[GBIF]
  API --> Commons[Wikimedia Commons]
+ API --> Gemini[Google Gemini API - AI Wildlife Assistant]
  Frontend --> Maps[Google Maps Embed / Street View]
  Frontend --> Pannellum[Pannellum panorama viewer]
  Frontend --> Render[Render hosting]
@@ -104,7 +120,7 @@ Common scripts in `frontend/src/`:
 - `api.js`: API helper, token/user storage, authentication helpers and wildlife lookup wrappers.
 - `auth-guard.js`: authentication/page guard.
 - `profile-nav.js`: navigation/profile state.
-- `wildlife-chatbot.js`: chat UI.
+- `wildlife-chatbot.js`: AI wildlife chat interface; sends conversation messages to the backend chatbot endpoint.
 - Page scripts such as `explorer.js`, `habitats.js`, `learning.js`, `immersive-zoo.js`: page-specific behavior.
 - CSS files: shared and page-specific styles.
 
@@ -112,7 +128,8 @@ Common scripts in `frontend/src/`:
 Project: `backend/VirtualZoo.API/`
 - `Controllers/`: HTTP routes and controller actions.
 - `Models/`: data models.
-- `Services/`: application, database, authentication and integration logic.
+- `Services/`: application, database, authentication, external integrations and `GeminiChatService` for AI-generated wildlife responses.
+- `Controllers/ChatbotController.cs`: validates chat requests, adds WildSphere animal catalogue context and returns Gemini-generated replies.
 - `Data/`: database context and seeding.
 - `Configuration/`: configuration models.
 - `Program.cs`: service registration, middleware, authentication, CORS and application startup.
@@ -195,7 +212,9 @@ JWT__Key=<long-random-secret>
 JWT__Issuer=WildSphereAPI
 JWT__Audience=WildSphereUsers
 GOOGLE_MAPS_EMBED_API_KEY=<restricted-maps-key>
+GEMINI_API_KEY=<your-gemini-api-key>
 ```
+`GEMINI_API_KEY` is required for the AI Wildlife Assistant. Create/manage the key through [Google AI Studio](https://aistudio.google.com/apikey), then add it to the **backend Render service** environment variables. Do not add the key to `frontend/src/config.js`, HTML, JavaScript, README values, or source control. The key value must remain secret.
 The Google Maps key is optional for non-map features. Never commit real values.
 
 ### 3. Start backend
@@ -236,6 +255,7 @@ Current deployment uses Render for the frontend and ASP.NET Core API, with Mongo
 - Habitat data, save/unsave and profile.
 - Quiz flows and results.
 - Wildlife API calls, error handling and empty results.
+- AI chatbot: general wildlife questions about species absent from the website catalogue; follow-up conversation context; WildSphere-specific catalogue questions; missing/invalid API key handling; Gemini quota/rate-limit and service errors.
 - Panorama loading, scene navigation, zoom/reset/fullscreen.
 - Zoo search and Street View for supported locations.
 - All links/buttons and responsive mobile layout.
