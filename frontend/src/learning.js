@@ -1073,11 +1073,31 @@ document.getElementById("restartQuiz")
     .addEventListener("click", restartQuiz);
 
 // -----------------------------------------
+// VERIFIED XP LEADERBOARD
+// -----------------------------------------
+async function loadLearningLeaderboard() {
+    const container = document.getElementById("learningLeaderboard");
+    const status = document.getElementById("leaderboardStatus");
+    if (!container || !status) return;
+    try {
+        const response = await API.request("/api/learning/leaderboard?limit=10");
+        const rows = response.data || [];
+        if (!rows.length) { container.innerHTML = '<p class="text-sm text-gray-400">No learners have earned XP yet. Complete a quiz to appear here.</p>'; status.textContent = "No rankings yet"; return; }
+        container.innerHTML = rows.map(row => `<article class="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3"><div class="flex items-center gap-4 min-w-0"><span class="text-sm text-[#b7d3a5] w-8">#${row.rank}</span><div class="min-w-0"><p class="font-medium truncate">${escapeHTML(row.displayName)}</p><p class="text-xs text-gray-400">Level ${row.level} · ${row.quizzesCompleted} quizzes · ${row.currentStreak}-day streak</p></div></div><strong class="text-[#b7d3a5] whitespace-nowrap">${row.totalXp} XP</strong></article>`).join("");
+        status.textContent = "Top " + rows.length + " learners";
+    } catch (error) {
+        container.innerHTML = '<p class="text-sm text-gray-400">Leaderboard is temporarily unavailable.</p>';
+        status.textContent = "Unable to load rankings";
+        console.error(error);
+    }
+}
+// -----------------------------------------
 // INITIALIZATION
 // -----------------------------------------
 
 renderLearningCategoryButtons();
 renderLearningContent();
 renderLearningVideos();
+loadLearningLeaderboard();
 
 console.log("WildSphere Learning Center initialized with API.");
