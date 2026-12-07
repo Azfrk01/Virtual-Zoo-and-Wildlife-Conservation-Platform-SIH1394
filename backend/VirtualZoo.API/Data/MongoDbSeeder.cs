@@ -348,27 +348,27 @@ namespace VirtualZoo.API.Data
                 var filter = Builders<Animal>.Filter.Eq(a => a.Name, animal.Name);
 
                 var update = Builders<Animal>.Update
-                    .Set(a => a.ScientificName, animal.ScientificName)
-                    .Set(a => a.Category, animal.Category)
-                    .Set(a => a.Habitat, animal.Habitat)
-                    .Set(a => a.Region, animal.Region)
-                    .Set(a => a.Diet, animal.Diet)
-                    .Set(a => a.ConservationStatus, animal.ConservationStatus)
-                    .Set(a => a.ImageUrl, animal.ImageUrl)
-                    .Set(a => a.Description, animal.Description)
-                    .Set(a => a.Lifespan, animal.Lifespan)
-                    .Set(a => a.Size, animal.Size)
-                    .Set(a => a.Weight, animal.Weight)
-                    .Set(a => a.GeographicRange, animal.GeographicRange)
-                    .Set(a => a.Behavior, animal.Behavior)
-                    .Set(a => a.Reproduction, animal.Reproduction)
-                    .Set(a => a.Adaptations, animal.Adaptations)
-                    .Set(a => a.InterestingFacts, animal.InterestingFacts)
-                    .Set(a => a.Threats, animal.Threats)
-                    .Set(a => a.ConservationActions, animal.ConservationActions)
-                    .Set(a => a.IsExtinct, animal.IsExtinct)
-                    .Set(a => a.IsFeatured, animal.IsFeatured)
-                    .Set(a => a.UpdatedAt, DateTime.UtcNow)
+                    .SetOnInsert(a => a.ScientificName, animal.ScientificName)
+                    .SetOnInsert(a => a.Category, animal.Category)
+                    .SetOnInsert(a => a.Habitat, animal.Habitat)
+                    .SetOnInsert(a => a.Region, animal.Region)
+                    .SetOnInsert(a => a.Diet, animal.Diet)
+                    .SetOnInsert(a => a.ConservationStatus, animal.ConservationStatus)
+                    .SetOnInsert(a => a.ImageUrl, animal.ImageUrl)
+                    .SetOnInsert(a => a.Description, animal.Description)
+                    .SetOnInsert(a => a.Lifespan, animal.Lifespan)
+                    .SetOnInsert(a => a.Size, animal.Size)
+                    .SetOnInsert(a => a.Weight, animal.Weight)
+                    .SetOnInsert(a => a.GeographicRange, animal.GeographicRange)
+                    .SetOnInsert(a => a.Behavior, animal.Behavior)
+                    .SetOnInsert(a => a.Reproduction, animal.Reproduction)
+                    .SetOnInsert(a => a.Adaptations, animal.Adaptations)
+                    .SetOnInsert(a => a.InterestingFacts, animal.InterestingFacts)
+                    .SetOnInsert(a => a.Threats, animal.Threats)
+                    .SetOnInsert(a => a.ConservationActions, animal.ConservationActions)
+                    .SetOnInsert(a => a.IsExtinct, animal.IsExtinct)
+                    .SetOnInsert(a => a.IsFeatured, animal.IsFeatured)
+                    .SetOnInsert(a => a.UpdatedAt, DateTime.UtcNow)
                     .SetOnInsert(a => a.CreatedAt, animal.CreatedAt);
 
                 await _context.Animals.UpdateOneAsync(
@@ -516,13 +516,13 @@ namespace VirtualZoo.API.Data
             {
                 var filter = Builders<QuizQuestion>.Filter.Eq(q => q.Question, question.Question);
                 var update = Builders<QuizQuestion>.Update
-                    .Set(q => q.Category, question.Category)
-                    .Set(q => q.Difficulty, question.Difficulty)
-                    .Set(q => q.Options, question.Options)
-                    .Set(q => q.CorrectAnswerIndex, question.CorrectAnswerIndex)
-                    .Set(q => q.Explanation, question.Explanation)
-                    .Set(q => q.RelatedAnimal, question.RelatedAnimal)
-                    .Set(q => q.IsActive, true);
+                    .SetOnInsert(q => q.Category, question.Category)
+                    .SetOnInsert(q => q.Difficulty, question.Difficulty)
+                    .SetOnInsert(q => q.Options, question.Options)
+                    .SetOnInsert(q => q.CorrectAnswerIndex, question.CorrectAnswerIndex)
+                    .SetOnInsert(q => q.Explanation, question.Explanation)
+                    .SetOnInsert(q => q.RelatedAnimal, question.RelatedAnimal)
+                    .SetOnInsert(q => q.IsActive, true);
                 await _context.QuizQuestions.UpdateOneAsync(
                     filter, update, new UpdateOptions { IsUpsert = true });
             }
