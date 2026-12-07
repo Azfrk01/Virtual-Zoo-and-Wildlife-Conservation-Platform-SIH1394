@@ -373,6 +373,55 @@ async function loadTaxonomy(animal) {
     }
 }
 
+
+ // IUCN POPULATION TREND TRACKER
+let populationTrendRequestId = 0;
+
+async function loadPopulationTrend(animal) {
+    const container = document.getElementById("populationTrendPanel");
+    if (!container) return;
+    const requestId = ++populationTrendRequestId;
+    container.innerHTML = '<p class="text-gray-500">Checking the latest IUCN assessment...</p>';
+    try {
+        const result = await API.populationTrend(animal.scientific);
+        if (requestId !== populationTrendRequestId || state.currentDetail !== animal.id) return;
+        if (!result.available) {
+            container.innerHTML = `<p class="text-amber-300">${escapeExplorerHTML(result.message || "No IUCN assessment is available for this species.")}</p>`;
+            return;
+        }
+        const trend = String(result.populationTrend || "Unknown / not recorded");
+        const normalized = trend.toLowerCase();
+        const trendClass = normalized.includes("decreas") ? "text-rose-300"
+            : normalized.includes("increas") ? "text-emerald-300"
+            : normalized.includes("stable") ? "text-sky-300" : "text-amber-200";
+        const history = Array.isArray(result.assessmentHistory) ? result.assessmentHistory : [];
+        const latest = result.latestAssessment || {};
+        container.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div><p class="text-xs text-gray-500 mb-1">Reported population trend</p><p class="text-2xl font-semibold ${trendClass}">${escapeExplorerHTML(trend)}</p></div>
+                <span class="text-xs rounded-full bg-white/5 px-3 py-2 text-gray-300">${escapeExplorerHTML(latest.scope || "Assessment")} assessment</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <div class="rounded-lg bg-white/5 p-3"><p class="text-xs text-gray-500">IUCN category</p><p class="mt-1">${escapeExplorerHTML(latest.category || "Not recorded")}</p></div>
+                <div class="rounded-lg bg-white/5 p-3"><p class="text-xs text-gray-500">Assessment date</p><p class="mt-1">${escapeExplorerHTML(latest.date ? new Date(latest.date).toLocaleDateString() : latest.year || "Not recorded")}</p></div>
+            </div>
+            <p class="text-xs uppercase tracking-wider text-gray-500 mb-2">Assessment history</p>
+            ${history.length ? `<ol class="space-y-2">${history.map(item => `
+                <li class="flex flex-wrap items-center justify-between gap-2 border-l-2 border-[#a5c89b]/40 pl-3 py-1">
+                    <span><strong class="text-gray-200">${escapeExplorerHTML(item.year || (item.date ? new Date(item.date).getFullYear() : "Year unavailable"))}</strong><span class="text-gray-500"> · ${escapeExplorerHTML(item.scope || "Assessment")}</span></span>
+                    <span class="text-gray-300">${escapeExplorerHTML(item.populationTrend || "Not recorded")}</span>
+                </li>`).join("")}</ol>` : '<p class="text-gray-500">No assessment history was returned.</p>'}
+            <p class="text-xs text-gray-500 mt-4">${escapeExplorerHTML(result.note || "Assessment data is not a live census.")}</p>
+            <a class="inline-block mt-3 text-xs underline text-[#a5c89b]" href="${escapeExplorerHTML(latest.url || result.sourceUrl || "https://www.iucnredlist.org/")}" target="_blank" rel="noopener noreferrer">View IUCN assessment ↗</a>
+            <p class="text-[11px] text-gray-600 mt-2">Source: IUCN Red List of Threatened Species API v4</p>`;
+    } catch (error) {
+        if (requestId !== populationTrendRequestId || state.currentDetail !== animal.id) return;
+        console.error("IUCN population trend lookup failed:", error);
+        const message = error.message || "IUCN population data is unavailable.";
+        container.innerHTML = `<p class="text-amber-300">${escapeExplorerHTML(message)}</p><p class="text-xs text-gray-500 mt-2">The backend needs an IUCN API token configured as IUCN:ApiKey. No GBIF occurrence count is used as a population estimate.</p>`;
+    }
+}
+
 // ANIMAL OF THE DAY + RELATED SPECIES
 
 function escapeExplorerHTML(value) {
@@ -610,6 +659,7 @@ function openDetails(id) {
     document.getElementById("detailFact").textContent = animal.fact;
     renderRelatedSpecies(animal);
     loadTaxonomy(animal);
+    loadPopulationTrend(animal);
 
     updateModalFavoriteButton(id);
 
