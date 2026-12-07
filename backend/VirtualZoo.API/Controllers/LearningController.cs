@@ -133,7 +133,7 @@ public class LearningController : ControllerBase
         var xp = Math.Max(5, correct * 10 + (correct == total ? 20 : 0));
         var now = DateTime.UtcNow;
         var completed = await _db.QuizAttempts.FindOneAndUpdateAsync(
-            a => a.Id == attemptId && a.UserId == userId && !a.IsCompleted && a.Answers.Count == a.QuestionIds.Length,
+            a => a.Id == attemptId && a.UserId == userId && !a.IsCompleted && a.ExpiresAt > now,
             Builders<QuizAttempt>.Update.Set(a => a.IsCompleted, true).Set(a => a.CompletedAt, now)
                 .Set(a => a.CorrectAnswers, correct).Set(a => a.XpAwarded, xp),
             new FindOneAndUpdateOptions<QuizAttempt> { ReturnDocument = ReturnDocument.After });
