@@ -64,6 +64,11 @@ namespace VirtualZoo.API.Controllers
             [FromBody] ChatRequest request,
             CancellationToken cancellationToken)
         {
+            var allowedModes = new[] { "expert", "animal-facts", "conservation", "emergency", "education" };
+            request.Mode = string.IsNullOrWhiteSpace(request.Mode) ? "expert" : request.Mode.Trim().ToLowerInvariant();
+            if (!allowedModes.Contains(request.Mode))
+                return BadRequest(new { message = "Choose a valid wildlife assistant mode." });
+
             if (request.Messages == null || request.Messages.Count == 0 || request.Messages.Count > 12)
                 return BadRequest(new { message = "Send between 1 and 12 chat messages." });
 
@@ -113,6 +118,7 @@ namespace VirtualZoo.API.Controllers
                 var reply = await _gemini.GenerateReplyAsync(
                     request.Messages,
                     catalogueContext,
+                    request.Mode,
                     cancellationToken);
                 return Ok(new { reply });
             }
@@ -138,6 +144,7 @@ namespace VirtualZoo.API.Controllers
     public sealed class ChatRequest
     {
         public List<GeminiChatMessage> Messages { get; set; } = [];
+        public string Mode { get; set; } = "expert";
     }
 
     public sealed class AnimalImageRequest
