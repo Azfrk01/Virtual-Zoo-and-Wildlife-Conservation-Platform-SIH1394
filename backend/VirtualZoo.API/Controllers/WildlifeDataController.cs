@@ -69,6 +69,66 @@ public class WildlifeDataController : ControllerBase
         _cache.Set(key,result,TimeSpan.FromHours(6));return Ok(result);
     }
 
+    [HttpGet("research")]
+    public async Task<IActionResult> Research([FromQuery] string q, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(q) || q.Trim().Length > 100)
+            return BadRequest(new { message = "Enter a species name (maximum 100 characters)." });
+        var term = q.Trim();
+        var cacheKey = "wildlife-research:" + term.ToLowerInvariant();
+        if (_cache.TryGetValue(cacheKey, out object? cached)) return Ok(cached);
+        var client = _clients.CreateClient("wildlife");
+        try
+        {
+            var encoded = Uri.EscapeDataString(term);
+            using var inatResponse = await client.GetAsync("https://api.inaturalist.org/v1/taxa/autocomplete?q=" + encoded + "&per_page=5", cancellationToken);
+            inatResponse.EnsureSuccessStatusCode();
+            using var inatJson = System.Text.Json.JsonDocument.Parse(await inatResponse.Content.ReadAsStringAsync(cancellationToken));
+            using var gbifResponse = await client.GetAsync("https://api.gbif.org/v1/species/match?name=" + encoded + "&verbose=true", cancellationToken);
+            gbifResponse.EnsureSuccessStatusCode();
+            using var gbifJson = System.Text.Json.JsonDocument.Parse(await gbifResponse.Content.ReadAsStringAsync(cancellationToken));
+            var taxa = inatJson.RootElement.TryGetProperty("results", out var results)
+                ? results.EnumerateArray().Take(5).Select(item => new
+                {
+                    id = item.TryGetProperty("id", out var id) ? id.GetInt32() : 0,
+                    name = item.TryGetProperty("name", out var name) ? name.GetString() : null,
+                    preferredCommonName = item.TryGetProperty("preferred_common_name", out var common) ? common.GetString() : null,
+                    rank = item.TryGetProperty("rank", out var rank) ? rank.GetString() : null,
+                    sourceUrl = item.TryGetProperty("id", out var taxonId) ? "https://www.inaturalist.org/taxa/" + taxonId.GetInt32() : null
+                }).ToList()
+                : [];
+            var gbif = gbifJson.RootElement;
+            var gbifMatch = new
+            {
+                usageKey = gbif.TryGetProperty("usageKey", out var usageKey) ? usageKey.GetInt32() : 0,
+                scientificName = gbif.TryGetProperty("scientificName", out var scientificName) ? scientificName.GetString() : null,
+                canonicalName = gbif.TryGetProperty("canonicalName", out var canonical) ? canonical.GetString() : null,
+                rank = gbif.TryGetProperty("rank", out var gbifRank) ? gbifRank.GetString() : null,
+                status = gbif.TryGetProperty("status", out var status) ? status.GetString() : null,
+                matchType = gbif.TryGetProperty("matchType", out var matchType) ? matchType.GetString() : null,
+                confidence = gbif.TryGetProperty("confidence", out var confidence) ? confidence.GetInt32() : 0,
+                sourceUrl = gbif.TryGetProperty("usageKey", out var key) ? "https://www.gbif.org/species/" + key.GetInt32() : null
+            };
+            var response = new
+            {
+                query = term,
+                retrievedAt = DateTimeOffset.UtcNow,
+                notice = "Taxonomy/name matches only. These results are not population estimates, IUCN assessments, or proof of current geographic presence.",
+                inaturalist = new { source = "iNaturalist Taxa API", sourceUrl = "https://api.inaturalist.org/v1/taxa/autocomplete?q=" + encoded + "&per_page=5", results = taxa },
+                gbif = new { source = "GBIF Species Match API", result = gbifMatch }
+            };
+            _cache.Set(cacheKey, response, TimeSpan.FromHours(6));
+            return Ok(response);
+        }
+        catch (HttpRequestException)
+        {
+            return StatusCode(503, new { message = "Wildlife research sources are temporarily unavailable. Please retry shortly." });
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return StatusCode(502, new { message = "A wildlife research source returned an unreadable response." });
+        }
+    }
     [HttpGet("commons-images")]
     public async Task<IActionResult> CommonsImages([FromQuery] string q)
     {
