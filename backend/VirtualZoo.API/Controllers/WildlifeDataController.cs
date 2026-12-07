@@ -109,13 +109,64 @@ public class WildlifeDataController : ControllerBase
                 confidence = gbif.TryGetProperty("confidence", out var confidence) ? confidence.GetInt32() : 0,
                 sourceUrl = gbif.TryGetProperty("usageKey", out var key) ? "https://www.gbif.org/species/" + key.GetInt32() : null
             };
+            object? occurrenceSummary = null;
+            var matchedTaxonKey = gbifMatch.usageKey;
+            if (matchedTaxonKey > 0 && (string.Equals(gbifMatch.matchType, "EXACT", StringComparison.OrdinalIgnoreCase) || gbifMatch.confidence >= 90))
+            {
+                try
+                {
+                    var occurrenceUrl = $"https://api.gbif.org/v1/occurrence/search?taxonKey={matchedTaxonKey}&facet=country&facetLimit=10&limit=0";
+                    using var occurrenceResponse = await client.GetAsync(occurrenceUrl, cancellationToken);
+                    occurrenceResponse.EnsureSuccessStatusCode();
+                    using var occurrenceJson = System.Text.Json.JsonDocument.Parse(await occurrenceResponse.Content.ReadAsStringAsync(cancellationToken));
+                    var root = occurrenceJson.RootElement;
+                    var countries = new List<object>();
+                    if (root.TryGetProperty("facets", out var facets))
+                    {
+                        foreach (var facet in facets.EnumerateArray())
+                        {
+                            if (!facet.TryGetProperty("counts", out var counts)) continue;
+                            foreach (var country in counts.EnumerateArray().Take(10))
+                            {
+                                countries.Add(new
+                                {
+                                    code = country.TryGetProperty("name", out var countryName) ? countryName.GetString() : null,
+                                    records = country.TryGetProperty("count", out var countryCount) ? countryCount.GetInt64() : 0
+                                });
+                            }
+                        }
+                    }
+                    occurrenceSummary = new
+                    {
+                        totalOccurrenceRecords = root.TryGetProperty("count", out var totalCount) ? totalCount.GetInt64() : 0,
+                        topCountriesByRecordCount = countries,
+                        source = "GBIF occurrence search",
+                        sourceUrl = occurrenceUrl,
+                        interpretation = "Indexed occurrence records, not a population estimate or a measure of abundance."
+                    };
+                }
+                catch (HttpRequestException)
+                {
+                    occurrenceSummary = new { unavailable = true, message = "GBIF occurrence summary is temporarily unavailable." };
+                }
+                catch (System.Text.Json.JsonException)
+                {
+                    occurrenceSummary = new { unavailable = true, message = "GBIF returned an unreadable occurrence summary." };
+                }
+            }
+            else
+            {
+                occurrenceSummary = new { unavailable = true, message = "Skipped because the GBIF taxonomic match was not sufficiently confident." };
+            }
+
             var response = new
             {
                 query = term,
                 retrievedAt = DateTimeOffset.UtcNow,
                 notice = "Taxonomy/name matches only. These results are not population estimates, IUCN assessments, or proof of current geographic presence.",
                 inaturalist = new { source = "iNaturalist Taxa API", sourceUrl = "https://api.inaturalist.org/v1/taxa/autocomplete?q=" + encoded + "&per_page=5", results = taxa },
-                gbif = new { source = "GBIF Species Match API", result = gbifMatch }
+                gbif = new { source = "GBIF Species Match API", result = gbifMatch },
+                occurrenceSummary
             };
             _cache.Set(cacheKey, response, TimeSpan.FromHours(6));
             return Ok(response);
