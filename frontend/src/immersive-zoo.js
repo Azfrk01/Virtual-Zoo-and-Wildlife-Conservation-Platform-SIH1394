@@ -7,8 +7,44 @@ const destinations=[
 {id:'wetlands',name:'Wetlands',short:'Water · Marshes',emoji:'🪷',label:'WETLAND',desc:'Discover the rich life supported by marshes, rivers and shallow waters.',image:'https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/sterkspruit_falls.jpg',credit:'Poly Haven · Sterkspruit Falls HDRI · CC0',creditUrl:'https://polyhaven.com/a/sterkspruit_falls',tag:'Wetlands'},
 {id:'mountains',name:'Mountain Wilds',short:'Alpine · High altitude',emoji:'🏔️',label:'ALPINE',desc:'Visit high-altitude landscapes and their resilient wildlife.',image:'https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/alps_field.jpg',credit:'Poly Haven · Alps Field HDRI · CC0',creditUrl:'https://polyhaven.com/a/alps_field',tag:'Mountains'}];
 let viewer;let active='entry';
+let guidedTourTimer=null;
+let guidedTourIndex=0;
+const guidedTourIntervalMs=18000;
+function updateGuidedTourStatus(message){
+ const node=document.getElementById('guidedTourStatus');
+ if(node)node.textContent=message;
+ const button=document.getElementById('guidedTourToggle');
+ if(button)button.textContent=guidedTourTimer?'Pause guided tour':'Start guided tour';
+}
+function pauseGuidedTour(message='Guided tour paused.'){
+ if(guidedTourTimer){clearInterval(guidedTourTimer);guidedTourTimer=null;}
+ updateGuidedTourStatus(message);
+}
+function advanceGuidedTour(){
+ guidedTourIndex=(destinations.findIndex(item=>item.id===active)+1)%destinations.length;
+ go(destinations[guidedTourIndex].id,true);
+ updateGuidedTourStatus('Guided stop '+(guidedTourIndex+1)+' of '+destinations.length+': '+destinations[guidedTourIndex].name+'. Next stop in 18 seconds.');
+}
+function toggleGuidedTour(){
+ if(guidedTourTimer){pauseGuidedTour('Guided tour paused. Select Start to continue.');return;}
+ if(!viewer){updateGuidedTourStatus('The 360° viewer is unavailable, so the guided tour cannot start.');return;}
+ guidedTourIndex=destinations.findIndex(item=>item.id===active);
+ updateGuidedTourStatus('Guided tour started. You are at '+destinations[guidedTourIndex].name+'. The next habitat opens in 18 seconds.');
+ guidedTourTimer=setInterval(advanceGuidedTour,guidedTourIntervalMs);
+}
 function buildCards(){const root=document.getElementById('sceneCards');root.innerHTML=destinations.map(d=>'<button class="scene-card '+(d.id===active?'active':'')+'" data-scene="'+d.id+'"><span class="scene-emoji">'+d.emoji+'</span><h3>'+d.name+'</h3><p>'+d.short+'</p></button>').join('');root.querySelectorAll('[data-scene]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.scene)))}
-function go(id){const d=destinations.find(x=>x.id===id);if(!d)return;active=id;if(viewer&&viewer.loadScene)viewer.loadScene(id);document.getElementById('sceneTag').textContent='WILDSphere · '+d.tag;document.querySelector('.scene-label').textContent=d.label;document.querySelector('.scene-info h2').textContent=d.name;document.querySelector('.scene-info p:last-child').textContent=d.desc;buildCards()}
+function go(id,fromTour=false){
+ const d=destinations.find(x=>x.id===id);if(!d)return;
+ if(!fromTour&&guidedTourTimer)pauseGuidedTour('Guided tour paused because you selected a different habitat.');
+ active=id;
+ if(viewer&&viewer.loadScene)viewer.loadScene(id);
+ document.getElementById('sceneTag').textContent='WILDSphere · '+d.tag;
+ document.querySelector('.scene-label').textContent=d.label;
+ document.querySelector('.scene-info h2').textContent=d.name;
+ document.querySelector('.scene-info p:last-child').textContent=d.desc;
+ buildCards();
+ if(fromTour)updateGuidedTourStatus('Guided stop '+(destinations.findIndex(item=>item.id===id)+1)+' of '+destinations.length+': '+d.name+'.');
+}
 function init(){
  const root=document.getElementById('pano');
  const status=document.createElement('div');
@@ -18,6 +54,12 @@ function init(){
  buildCards();
  document.getElementById('scenePrev')?.addEventListener('click',()=>go(destinations[(destinations.findIndex(x=>x.id===active)-1+destinations.length)%destinations.length].id));
  document.getElementById('sceneNext')?.addEventListener('click',()=>go(destinations[(destinations.findIndex(x=>x.id===active)+1)%destinations.length].id));
+ document.getElementById('guidedTourToggle')?.addEventListener('click',toggleGuidedTour);
+ document.getElementById('guidedTourNext')?.addEventListener('click',()=>{
+  if(!viewer){updateGuidedTourStatus('The 360° viewer is unavailable.');return;}
+  if(guidedTourTimer)pauseGuidedTour('Guided tour paused for manual navigation.');
+  advanceGuidedTour();
+ });
  document.getElementById('immersiveMenuToggle')?.addEventListener('click',()=>document.querySelector('.immersive-nav')?.classList.toggle('open'));
  document.getElementById('zooAnimalClose')?.addEventListener('click',closeZooAnimal);
  document.getElementById('zooAnimalPrev')?.addEventListener('click',()=>changeZooAnimal(-1));
@@ -29,7 +71,10 @@ function init(){
  document.querySelector('.habitat-selector')?.appendChild(credits);
  if(!window.pannellum){root.innerHTML='<div class="viewer-fallback">360 viewer library could not load. You can still browse habitat cards and gallery below. Check your internet connection and refresh.</div>';setStatus('Panorama viewer library unavailable.');return;}
  try{
-  viewer=window.pannellum.viewer('pano',{default:{firstScene:'entry',sceneFadeDuration:800,autoLoad:true,showControls:false,compass:false,mouseZoom:true,orientationOnByDefault:false},scenes:Object.fromEntries(destinations.map(d=>[d.id,{title:d.name,type:'equirectangular',panorama:d.image,hotSpots:[]}]))});
+  viewer=window.pannellum.viewer('pano',{default:{firstScene:'entry',sceneFadeDuration:800,autoLoad:true,showControls:false,compass:false,mouseZoom:true,orientationOnByDefault:false},scenes:Object.fromEntries(destinations.map((d,index)=>[d.id,{
+   title:d.name,type:'equirectangular',panorama:d.image,
+   hotSpots:[{pitch:-7,yaw:(index*47)-120,type:'info',text:'<strong>'+d.name+'</strong><br>'+d.desc+'<br><em>Landscape panorama · habitat learning waypoint</em>'}]
+  }]))});
   viewer.on('load',()=>status.classList.add('hidden'));
   viewer.on('error',err=>setStatus('This 360° image could not load. Check connection or try another habitat. '+(typeof err==='string'?err:'Panorama image loading failed.')));
   document.getElementById('zoomIn')?.addEventListener('click',()=>viewer&&viewer.setHfov(Math.max(40,viewer.getHfov()-10)));
