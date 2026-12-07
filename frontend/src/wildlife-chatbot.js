@@ -41,6 +41,16 @@
         <div id="wildlifeChatPanel" role="dialog" aria-label="Wildlife assistant">
             <div id="wcHeader"><span>WildSphere AI Assistant</span><div style="display:flex;align-items:center;gap:12px"><button id="wcNewChat" type="button" title="Start a new conversation" style="font-size:11px;border:1px solid #b7d3a555;border-radius:8px;padding:6px 8px">New chat</button><button id="wcClose" aria-label="Close chat">×</button></div></div>
             <div id="wcMessages" aria-live="polite"></div>
+            <div style="padding:0 10px 8px;display:flex;align-items:center;gap:8px">
+                <label for="wcMode" style="font-size:11px;color:#aab7a2">Assistant mode</label>
+                <select id="wcMode" aria-label="Choose assistant mode" style="flex:1;min-width:0;background:#1b2920;color:#e5eee1;border:1px solid #ffffff25;border-radius:8px;padding:7px;font-size:12px">
+                    <option value="expert">Wildlife Expert</option>
+                    <option value="animal-facts">Animal Facts</option>
+                    <option value="conservation">Conservation Advisor</option>
+                    <option value="emergency">Wildlife Emergency</option>
+                    <option value="education">Educational Guide</option>
+                </select>
+            </div>
             <div style="display:flex;flex-wrap:wrap;gap:5px;padding:0 10px 8px">
                 <button class="wcQuick" data-q="Tell me about endangered species">Endangered</button>
                 <button class="wcQuick" data-q="How can I help wildlife?">Help wildlife</button>
@@ -59,6 +69,7 @@
     const panel = document.getElementById("wildlifeChatPanel");
     const messagesElement = document.getElementById("wcMessages");
     const input = document.getElementById("wcInput");
+    const modeSelect = document.getElementById("wcMode");
     const sendButton = document.getElementById("wcSend");
     const form = document.getElementById("wcForm");
     const imageInput = document.getElementById("wcImageInput");
@@ -213,7 +224,7 @@
             const response = await fetch(apiBase + "/api/chatbot/chat", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ messages: requestMessages })
+                body: JSON.stringify({ messages: requestMessages, mode: modeSelect.value })
             });
             let result = {};
             try { result = await response.json(); } catch { /* non-JSON response */ }
