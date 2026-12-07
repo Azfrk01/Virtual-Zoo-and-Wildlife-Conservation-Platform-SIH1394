@@ -207,27 +207,58 @@ public class LearningController : ControllerBase
         var userId = CurrentUserId();
         if (userId == null) return Unauthorized();
         if (!ObjectId.TryParse(request.QuestionId, out _) || request.SelectedAnswerIndex < 0) return BadRequest();
-        var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var now = DateTime.UtcNow;
+        var today = now.ToString("yyyy-MM-dd");
+        var yesterday = now.AddDays(-1).ToString("yyyy-MM-dd");
         var questions = await _db.QuizQuestions.Find(q => q.IsActive).SortBy(q => q.Id).ToListAsync();
         if (questions.Count == 0) return Conflict(new { message = "No daily challenge is available." });
-        var selected = questions[DateTime.UtcNow.DayOfYear % questions.Count];
-        if (selected.Id != request.QuestionId) return Conflict(new { message = "This is not today\u0027s challenge question." });
+        var selected = questions[now.DayOfYear % questions.Count];
+        if (selected.Id != request.QuestionId) return Conflict(new { message = "This is not today's challenge question." });
         if (request.SelectedAnswerIndex >= selected.Options.Length) return BadRequest(new { message = "Selected option is out of range." });
+
         var correct = request.SelectedAnswerIndex == selected.CorrectAnswerIndex;
         var xp = correct ? 25 : 5;
-        var completion = new DailyChallengeCompletion { UserId = userId, QuestionId = selected.Id!, ChallengeDateUtc = today,
-            SelectedAnswerIndex = request.SelectedAnswerIndex, IsCorrect = correct, XpAwarded = xp, CompletedAt = DateTime.UtcNow };
+        var completion = new DailyChallengeCompletion {
+            UserId = userId, QuestionId = selected.Id!, ChallengeDateUtc = today,
+            SelectedAnswerIndex = request.SelectedAnswerIndex, IsCorrect = correct,
+            XpAwarded = xp, CompletedAt = now
+        };
         try { await _db.DailyChallengeCompletions.InsertOneAsync(completion); }
         catch (MongoWriteException ex) when (ex.WriteError?.Category == ServerErrorCategory.DuplicateKey)
-        { return Conflict(new { message = "You have already completed today\u0027s challenge." }); }
+        { return Conflict(new { message = "You have already completed today's challenge." }); }
+
         var profileFilter = Builders<GamificationProfile>.Filter.Eq(x => x.UserId, userId);
         var profile = await _db.GamificationProfiles.Find(profileFilter).FirstOrDefaultAsync();
+        var streak = profile == null ? 1 :
+            profile.LastActivityDateUtc == today ? profile.CurrentStreak :
+            profile.LastActivityDateUtc == yesterday ? profile.CurrentStreak + 1 : 1;
+        var challengesCompleted = (profile?.DailyChallengesCompleted ?? 0) + 1;
+        var achievements = profile?.Achievements ?? [];
+        if (challengesCompleted >= 1 && !achievements.Contains("daily-challenger"))
+            achievements.Add("daily-challenger");
+        if (challengesCompleted >= 7 && !achievements.Contains("week-of-challenges"))
+            achievements.Add("week-of-challenges");
+        if (streak >= 3 && !achievements.Contains("three-day-streak"))
+            achievements.Add("three-day-streak");
+        if (streak >= 7 && !achievements.Contains("week-of-wildlife"))
+            achievements.Add("week-of-wildlife");
         var newXp = (profile?.TotalXp ?? 0) + xp;
-        await _db.GamificationProfiles.UpdateOneAsync(profileFilter,
-            Builders<GamificationProfile>.Update.Inc(x => x.TotalXp, xp).Set(x => x.Level, newXp / 100 + 1).Set(x => x.UpdatedAt, DateTime.UtcNow),
-            new UpdateOptions { IsUpsert = true });
-        return Ok(new { success = true, correct, correctAnswerIndex = selected.CorrectAnswerIndex,
-            explanation = selected.Explanation, xpAwarded = xp, progress = await GetProgressForUser(userId) });
+        var update = Builders<GamificationProfile>.Update
+            .Inc(x => x.TotalXp, xp)
+            .Set(x => x.Level, newXp / 100 + 1)
+            .Set(x => x.DailyChallengesCompleted, challengesCompleted)
+            .Set(x => x.CurrentStreak, streak)
+            .Set(x => x.LongestStreak, Math.Max(profile?.LongestStreak ?? 0, streak))
+            .Set(x => x.LastActivityDateUtc, today)
+            .Set(x => x.Achievements, achievements)
+            .Set(x => x.UpdatedAt, now);
+        await _db.GamificationProfiles.UpdateOneAsync(profileFilter, update, new UpdateOptions { IsUpsert = true });
+
+        return Ok(new {
+            success = true, correct, correctAnswerIndex = selected.CorrectAnswerIndex,
+            explanation = selected.Explanation, xpAwarded = xp,
+            progress = await GetProgressForUser(userId)
+        });
     }
     // Legacy route is intentionally disabled: client-submitted scores cannot earn progress.
     [Authorize]
