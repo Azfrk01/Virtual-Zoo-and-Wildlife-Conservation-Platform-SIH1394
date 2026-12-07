@@ -36,6 +36,7 @@ async function loadSpecies() {
             isExtinct: animal.isExtinct || false
         }));
 
+        populateDynamicFilters();
         await loadFavorites();
         render();
     } catch (error) {
@@ -59,6 +60,8 @@ const state = {
     search: "",
     category: "All",
     habitat: "All",
+    region: "All",
+    diet: "All",
     status: "All",
     sort: "default",
     favoritesOnly: false,
@@ -76,6 +79,8 @@ const grid = document.getElementById("explorerGrid");
 const searchInput = document.getElementById("searchInput");
 const categoryFilter = document.getElementById("categoryFilter");
 const habitatFilter = document.getElementById("habitatFilter");
+const regionFilter = document.getElementById("regionFilter");
+const dietFilter = document.getElementById("dietFilter");
 const statusFilter = document.getElementById("statusFilter");
 const sortFilter = document.getElementById("sortFilter");
 const favoritesToggle = document.getElementById("favoritesToggle");
@@ -85,6 +90,19 @@ const emptyState = document.getElementById("emptyState");
 // ------------------------------
 // FILTERING & SORTING
 // ------------------------------
+
+function populateDynamicFilters() {
+    const populate = (select, values, allLabel) => {
+        if (!select) return;
+        select.replaceChildren(new Option(allLabel, "All"));
+        [...new Set(values.map(value => String(value || "").trim()).filter(Boolean))]
+            .sort((a, b) => a.localeCompare(b))
+            .forEach(value => select.add(new Option(value, value)));
+    };
+
+    populate(regionFilter, species.map(animal => animal.region), "All regions");
+    populate(dietFilter, species.map(animal => animal.diet), "All diets");
+}
 
 function getFilteredSpecies() {
     let result = species.filter(animal => {
@@ -103,6 +121,12 @@ function getFilteredSpecies() {
         const matchesHabitat =
             state.habitat === "All" || animal.habitat === state.habitat;
 
+        const matchesRegion =
+            state.region === "All" || animal.region.toLowerCase() === state.region.toLowerCase();
+
+        const matchesDiet =
+            state.diet === "All" || animal.diet.toLowerCase() === state.diet.toLowerCase();
+
         const matchesStatus =
             state.status === "All" || animal.status === state.status;
 
@@ -110,7 +134,8 @@ function getFilteredSpecies() {
             !state.favoritesOnly || state.favorites.includes(animal.id);
 
         return matchesSearch && matchesCategory &&
-            matchesHabitat && matchesStatus && matchesFavorite;
+            matchesHabitat && matchesRegion && matchesDiet &&
+            matchesStatus && matchesFavorite;
     });
 
     if (state.sort === "az") {
@@ -537,6 +562,18 @@ habitatFilter.addEventListener("change", () => {
     render();
 });
 
+regionFilter.addEventListener("change", () => {
+    state.region = regionFilter.value;
+    state.page = 1;
+    render();
+});
+
+dietFilter.addEventListener("change", () => {
+    state.diet = dietFilter.value;
+    state.page = 1;
+    render();
+});
+
 statusFilter.addEventListener("change", () => {
     state.status = statusFilter.value;
     state.page = 1;
@@ -557,6 +594,8 @@ function resetAll() {
     state.search = "";
     state.category = "All";
     state.habitat = "All";
+    state.region = "All";
+    state.diet = "All";
     state.status = "All";
     state.sort = "default";
     state.favoritesOnly = false;
@@ -565,6 +604,8 @@ function resetAll() {
     searchInput.value = "";
     categoryFilter.value = "All";
     habitatFilter.value = "All";
+    regionFilter.value = "All";
+    dietFilter.value = "All";
     statusFilter.value = "All";
     sortFilter.value = "default";
 
