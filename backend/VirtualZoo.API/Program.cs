@@ -123,10 +123,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                     var role = context.Principal?.FindFirst(ClaimTypes.Role)?.Value;
                     var versionText = context.Principal?.FindFirst("tokenVersion")?.Value;
 
+                    // Tokens issued before TokenVersion was introduced are treated
+                    // as version 0 so existing signed-in users are not logged out.
+                    var tokenVersion = int.TryParse(versionText, out var parsedVersion)
+                        ? parsedVersion
+                        : 0;
+
                     if (user == null ||
                         !user.IsActive ||
                         !string.Equals(role, user.Role, StringComparison.Ordinal) ||
-                        !int.TryParse(versionText, out var tokenVersion) ||
                         tokenVersion != user.TokenVersion)
                     {
                         context.Fail("The account is inactive or its security permissions have changed.");
