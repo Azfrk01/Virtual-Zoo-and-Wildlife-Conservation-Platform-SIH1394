@@ -277,6 +277,62 @@
         <p id="conservationOverviewUpdated" class="text-xs text-gray-500 mt-4"></p>
     </section>
 
+
+    <!-- COUNTRY BIODIVERSITY INTELLIGENCE -->
+    <section class="site-container mb-16" id="country-biodiversity">
+        <div class="mb-8">
+            <p class="eyebrow mb-3">Global biodiversity · GBIF</p>
+            <h2 class="text-3xl md:text-4xl serif">Country biodiversity intelligence</h2>
+            <p class="text-gray-400 mt-4 max-w-2xl leading-7">
+                Explore biodiversity occurrence records by country, including recorded taxa,
+                record types and the conservation categories attached to indexed records.
+                These are database records, not a complete national species inventory.
+            </p>
+        </div>
+        <div class="glass rounded-3xl p-5 md:p-7">
+            <div class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 items-end">
+                <div>
+                    <label for="biodiversityCountry" class="text-xs text-gray-400 block mb-2">Select a country</label>
+                    <select id="biodiversityCountry" class="filter-select w-full">
+                        <option value="IN">India</option>
+                        <option value="US">United States</option>
+                        <option value="BR">Brazil</option>
+                        <option value="AU">Australia</option>
+                        <option value="ID">Indonesia</option>
+                        <option value="ZA">South Africa</option>
+                        <option value="KE">Kenya</option>
+                        <option value="GB">United Kingdom</option>
+                        <option value="CA">Canada</option>
+                        <option value="MX">Mexico</option>
+                        <option value="CN">China</option>
+                        <option value="NZ">New Zealand</option>
+                    </select>
+                </div>
+                <button id="loadCountryBiodiversity" class="btn-primary !py-3 !px-6" type="button">Load country insights</button>
+            </div>
+            <p id="countryBiodiversityStatus" class="text-sm text-gray-400 mt-5" role="status" aria-live="polite">Select a country to load GBIF biodiversity records.</p>
+            <div id="countryBiodiversityResults" class="hidden mt-6">
+                <div id="countryBiodiversityMetrics" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-6">
+                    <article class="glass rounded-2xl p-5">
+                        <h3 class="font-semibold mb-4">IUCN categories on records</h3>
+                        <div id="countryStatusBreakdown" class="space-y-3"></div>
+                    </article>
+                    <article class="glass rounded-2xl p-5">
+                        <h3 class="font-semibold mb-4">Occurrence record types</h3>
+                        <div id="countryRecordBreakdown" class="space-y-3"></div>
+                    </article>
+                    <article class="glass rounded-2xl p-5">
+                        <h3 class="font-semibold mb-4">Most recorded taxa</h3>
+                        <div id="countryTopTaxa" class="space-y-3"></div>
+                    </article>
+                </div>
+                <p id="countryBiodiversityNote" class="text-xs text-gray-500 mt-5 leading-6"></p>
+                <a id="countryBiodiversitySource" class="text-sm text-[#b7d3a5] underline inline-block mt-2" href="https://www.gbif.org/" target="_blank" rel="noopener noreferrer">Explore source records ↗</a>
+            </div>
+        </div>
+    </section>
+
     <!-- SPECIES SPOTLIGHT -->
     <section class="site-container mb-16" id="species">
 
