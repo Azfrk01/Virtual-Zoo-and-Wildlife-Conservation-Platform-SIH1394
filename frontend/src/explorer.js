@@ -326,6 +326,53 @@ function render() {
 
 // ------------------------------
 
+// GBIF TAXONOMY TREE
+let taxonomyRequestId = 0;
+
+async function loadTaxonomy(animal) {
+    const container = document.getElementById("taxonomyTree");
+    if (!container) return;
+    const requestId = ++taxonomyRequestId;
+    container.innerHTML = '<p class="text-gray-500">Looking up scientific classification...</p>';
+    try {
+        const result = await API.gbifSearch(animal.scientific);
+        if (requestId !== taxonomyRequestId || state.currentDetail !== animal.id) return;
+        const matchType = String(result.matchType || "").toUpperCase();
+        const confidence = Number(result.confidence || 0);
+        if (!result.scientificName || !(matchType === "EXACT" || confidence >= 90)) {
+            container.innerHTML = '<p class="text-amber-300">No sufficiently confident GBIF taxonomy match was found for this scientific name.</p>';
+            return;
+        }
+        const levels = [
+            ["Kingdom", result.kingdom],
+            ["Phylum", result.phylum],
+            ["Class", result.class],
+            ["Order", result.order],
+            ["Family", result.family],
+            ["Genus", result.genus],
+            ["Species", result.species || result.canonicalName || result.scientificName]
+        ].filter(([, value]) => value && String(value).trim());
+        if (!levels.length) {
+            container.innerHTML = '<p class="text-gray-500">GBIF matched the name but did not return a classification hierarchy.</p>';
+            return;
+        }
+        container.innerHTML = `
+            <ol class="space-y-2">
+                ${levels.map(([rank, value], index) => `
+                    <li class="flex items-center gap-3" style="padding-left:${index * 12}px">
+                        <span class="text-[#a5c89b]">↳</span>
+                        <span class="text-gray-500 w-20 shrink-0">${escapeExplorerHTML(rank)}</span>
+                        <span class="font-medium">${escapeExplorerHTML(value)}</span>
+                    </li>`).join("")}
+            </ol>
+            <div class="mt-3 text-xs text-gray-500">GBIF match: ${escapeExplorerHTML(matchType)} · Confidence: ${confidence}/100 · <a class="underline text-[#a5c89b]" href="https://www.gbif.org/species/${encodeURIComponent(result.usageKey)}" target="_blank" rel="noopener noreferrer">View GBIF record</a></div>`;
+    } catch (error) {
+        if (requestId !== taxonomyRequestId || state.currentDetail !== animal.id) return;
+        console.error("Taxonomy lookup failed:", error);
+        container.innerHTML = '<p class="text-gray-500">Taxonomy service is temporarily unavailable. Try opening this animal again later.</p>';
+    }
+}
+
 // ANIMAL OF THE DAY + RELATED SPECIES
 
 function escapeExplorerHTML(value) {
@@ -562,6 +609,7 @@ function openDetails(id) {
     document.getElementById("detailDiet").textContent = animal.diet;
     document.getElementById("detailFact").textContent = animal.fact;
     renderRelatedSpecies(animal);
+    loadTaxonomy(animal);
 
     updateModalFavoriteButton(id);
 
