@@ -45,6 +45,7 @@
                 <button class="wcQuick" data-q="Tell me about endangered species">Endangered</button>
                 <button class="wcQuick" data-q="How can I help wildlife?">Help wildlife</button>
                 <button class="wcQuick" data-q="What causes extinction?">Extinction</button>
+                <button class="wcQuick" data-q="/research Bengal tiger">Research species</button>
             </div>
             <div id="wcImageTools">
                 <input id="wcImageInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
@@ -142,6 +143,52 @@
         input.value = "";
         if (!apiBase) {
             addMessage("The WildSphere backend URL is not configured. Please try again later.", "bot", "wcError");
+            return;
+        }
+
+        const researchMatch = text.match(/^\\/research\\s+(.+)$/i);
+        if (researchMatch) {
+            busy = true;
+            sendButton.disabled = true;
+            input.disabled = true;
+            const typing = addMessage("Checking iNaturalist and GBIF taxonomy records…", "bot", "wcTyping");
+            try {
+                const response = await fetch(apiBase + "/api/wildlife/research?q=" + encodeURIComponent(researchMatch[1]), {
+                    headers: { "Accept": "application/json" }
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message || "Wildlife research lookup failed.");
+                const inat = (data.inaturalist?.results || []).map(item =>
+                    "- **" + (item.preferredCommonName || item.name || "Taxon") + "** — " +
+                    (item.name || "Scientific name unavailable") + " (" + (item.rank || "rank unavailable") + ")" +
+                    (item.sourceUrl ? " · [iNaturalist record](" + item.sourceUrl + ")" : "")
+                );
+                const gbif = data.gbif?.result || {};
+                const gbifText = gbif.scientificName
+                    ? "**GBIF match:** " + gbif.scientificName + " (" + (gbif.rank || "rank unavailable") + ")" +
+                      "; match type: " + (gbif.matchType || "not specified") +
+                      "; confidence: " + (gbif.confidence ?? "not provided") + "/100" +
+                      (gbif.sourceUrl ? " · [GBIF record](" + gbif.sourceUrl + ")" : "")
+                    : "**GBIF:** No confident name match returned.";
+                const reply = "# 🔎 Species research: " + data.query +
+                    "\\n\\n## iNaturalist taxonomy matches\\n" +
+                    (inat.length ? inat.join("\\n") : "No iNaturalist taxon matches returned.") +
+                    "\\n\\n## GBIF taxonomy match\\n" + gbifText +
+                    "\\n\\n> **Data scope:** " + data.notice +
+                    "\\n\\n**Retrieved:** " + new Date(data.retrievedAt).toLocaleString();
+                typing.remove();
+                addMessage(reply, "bot");
+                conversation.push({ role: "user", content: text }, { role: "assistant", content: reply });
+                if (conversation.length > 12) conversation.splice(0, conversation.length - 12);
+            } catch (error) {
+                typing.remove();
+                addMessage(error.message || "Research lookup failed.", "bot", "wcError");
+            } finally {
+                busy = false;
+                sendButton.disabled = false;
+                input.disabled = false;
+                input.focus();
+            }
             return;
         }
 
