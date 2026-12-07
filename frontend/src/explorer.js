@@ -499,6 +499,9 @@ async function loadPopulationTrend(animal) {
             : normalized.includes("stable") ? "text-sky-300" : "text-amber-200";
         const history = Array.isArray(result.assessmentHistory) ? result.assessmentHistory : [];
         const latest = result.latestAssessment || {};
+        const renderIucnItems = (items, emptyText) => Array.isArray(items) && items.length
+            ? `<ul class="space-y-2">${items.map(item => `<li class="rounded-lg bg-white/5 px-3 py-2"><span class="text-gray-200">${escapeExplorerHTML(item.name || "Description not provided")}</span>${item.code ? ` <span class="text-xs text-gray-500">(${escapeExplorerHTML(item.code)})</span>` : ""}</li>`).join("")}</ul>`
+            : `<p class="text-gray-500">${escapeExplorerHTML(emptyText)}</p>`;
         container.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div><p class="text-xs text-gray-500 mb-1">Reported population trend</p><p class="text-2xl font-semibold ${trendClass}">${escapeExplorerHTML(trend)}</p></div>
@@ -506,17 +509,28 @@ async function loadPopulationTrend(animal) {
             </div>
             <div class="grid grid-cols-2 gap-3 mb-4">
                 <div class="rounded-lg bg-white/5 p-3"><p class="text-xs text-gray-500">IUCN category</p><p class="mt-1">${escapeExplorerHTML(latest.category || "Not recorded")}</p></div>
-                <div class="rounded-lg bg-white/5 p-3"><p class="text-xs text-gray-500">Assessment date</p><p class="mt-1">${escapeExplorerHTML(latest.date ? new Date(latest.date).toLocaleDateString() : latest.year || "Not recorded")}</p></div>
+                <div class="rounded-lg bg-white/5 p-3"><p class="text-xs text-gray-500">Assessment date</p><p class="mt-1">${escapeExplorerHTML(latest.date ? new Date(latest.date).toLocaleDateString() : "Not recorded")}</p><p class="text-xs text-gray-500 mt-1">Published: ${escapeExplorerHTML(latest.year || "Year not recorded")}</p></div>
             </div>
             <p class="text-xs uppercase tracking-wider text-gray-500 mb-2">Assessment history</p>
             ${history.length ? `<ol class="space-y-2">${history.map(item => `
-                <li class="flex flex-wrap items-center justify-between gap-2 border-l-2 border-[#a5c89b]/40 pl-3 py-1">
-                    <span><strong class="text-gray-200">${escapeExplorerHTML(item.year || (item.date ? new Date(item.date).getFullYear() : "Year unavailable"))}</strong><span class="text-gray-500"> · ${escapeExplorerHTML(item.scope || "Assessment")}</span></span>
-                    <span class="text-gray-300">${escapeExplorerHTML(item.populationTrend || "Not recorded")}</span>
+                <li class="border-l-2 border-[#a5c89b]/40 pl-3 py-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span><strong class="text-gray-200">Published ${escapeExplorerHTML(item.year || "year unavailable")}</strong><span class="text-gray-500"> · ${escapeExplorerHTML(item.scope || "Assessment")}</span></span>
+                        <span class="text-gray-300">${escapeExplorerHTML(item.populationTrend || "Not recorded")}</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Assessment date: ${escapeExplorerHTML(item.date ? new Date(item.date).toLocaleDateString() : "Not recorded")} · Assessment ID: ${escapeExplorerHTML(item.id || "Unavailable")}</p>
                 </li>`).join("")}</ol>` : '<p class="text-gray-500">No assessment history was returned.</p>'}
             <p class="text-xs text-gray-500 mt-4">${escapeExplorerHTML(result.note || "Assessment data is not a live census.")}</p>
             <a class="inline-block mt-3 text-xs underline text-[#a5c89b]" href="${escapeExplorerHTML(latest.url || result.sourceUrl || "https://www.iucnredlist.org/")}" target="_blank" rel="noopener noreferrer">View IUCN assessment ↗</a>
-            <p class="text-[11px] text-gray-600 mt-2">Source: IUCN Red List of Threatened Species API v4</p>`;
+            <div class="mt-5 border-t border-white/10 pt-4">
+                <p class="text-xs uppercase tracking-wider text-gray-500 mb-2">Documented threats</p>
+                ${result.assessmentDetailsAvailable ? renderIucnItems(result.threats, "No threat details were recorded in this assessment.") : '<p class="text-gray-500">Threat details are unavailable for this assessment.</p>'}
+            </div>
+            <div class="mt-4">
+                <p class="text-xs uppercase tracking-wider text-gray-500 mb-2">Conservation actions</p>
+                ${result.assessmentDetailsAvailable ? renderIucnItems(result.conservationActions, "No conservation actions were recorded in this assessment.") : '<p class="text-gray-500">Conservation action details are unavailable for this assessment.</p>'}
+            </div>
+            <p class="text-[11px] text-gray-600 mt-3">Source: IUCN Red List of Threatened Species API v4</p>`;
     } catch (error) {
         if (requestId !== populationTrendRequestId || state.currentDetail !== animal.id) return;
         console.error("IUCN population trend lookup failed:", error);
