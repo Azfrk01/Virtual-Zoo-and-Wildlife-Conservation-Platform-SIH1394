@@ -161,3 +161,117 @@ $("checkHealth").addEventListener("click",checkHealth);
 $("refreshAnalytics").addEventListener("click",loadAnalytics);
 $("logout").addEventListener("click",()=>{API.logout();location.href="account.html";});
 (async()=>{if(await authorize()){await Promise.all([loadOverview(),loadHabitats(),loadQuestions(),loadAnalytics(),loadChatAnalytics()]);await checkHealth();}})();
+
+
+// -----------------------------------------
+// READ-ONLY CONTENT EXPORTS
+// -----------------------------------------
+function downloadExport(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.style.display = "none";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function csvCell(value) {
+  let textValue = Array.isArray(value) ? value.join(" | ") : (value ?? "");
+  if (typeof textValue === "object") textValue = JSON.stringify(textValue);
+  textValue = String(textValue);
+  // Prevent spreadsheet formula execution when an exported value is opened in Excel.
+  if (/^[\\s]*[=+@\\-]/.test(textValue)) textValue = "'" + textValue;
+  return '"' + textValue.replace(/"/g, '""') + '"';
+}
+
+function toCsv(rows, columns) {
+  const header = columns.map(column => csvCell(column.label)).join(",");
+  const body = rows.map(row => columns.map(column => csvCell(row[column.key])).join(","));
+  return [header, ...body].join("\\r\\n");
+}
+
+async function fetchExportData() {
+  const [animalResult, habitatResult, questionResult] = await Promise.all([
+    API.request("/api/admin/animals"),
+    API.request("/api/admin/habitats"),
+    API.request("/api/admin/quiz-questions")
+  ]);
+  return {
+    animals: animalResult.data || [],
+    habitats: habitatResult.data || [],
+    quizQuestions: questionResult.data || []
+  };
+}
+
+async function runExport(buttonId, filename, exporter) {
+  const button = $(buttonId);
+  const previousText = button.textContent;
+  button.disabled = true;
+  button.textContent = "Preparing…";
+  $("exportStatus").textContent = "Fetching content using your administrator session…";
+  try {
+    await exporter();
+    $("exportStatus").textContent = "Export created: " + filename;
+  } catch (error) {
+    $("exportStatus").textContent = "Export failed: " + (error.message || "Unable to retrieve content.");
+    notify("Export failed: " + (error.message || "Unknown error."), true);
+  } finally {
+    button.disabled = false;
+    button.textContent = previousText;
+  }
+}
+
+$("exportBackup").addEventListener("click", () => runExport("exportBackup", "wildsphere-content-backup.json", async () => {
+  const data = await fetchExportData();
+  const backup = {
+    application: "WildSphere",
+    backupType: "content-only",
+    exportedAtUtc: new Date().toISOString(),
+    recordCounts: {
+      animals: data.animals.length,
+      habitats: data.habitats.length,
+      quizQuestions: data.quizQuestions.length
+    },
+    ...data
+  };
+  downloadExport("wildsphere-content-backup.json", JSON.stringify(backup, null, 2), "application/json;charset=utf-8");
+}));
+
+$("exportAnimalsCsv").addEventListener("click", () => runExport("exportAnimalsCsv", "wildsphere-animals.csv", async () => {
+  const result = await API.request("/api/admin/animals");
+  const columns = [
+    ["name","Name"],["scientificName","Scientific name"],["category","Category"],
+    ["habitat","Habitat"],["region","Region"],["diet","Diet"],
+    ["conservationStatus","Conservation status"],["description","Description"],
+    ["geographicRange","Geographic range"],["lifespan","Lifespan"],["size","Size"],
+    ["weight","Weight"],["behavior","Behavior"],["reproduction","Reproduction"],
+    ["adaptations","Adaptations"],["interestingFacts","Interesting facts"],
+    ["threats","Threats"],["conservationActions","Conservation actions"],
+    ["isExtinct","Extinct"],["isFeatured","Featured"],["imageUrl","Image URL"]
+  ].map(([key,label])=>({key,label}));
+  downloadExport("wildsphere-animals.csv", "\\uFEFF" + toCsv(result.data || [], columns), "text/csv;charset=utf-8");
+}));
+
+$("exportHabitatsCsv").addEventListener("click", () => runExport("exportHabitatsCsv", "wildsphere-habitats.csv", async () => {
+  const result = await API.request("/api/admin/habitats");
+  const columns = [
+    ["name","Name"],["type","Type"],["location","Location"],["climate","Climate"],
+    ["description","Description"],["animals","Associated animals"],["threats","Threats"],
+    ["conservationActions","Conservation actions"],["imageUrl","Image URL"]
+  ].map(([key,label])=>({key,label}));
+  downloadExport("wildsphere-habitats.csv", "\\uFEFF" + toCsv(result.data || [], columns), "text/csv;charset=utf-8");
+}));
+
+$("exportQuestionsCsv").addEventListener("click", () => runExport("exportQuestionsCsv", "wildsphere-quiz-questions.csv", async () => {
+  const result = await API.request("/api/admin/quiz-questions");
+  const columns = [
+    ["question","Question"],["category","Category"],["difficulty","Difficulty"],
+    ["options","Options"],["correctAnswerIndex","Correct answer index (zero-based)"],
+    ["explanation","Explanation"],["relatedAnimal","Related animal"],["isActive","Active"]
+  ].map(([key,label])=>({key,label}));
+  downloadExport("wildsphere-quiz-questions.csv", "\\uFEFF" + toCsv(result.data || [], columns), "text/csv;charset=utf-8");
+}));
