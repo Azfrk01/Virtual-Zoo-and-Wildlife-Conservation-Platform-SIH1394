@@ -25,6 +25,39 @@ namespace VirtualZoo.API.Controllers
             _logger = logger;
         }
 
+
+        [HttpPost("identify")]
+        [RequestSizeLimit(6000000)]
+        public async Task<IActionResult> IdentifyAnimal([FromBody] AnimalImageRequest request, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(request.ImageData) || request.ImageData.Length > 5600000)
+                return BadRequest(new { message = "Choose an image smaller than 4 MB." });
+            var allowedTypes = new[] { "image/jpeg", "image/png", "image/webp" };
+            if (!allowedTypes.Contains(request.MimeType, StringComparer.OrdinalIgnoreCase))
+                return BadRequest(new { message = "Use a JPG, PNG, or WebP image." });
+            byte[] imageBytes;
+            try { imageBytes = Convert.FromBase64String(request.ImageData); }
+            catch (FormatException) { return BadRequest(new { message = "The uploaded image data is invalid." }); }
+            if (imageBytes.Length == 0 || imageBytes.Length > 4 * 1024 * 1024)
+                return BadRequest(new { message = "Choose an image smaller than 4 MB." });
+            try
+            {
+                var result = await _gemini.IdentifyAnimalAsync(request.MimeType.ToLowerInvariant(), request.ImageData, cancellationToken);
+                return Ok(new { identification = result });
+            }
+            catch (InvalidOperationException exception)
+            {
+                _logger.LogError(exception, "WildSphere image identification configuration or response error.");
+                return StatusCode(503, new { message = "Image identification is temporarily unavailable. Please try again later." });
+            }
+            catch (HttpRequestException exception)
+            {
+                _logger.LogWarning(exception, "Gemini image identification request failed.");
+                var status = exception.StatusCode == HttpStatusCode.TooManyRequests ? StatusCodes.Status429TooManyRequests : StatusCodes.Status503ServiceUnavailable;
+                return StatusCode(status, new { message = status == 429 ? "The AI quota is temporarily exhausted. Please try again later." : "The image identification service is temporarily unavailable." });
+            }
+        }
+
         [HttpPost("chat")]
         [RequestSizeLimit(20000)]
         public async Task<IActionResult> Chat(
@@ -105,5 +138,11 @@ namespace VirtualZoo.API.Controllers
     public sealed class ChatRequest
     {
         public List<GeminiChatMessage> Messages { get; set; } = [];
+    }
+
+    public sealed class AnimalImageRequest
+    {
+        public string MimeType { get; set; } = "";
+        public string ImageData { get; set; } = "";
     }
 }
