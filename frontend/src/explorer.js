@@ -821,11 +821,32 @@ favoritesToggle.addEventListener("click", () => {
 // DETAIL MODAL
 // ------------------------------
 
+function recordRecentlyViewed(animal) {
+    try {
+        const key = "wildsphere_recently_viewed";
+        const existing = JSON.parse(localStorage.getItem(key) || "[]");
+        const item = {
+            id: animal.id,
+            name: animal.name,
+            scientific: animal.scientific,
+            image: animal.image,
+            category: animal.category,
+            status: animal.status,
+            viewedAt: new Date().toISOString()
+        };
+        const updated = [item, ...existing.filter(entry => entry && entry.id !== animal.id)].slice(0, 8);
+        localStorage.setItem(key, JSON.stringify(updated));
+    } catch (error) {
+        console.warn("Could not save recently viewed species:", error);
+    }
+}
+
 function openDetails(id) {
     const animal = species.find(item => item.id === id);
     if (!animal) return;
 
     state.currentDetail = id;
+    recordRecentlyViewed(animal);
 
     const detailImage = document.getElementById("detailImage");
     detailImage.onerror = () => {
