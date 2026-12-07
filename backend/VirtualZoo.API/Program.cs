@@ -1,7 +1,10 @@
+using System.Security.Claims;
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using MongoDB.Bson;
+using MongoDB.Driver;
 using VirtualZoo.API.Services;
 using VirtualZoo.API.Data;
 using VirtualZoo.API.Configuration;
@@ -24,8 +27,9 @@ builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
-    // Limits are partitioned by the connecting client IP. No request bodies,
-    // credentials, or personal data are used as partition keys.
+    // Uses the address visible to the application server. Forwarded proxy
+    // headers are intentionally not trusted until Render's proxy chain is
+    // configured explicitly.
     options.AddPolicy("ai-chat", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
             httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
@@ -61,17 +65,23 @@ builder.Services.AddRateLimiter(options =>
 });
 
 builder.Services.AddMemoryCache();
-builder.Services.AddHttpClient("wildlife", client => { client.Timeout = TimeSpan.FromSeconds(20); client.DefaultRequestHeaders.UserAgent.ParseAdd("WildSphereVirtualZoo/1.0 (educational wildlife explorer)"); });
-builder.Services.AddHttpClient<GeminiChatService>(client => { client.Timeout = TimeSpan.FromSeconds(45); });
+builder.Services.AddHttpClient("wildlife", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(20);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd(
+        "WildSphereVirtualZoo/1.0 (educational wildlife explorer)");
+});
+builder.Services.AddHttpClient<GeminiChatService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(45);
+});
 builder.Services.AddOpenApi();
 
 var jwtKey = builder.Configuration["JWT:Key"];
-
 if (string.IsNullOrWhiteSpace(jwtKey))
 {
     throw new InvalidOperationException(
-        "JWT:Key is missing. Configure it using User Secrets or environment variables."
-    );
+        "JWT:Key is missing. Configure it using User Secrets or environment variables.");
 }
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -81,17 +91,60 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         {
             ValidateIssuer = true,
             ValidIssuer = builder.Configuration["JWT:Issuer"] ?? "WildSphereAPI",
-
             ValidateAudience = true,
             ValidAudience = builder.Configuration["JWT:Audience"] ?? "WildSphereUsers",
-
             ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(jwtKey)
-            ),
-
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromMinutes(1)
+        };
+
+        // Reject tokens immediately after an account is disabled, an Admin
+        // role is changed, or the password is changed.
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var userId = context.Principal?.FindFirst("userId")?.Value;
+                if (!ObjectId.TryParse(userId, out _))
+                {
+                    context.Fail("The account token is invalid.");
+                    return;
+                }
+
+                try
+                {
+                    var database = context.HttpContext.RequestServices
+                        .GetRequiredService<MongoDbContext>();
+                    var user = await database.Users
+                        .Find(item => item.Id == userId)
+                        .FirstOrDefaultAsync(context.HttpContext.RequestAborted);
+
+                    var role = context.Principal?.FindFirst(ClaimTypes.Role)?.Value;
+                    var versionText = context.Principal?.FindFirst("tokenVersion")?.Value;
+
+                    if (user == null ||
+                        !user.IsActive ||
+                        !string.Equals(role, user.Role, StringComparison.Ordinal) ||
+                        !int.TryParse(versionText, out var tokenVersion) ||
+                        tokenVersion != user.TokenVersion)
+                    {
+                        context.Fail("The account is inactive or its security permissions have changed.");
+                    }
+                }
+                catch (OperationCanceledException) when (context.HttpContext.RequestAborted.IsCancellationRequested)
+                {
+                    throw;
+                }
+                catch (Exception exception)
+                {
+                    var logger = context.HttpContext.RequestServices
+                        .GetRequiredService<ILoggerFactory>()
+                        .CreateLogger("WildSphere.JwtValidation");
+                    logger.LogError(exception, "Could not validate the account status for an access token.");
+                    context.Fail("Account validation is temporarily unavailable.");
+                }
+            }
         };
     });
 
@@ -112,11 +165,9 @@ builder.Services.AddCors(options =>
                 StringComparison.OrdinalIgnoreCase))
                 return true;
 
-            // Local development servers (localhost / 127.0.0.1).
             if (uri.IsLoopback && uri.Scheme == Uri.UriSchemeHttp)
                 return true;
 
-            // GitHub Codespaces frontend ports use HTTPS *.app.github.dev origins.
             return uri.Scheme == Uri.UriSchemeHttps
                 && uri.Host.EndsWith(".app.github.dev", StringComparison.OrdinalIgnoreCase);
         })
@@ -135,12 +186,11 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseRouting();
 app.UseCors("WildSphereFrontend");
-
 app.UseAuthentication();
-app.UseAuthorization();
 app.UseRateLimiter();
+app.UseAuthorization();
 
 app.MapControllers();
-
 app.Run();

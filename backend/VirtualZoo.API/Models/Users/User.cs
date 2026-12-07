@@ -21,6 +21,9 @@ namespace VirtualZoo.API.Models.Users
 
         public bool IsActive { get; set; } = true;
 
+        // Incremented when credentials change to revoke older access tokens.
+        public int TokenVersion { get; set; } = 0;
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
