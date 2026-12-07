@@ -39,7 +39,7 @@
     widget.innerHTML = `
         <button id="wildlifeChatToggle" title="Wildlife Assistant" aria-label="Open wildlife assistant">🐾</button>
         <div id="wildlifeChatPanel" role="dialog" aria-label="Wildlife assistant">
-            <div id="wcHeader"><span>WildSphere AI Assistant</span><button id="wcClose" aria-label="Close chat">×</button></div>
+            <div id="wcHeader"><span>WildSphere AI Assistant</span><div style="display:flex;align-items:center;gap:12px"><button id="wcNewChat" type="button" title="Start a new conversation" style="font-size:11px;border:1px solid #b7d3a555;border-radius:8px;padding:6px 8px">New chat</button><button id="wcClose" aria-label="Close chat">×</button></div></div>
             <div id="wcMessages" aria-live="polite"></div>
             <div style="display:flex;flex-wrap:wrap;gap:5px;padding:0 10px 8px">
                 <button class="wcQuick" data-q="Tell me about endangered species">Endangered</button>
@@ -185,6 +185,14 @@
         if (panel.classList.contains("open")) input.focus();
     };
     document.getElementById("wcClose").onclick = () => panel.classList.remove("open");
+    document.getElementById("wcNewChat").onclick = () => {
+        if (busy) return;
+        conversation.length = 0;
+        messagesElement.replaceChildren();
+        addMessage("New conversation started. Ask me about any animal, habitat, conservation topic, or WildSphere feature.", "bot");
+        input.value = "";
+        input.focus();
+    };
     imageButton.onclick = () => imageInput.click();
     imageInput.onchange = async () => {
         const file = imageInput.files && imageInput.files[0];
