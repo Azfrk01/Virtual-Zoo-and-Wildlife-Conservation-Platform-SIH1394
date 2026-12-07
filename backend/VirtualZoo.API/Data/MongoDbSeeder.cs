@@ -515,10 +515,16 @@ namespace VirtualZoo.API.Data
             foreach (var question in questions)
             {
                 var filter = Builders<QuizQuestion>.Filter.Eq(q => q.Question, question.Question);
-                var existing = await _context.QuizQuestions.Find(filter).FirstOrDefaultAsync();
-                if (existing != null)
-                    question.Id = existing.Id; // Preserve MongoDB's immutable _id during replacement.
-                await _context.QuizQuestions.ReplaceOneAsync(filter, question, new ReplaceOptions { IsUpsert = true });
+                var update = Builders<QuizQuestion>.Update
+                    .Set(q => q.Category, question.Category)
+                    .Set(q => q.Difficulty, question.Difficulty)
+                    .Set(q => q.Options, question.Options)
+                    .Set(q => q.CorrectAnswerIndex, question.CorrectAnswerIndex)
+                    .Set(q => q.Explanation, question.Explanation)
+                    .Set(q => q.RelatedAnimal, question.RelatedAnimal)
+                    .Set(q => q.IsActive, true);
+                await _context.QuizQuestions.UpdateOneAsync(
+                    filter, update, new UpdateOptions { IsUpsert = true });
             }
 
             var total = await _context.QuizQuestions.CountDocumentsAsync(q => q.IsActive);
