@@ -6,6 +6,7 @@ let currentUser = API.user();
 let favoriteAnimals = [];
 let quizHistory = [];
 let savedHabitats = [];
+let learningProgress = null;
 
 const profileToken = API.token();
 
@@ -36,7 +37,15 @@ async function loadProfile() {
         const habitatResponse = await API.request("/api/saved-habitats");
         savedHabitats = habitatResponse.data || [];
 
+        try {
+            const progressResponse = await API.request("/api/learning/progress");
+            learningProgress = progressResponse.data || null;
+        } catch (progressError) {
+            console.warn("Learning progress is unavailable:", progressError);
+        }
+
         renderProfileDetails();
+        renderLearningProgress();
         renderFavoriteAnimals();
         renderSavedHabitats();
         renderQuizHistory();
@@ -52,6 +61,25 @@ async function loadProfile() {
     }
 }
 
+// -----------------------------------------
+// LEARNING PROGRESS AND ACHIEVEMENTS
+// -----------------------------------------
+function renderLearningProgress() {
+    const p = learningProgress || {};
+    const setText = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value; };
+    setText("profileXp", Number(p.totalXp) || 0);
+    setText("profileLevel", Number(p.level) || 1);
+    setText("profileStreak", Number(p.currentStreak) || 0);
+    setText("profileBadges", (p.achievements || []).length);
+    const next = document.getElementById("profileNextLevel");
+    if (next) next.textContent = (100 - ((Number(p.totalXp) || 0) % 100)) + " XP to next level";
+    const labels = { "first-quiz": "First Steps", "quiz-explorer": "Quiz Explorer", "dedicated-naturalist": "Dedicated Naturalist", "perfect-score": "Perfect Score", "three-day-streak": "Three-Day Streak", "week-of-wildlife": "Week of Wildlife" };
+    const container = document.getElementById("profileAchievementList");
+    if (container) {
+        const achievements = p.achievements || [];
+        container.innerHTML = achievements.length ? achievements.map(key => `<span class="rounded-full border border-emerald-700/40 bg-emerald-900/20 px-4 py-2 text-sm text-[#b7d3a5]">${escapeHTML(labels[key] || key)}</span>`).join("") : '<p class="text-sm text-gray-400">Complete a quiz to unlock your first achievement.</p>';
+    }
+}
 // -----------------------------------------
 // PROFILE DETAILS
 // -----------------------------------------
