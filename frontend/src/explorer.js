@@ -57,7 +57,8 @@ const state = {
     favoritesOnly: false,
     page: 1,
     perPage: 9,
-    favorites: []
+    favorites: [],
+    comparisonIds: []
 };
 
 // ------------------------------
@@ -177,6 +178,11 @@ function renderCard(animal) {
                         <p class="text-xs text-gray-500">Habitat</p>
                         <p class="text-sm text-gray-300">${animal.habitat}</p>
                     </div>
+                    <button
+                        class="compare-button btn-outline !py-2 !px-3 !text-xs mr-2"
+                        data-compare="${animal.id}"
+                        aria-pressed="${state.comparisonIds.includes(animal.id)}"
+                    >${state.comparisonIds.includes(animal.id) ? "✓ Selected" : "Compare"}</button>
 
                     <button
                         class="details-button btn-outline !py-2 !px-4 !text-sm"
@@ -274,6 +280,10 @@ function render() {
         });
     });
 
+    document.querySelectorAll("[data-compare]").forEach(button => {
+        button.addEventListener("click", () => toggleComparison(button.dataset.compare));
+    });
+
     document.querySelectorAll("[data-favorite]").forEach(button => {
         button.addEventListener("click", () => {
             toggleFavorite(button.dataset.favorite);
@@ -282,6 +292,73 @@ function render() {
 }
 
 // ------------------------------
+
+/* SPECIES COMPARISON */
+function escapeComparisonText(value) {
+    return String(value ?? "Not recorded").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+}
+
+function toggleComparison(id) {
+    const selected = state.comparisonIds;
+    if (selected.includes(id)) {
+        state.comparisonIds = selected.filter(item => item !== id);
+    } else {
+        if (selected.length >= 3) {
+            alert("You can compare up to three species at a time.");
+            return;
+        }
+        state.comparisonIds = [...selected, id];
+    }
+    render();
+    renderSpeciesComparison();
+}
+
+function renderSpeciesComparison() {
+    const panel = document.getElementById("speciesComparison");
+    const table = document.getElementById("comparisonTable");
+    const help = document.getElementById("comparisonHelp");
+    if (!panel || !table) return;
+
+    const selected = state.comparisonIds
+        .map(id => species.find(animal => animal.id === id))
+        .filter(Boolean);
+
+    panel.classList.toggle("hidden", selected.length === 0);
+    if (!selected.length) {
+        table.innerHTML = "";
+        return;
+    }
+
+    if (help) help.textContent = `${selected.length} of 3 species selected. Compare the available catalogue information below.`;
+
+    const fields = [
+        ["Common name", "name"],
+        ["Scientific name", "scientific"],
+        ["Category", "category"],
+        ["Habitat", "habitat"],
+        ["Region", "region"],
+        ["Conservation status", "status"],
+        ["Diet", "diet"],
+        ["Description", "description"]
+    ];
+
+    table.innerHTML = `
+        <table class="w-full min-w-[640px] text-sm border-collapse">
+            <thead><tr>
+                <th class="text-left text-gray-400 p-3 border-b border-white/10">Attribute</th>
+                ${selected.map(animal => `<th class="text-left text-[#b7d3a5] p-3 border-b border-white/10">${escapeComparisonText(animal.name)}</th>`).join("")}
+            </tr></thead>
+            <tbody>
+                ${fields.map(([label, key]) => `<tr>
+                    <th class="text-left text-gray-400 font-medium p-3 align-top border-b border-white/5">${label}</th>
+                    ${selected.map(animal => `<td class="text-gray-200 p-3 align-top border-b border-white/5 whitespace-normal">${escapeComparisonText(animal[key])}</td>`).join("")}
+                </tr>`).join("")}
+            </tbody>
+        </table>`;
+}
+
 // FAVORITES
 // ------------------------------
 
@@ -483,6 +560,15 @@ function resetAll() {
 
 document.getElementById("resetFilters").addEventListener("click", resetAll);
 document.getElementById("emptyReset").addEventListener("click", resetAll);
+
+document.getElementById("clearComparison")?.addEventListener("click", () => {
+    state.comparisonIds = [];
+    render();
+    renderSpeciesComparison();
+});
+document.getElementById("closeComparison")?.addEventListener("click", () => {
+    document.getElementById("speciesComparison")?.classList.add("hidden");
+});
 
 // Initial application start: load database records.
 loadSpecies();
