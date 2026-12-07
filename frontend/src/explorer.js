@@ -17,7 +17,14 @@ async function loadSpecies() {
             habitat: animal.habitat || "Unknown habitat",
             region: animal.region || "",
             status: animal.conservationStatus || "Status unknown",
-            diet: animal.diet || "Unknown",
+            diet: animal.diet || "",
+            lifespan: animal.lifespan || "",
+            size: animal.size || "",
+            weight: animal.weight || "",
+            geographicRange: animal.geographicRange || "",
+            behavior: animal.behavior || "",
+            reproduction: animal.reproduction || "",
+            adaptations: animal.adaptations || "",
             tag: animal.diet || "Wildlife species",
             image: animal.imageUrl || "./assets/animals/placeholder.svg",
             description: animal.description || "Information about this species is being updated.",
@@ -295,7 +302,8 @@ function render() {
 
 /* SPECIES COMPARISON */
 function escapeComparisonText(value) {
-    return String(value ?? "Not recorded").replace(/[&<>"']/g, char => ({
+    const text = value == null || String(value).trim() === "" ? "Not recorded in the WildSphere catalogue" : String(value);
+    return text.replace(/[&<>"']/g, char => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[char]));
 }
@@ -331,16 +339,23 @@ function renderSpeciesComparison() {
         return;
     }
 
-    if (help) help.textContent = `${selected.length} of 3 species selected. Compare the available catalogue information below.`;
+    if (help) help.textContent = `${selected.length} of 3 species selected. Values come from WildSphere animal records; missing fields are explicitly marked.`;
 
     const fields = [
         ["Common name", "name"],
         ["Scientific name", "scientific"],
-        ["Category", "category"],
+        ["Animal class", "category"],
         ["Habitat", "habitat"],
-        ["Region", "region"],
+        ["Geographic region", "region"],
+        ["Geographic range", "geographicRange"],
         ["Conservation status", "status"],
         ["Diet", "diet"],
+        ["Average lifespan", "lifespan"],
+        ["Body size", "size"],
+        ["Body weight", "weight"],
+        ["Behaviour", "behavior"],
+        ["Reproduction", "reproduction"],
+        ["Adaptations", "adaptations"],
         ["Description", "description"]
     ];
 
@@ -356,7 +371,8 @@ function renderSpeciesComparison() {
                     ${selected.map(animal => `<td class="text-gray-200 p-3 align-top border-b border-white/5 whitespace-normal">${escapeComparisonText(animal[key])}</td>`).join("")}
                 </tr>`).join("")}
             </tbody>
-        </table>`;
+        </table>
+        <p class="text-xs text-gray-500 mt-3">Comparison data is sourced from the WildSphere animal catalogue. Measurements may vary by sex, age and subspecies; unavailable values are not estimated.</p>`;
 }
 
 // FAVORITES
