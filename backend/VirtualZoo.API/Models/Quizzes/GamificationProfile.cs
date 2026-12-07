@@ -15,6 +15,7 @@ public sealed class GamificationProfile
     public int TotalXp { get; set; }
     public int Level { get; set; } = 1;
     public int QuizzesCompleted { get; set; }
+    public int DailyChallengesCompleted { get; set; }
     public int PerfectQuizzes { get; set; }
     public int CurrentStreak { get; set; }
     public int LongestStreak { get; set; }
