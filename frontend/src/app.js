@@ -286,6 +286,8 @@ document.addEventListener("keydown", event => {
     }
 });
 
+// Initial render only when the animal grid exists on this page.
+renderAnimals();
 }
 
 // Mobile navigation
@@ -336,8 +338,5 @@ if (extinctButton) {
         window.location.href = "extinct.html";
     });
 }
-
-// Initial render
-renderAnimals();
 
 console.log("WildSphere frontend loaded successfully.");
