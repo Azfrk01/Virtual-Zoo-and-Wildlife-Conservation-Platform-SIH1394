@@ -1831,6 +1831,5 @@ html{scroll-behavior:smooth}body{background:#07110d;color:#edf2eb}
 .btn-outline{border-color:rgba(205,222,199,.22);background:transparent}
 .nav-link{font-size:13px;color:#c4cec4}header.fixed{background:rgba(5,15,10,.94)!important;border-bottom-color:var(--ws-line)!important;backdrop-filter:blur(14px)}header nav{min-height:68px}
 .section-title{letter-spacing:-.045em}.eyebrow{letter-spacing:.15em;color:#c5d5b5}.stat-number{font-size:clamp(30px,3vw,40px)}
-.brand-mark-img{display:block;width:40px;height:40px;object-fit:contain;flex:none}
 @media(max-width:768px){.site-container{width:calc(100% - 32px)}.glass,.search-box{backdrop-filter:blur(7px)}.section-title{font-size:clamp(34px,10vw,48px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
