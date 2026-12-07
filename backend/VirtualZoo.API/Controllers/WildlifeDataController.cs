@@ -237,6 +237,7 @@ public class WildlifeDataController : ControllerBase
                 .OrderByDescending(item => item.global)
                 .ThenByDescending(item => item.latest)
                 .ThenByDescending(item => item.date)
+                .ThenByDescending(item => item.year)
                 .ToList();
 
             if (records.Count == 0)
@@ -248,6 +249,9 @@ public class WildlifeDataController : ControllerBase
 
             var trend = selected.trend;
             var assessmentUrl = selected.url;
+            var assessmentDetailsAvailable = false;
+            var threats = new List<object>();
+            var conservationActions = new List<object>();
             try
             {
                 var detailUrl = "https://api.iucnredlist.org/api/v4/assessment/" + selected.id;
@@ -256,13 +260,17 @@ public class WildlifeDataController : ControllerBase
                 {
                     using var detailJson = System.Text.Json.JsonDocument.Parse(await detailResponse.Content.ReadAsStringAsync(cancellationToken));
                     var detail = detailJson.RootElement;
+                    assessmentDetailsAvailable = true;
                     if (detail.TryGetProperty("population_trend", out var detailedTrend) && detailedTrend.ValueKind == System.Text.Json.JsonValueKind.String)
                         trend = detailedTrend.GetString();
                     if (detail.TryGetProperty("url", out var detailedUrl) && detailedUrl.ValueKind == System.Text.Json.JsonValueKind.String)
                         assessmentUrl = detailedUrl.GetString();
+                    threats = ExtractIucnItems(detail, "threats");
+                    conservationActions = ExtractIucnItems(detail, "conservation_actions");
                 }
             }
             catch (HttpRequestException) { }
+            catch (System.Text.Json.JsonException) { }
 
             var response = new
             {
@@ -273,10 +281,13 @@ public class WildlifeDataController : ControllerBase
                 latestAssessment = new { selected.id, selected.date, selected.year, selected.category, url = assessmentUrl, scope = selected.global ? "Global" : "Regional" },
                 assessmentHistory = records.Take(5).Select(item => new
                 {
-                    item.date, item.year, item.category,
+                    item.id, item.date, item.year, item.category,
                     populationTrend = string.IsNullOrWhiteSpace(item.trend) ? "Not recorded" : item.trend,
                     item.url, scope = item.global ? "Global" : "Regional"
                 }),
+                assessmentDetailsAvailable,
+                threats,
+                conservationActions,
                 populationEstimate = (object?)null,
                 note = "This panel reports the population trend recorded in IUCN assessments; it does not calculate or infer a numeric population count.",
                 source = "IUCN Red List of Threatened Species API v4",
@@ -306,4 +317,31 @@ public class WildlifeDataController : ControllerBase
         var result=await _clients.CreateClient("wildlife").GetFromJsonAsync<object>(url);
         _cache.Set(key,result,TimeSpan.FromHours(12));return Ok(result);
     }
+    private static List<object> ExtractIucnItems(System.Text.Json.JsonElement assessment, string propertyName)
+    {
+        var items = new List<object>();
+        if (!assessment.TryGetProperty(propertyName, out var collection) ||
+            collection.ValueKind != System.Text.Json.JsonValueKind.Array)
+            return items;
+
+        foreach (var entry in collection.EnumerateArray())
+        {
+            string? code = entry.TryGetProperty("code", out var codeValue) ? codeValue.ToString() : null;
+            string? name = null;
+            if (entry.TryGetProperty("description", out var description))
+            {
+                if (description.ValueKind == System.Text.Json.JsonValueKind.String)
+                    name = description.GetString();
+                else if (description.ValueKind == System.Text.Json.JsonValueKind.Object &&
+                         description.TryGetProperty("en", out var english))
+                    name = english.ToString();
+            }
+            if (string.IsNullOrWhiteSpace(name) && entry.TryGetProperty("name", out var nameValue))
+                name = nameValue.ToString();
+            if (!string.IsNullOrWhiteSpace(name) || !string.IsNullOrWhiteSpace(code))
+                items.Add(new { code, name = name ?? "Description not provided" });
+        }
+        return items;
+    }
+
 }
