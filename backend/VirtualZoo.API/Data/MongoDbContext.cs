@@ -4,6 +4,7 @@ using VirtualZoo.API.Models.Habitats;
 using VirtualZoo.API.Models.Users;
 using VirtualZoo.API.Models.Quizzes;
 using VirtualZoo.API.Models.Learning;
+using VirtualZoo.API.Models.Analytics;
 
 namespace VirtualZoo.API.Data
 {
@@ -51,6 +52,9 @@ namespace VirtualZoo.API.Data
 
         public IMongoCollection<SavedHabitat> SavedHabitats =>
             _database.GetCollection<SavedHabitat>("SavedHabitats");
+
+        public IMongoCollection<ChatbotUsageEvent> ChatbotUsageEvents =>
+            _database.GetCollection<ChatbotUsageEvent>("ChatbotUsageEvents");
 
     }
 }
