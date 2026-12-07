@@ -5,16 +5,24 @@
     css.textContent = `
     #wildlifeChatWidget{position:fixed;right:18px;bottom:18px;z-index:99999;font-family:inherit}
     #wildlifeChatToggle{width:58px;height:58px;border-radius:50%;background:#182c1e;color:#b7d3a5;border:1px solid #b7d3a5;box-shadow:0 6px 25px #0007;font-size:25px;cursor:pointer}
-    #wildlifeChatPanel{display:none;position:absolute;right:0;bottom:70px;width:min(360px,calc(100vw - 30px));height:min(500px,calc(100dvh - 100px));background:#0d1b12;border:1px solid #ffffff20;border-radius:18px;overflow:hidden;flex-direction:column;box-shadow:0 15px 45px #0008}
+    #wildlifeChatPanel{display:none;position:absolute;right:0;bottom:74px;width:min(460px,calc(100vw - 28px));height:min(640px,calc(100dvh - 100px));background:#0d1b12;border:1px solid #ffffff20;border-radius:20px;overflow:hidden;flex-direction:column;box-shadow:0 18px 55px #0009}
     #wildlifeChatPanel.open{display:flex}
-    #wcHeader{padding:14px;background:#182c1e;color:#b7d3a5;font-weight:700;display:flex;justify-content:space-between}
-    #wcMessages{padding:12px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px}
-    .wcMsg{padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.6;white-space:pre-wrap;max-width:92%;overflow-wrap:anywhere}
+    #wcHeader{padding:17px 18px;background:#182c1e;color:#b7d3a5;font-weight:700;display:flex;justify-content:space-between;align-items:center;font-size:15px;min-height:58px}
+    #wcMessages{padding:16px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:13px;scroll-behavior:smooth}
+    .wcMsg{padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.7;white-space:normal;max-width:96%;overflow-wrap:anywhere}
+    .wcBot{max-width:100%}
+    .wcUser{max-width:88%}
+    .wcAnswer h1,.wcAnswer h2,.wcAnswer h3{color:#d5e9c8;font-weight:750;line-height:1.3;margin:13px 0 7px}
+    .wcAnswer h1{font-size:20px}.wcAnswer h2{font-size:17px}.wcAnswer h3{font-size:15px}
+    .wcAnswer p{margin:6px 0}.wcAnswer ul,.wcAnswer ol{margin:7px 0 9px;padding-left:22px}
+    .wcAnswer li{margin:4px 0}.wcAnswer strong{color:#e2f1d8;font-weight:750}
+    .wcAnswer code{background:#ffffff12;border-radius:5px;padding:1px 5px;font-size:.92em}
+    .wcAnswer blockquote{border-left:3px solid #9dbd89;padding:5px 10px;margin:8px 0;color:#c5d2c1;background:#ffffff08}
     .wcBot{background:#ffffff0c;color:#d1d5db;align-self:flex-start}
     .wcUser{background:#b7d3a5;color:#102016;align-self:flex-end}
     .wcError{border:1px solid #d977574d;color:#f3b7a5}
     #wcForm{display:flex;gap:8px;padding:10px;border-top:1px solid #ffffff15}
-    #wcInput{flex:1;min-width:0;background:#ffffff0a;color:white;border:1px solid #ffffff25;border-radius:10px;padding:10px;font-size:13px}
+    #wcInput{flex:1;min-width:0;background:#ffffff0a;color:white;border:1px solid #ffffff25;border-radius:10px;padding:12px;font-size:14px}
     #wcSend{background:#b7d3a5;color:#102016;padding:0 12px;border-radius:10px;font-weight:700}
     #wcSend:disabled{opacity:.55;cursor:wait}
     #wcImageTools{padding:8px 10px;border-top:1px solid #ffffff15;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -22,7 +30,7 @@
     #wcImageStatus{font-size:11px;color:#9ca3af;min-width:0;overflow-wrap:anywhere}
     .wcQuick{font-size:11px;color:#b7d3a5;border:1px solid #b7d3a533;border-radius:20px;padding:6px 9px}
     .wcTyping{opacity:.7;font-style:italic}
-    @media(max-width:480px){#wildlifeChatWidget{right:10px;bottom:10px}#wildlifeChatPanel{bottom:66px}}
+    @media(max-width:480px){#wildlifeChatWidget{right:10px;bottom:10px}#wildlifeChatPanel{right:-2px;bottom:66px;width:calc(100vw - 16px);height:min(76dvh,680px)}}
     `;
     document.head.appendChild(css);
 
@@ -58,10 +66,64 @@
     const conversation = [];
     let busy = false;
 
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[character]);
+    }
+
+    // Render a small, safe Markdown subset. Model output is escaped before formatting,
+    // so generated HTML/scripts cannot execute inside the chat widget.
+    function renderMarkdown(markdown) {
+        const lines = escapeHtml(markdown).replace(/\r/g, "").split("\n");
+        const output = [];
+        let listType = null;
+        const closeList = () => {
+            if (listType) { output.push(listType === "ol" ? "</ol>" : "</ul>"); listType = null; }
+        };
+        const inline = value => value
+            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+            .replace(/__(.+?)__/g, "<strong>$1</strong>")
+            .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
+            .replace(/`([^`]+)`/g, "<code>$1</code>");
+        for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line) { closeList(); continue; }
+            const heading = line.match(/^(#{1,3})\s+(.+)$/);
+            if (heading) {
+                closeList();
+                const level = heading[1].length;
+                output.push("<h" + level + ">" + inline(heading[2]) + "</h" + level + ">");
+                continue;
+            }
+            const bullet = line.match(/^[-*•]\s+(.+)$/);
+            const numbered = line.match(/^\d+[.)]\s+(.+)$/);
+            if (bullet || numbered) {
+                const wanted = bullet ? "ul" : "ol";
+                if (listType !== wanted) { closeList(); output.push("<" + wanted + ">"); listType = wanted; }
+                output.push("<li>" + inline((bullet || numbered)[1]) + "</li>");
+                continue;
+            }
+            if (line.startsWith("&gt; ")) {
+                closeList(); output.push("<blockquote>" + inline(line.slice(5)) + "</blockquote>"); continue;
+            }
+            closeList();
+            output.push("<p>" + inline(line) + "</p>");
+        }
+        closeList();
+        return output.join("");
+    }
+
     function addMessage(text, role, extraClass = "") {
         const div = document.createElement("div");
         div.className = "wcMsg " + (role === "user" ? "wcUser" : "wcBot") + (extraClass ? " " + extraClass : "");
-        div.textContent = text;
+        if (role === "user") div.textContent = text;
+        else {
+            const content = document.createElement("div");
+            content.className = "wcAnswer";
+            content.innerHTML = renderMarkdown(text);
+            div.appendChild(content);
+        }
         messagesElement.appendChild(div);
         messagesElement.scrollTop = messagesElement.scrollHeight;
         return div;
