@@ -1106,9 +1106,18 @@ async function loadDailyChallenge() {
         feedback.textContent = 'Choose one answer. Your daily reward can only be claimed once.';
         optionsNode.querySelectorAll('button').forEach(button => button.addEventListener('click', () => submitDailyChallenge(Number(button.dataset.dailyIndex))));
     } catch (error) {
-        status.textContent = 'Challenge unavailable';
-        questionNode.textContent = 'Sign in to load your daily wildlife challenge.';
-        feedback.textContent = error.message || 'Please try again later.';
+        status.textContent = 'Challenge could not load';
+        questionNode.textContent = 'The daily wildlife challenge is temporarily unavailable.';
+        optionsNode.innerHTML = '<button id="retryDailyChallenge" type="button" class="btn-outline sm:col-span-2">Retry loading challenge</button>';
+        feedback.textContent = error.message || 'Check your connection and sign-in, then try again.';
+        document.getElementById("retryDailyChallenge")?.addEventListener("click", () => {
+            status.textContent = 'Loading today\u0027s challenge...';
+            questionNode.textContent = 'Loading challenge question...';
+            optionsNode.innerHTML = '';
+            feedback.textContent = '';
+            loadDailyChallenge();
+        });
+        console.error("Daily wildlife challenge failed to load:", error);
     }
 }
 
@@ -1155,5 +1164,6 @@ renderLearningCategoryButtons();
 renderLearningContent();
 renderLearningVideos();
 loadLearningLeaderboard();
+loadDailyChallenge();
 
 console.log("WildSphere Learning Center initialized with API.");
