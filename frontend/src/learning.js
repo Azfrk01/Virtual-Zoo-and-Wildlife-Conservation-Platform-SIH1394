@@ -1079,6 +1079,56 @@ function escapeLeaderboardText(value) {
     }[character]));
 }
 
+// -----------------------------------------
+// DAILY WILDLIFE CHALLENGE
+// -----------------------------------------
+let dailyChallengeQuestionId = null;
+async function loadDailyChallenge() {
+    const status = document.getElementById("dailyChallengeStatus");
+    const questionNode = document.getElementById("dailyChallengeQuestion");
+    const optionsNode = document.getElementById("dailyChallengeOptions");
+    const feedback = document.getElementById("dailyChallengeFeedback");
+    if (!status || !questionNode || !optionsNode || !feedback) return;
+    try {
+        const response = await API.request("/api/learning/daily-challenge");
+        const challenge = response.challenge;
+        if (!challenge || !challenge.question) { status.textContent = 'No challenge available'; questionNode.textContent = 'A new challenge will be available soon.'; return; }
+        dailyChallengeQuestionId = challenge.id;
+        questionNode.textContent = challenge.question.question;
+        optionsNode.innerHTML = challenge.question.options.map((option, index) => `<button type="button" data-daily-index="${index}" class="quiz-option text-left">${String.fromCharCode(65 + index)}. ${escapeLeaderboardText(option)}</button>`).join('');
+        if (response.completed) {
+            status.textContent = 'Completed today';
+            feedback.textContent = response.result?.isCorrect ? `You answered correctly and earned ${response.result.xpAwarded} XP.` : `Challenge completed. You earned ${response.result?.xpAwarded || 5} XP.`;
+            optionsNode.querySelectorAll('button').forEach(button => { button.disabled = true; });
+            return;
+        }
+        status.textContent = 'Today\u0027s challenge · ' + challenge.rewardXp + ' XP reward';
+        feedback.textContent = 'Choose one answer. Your daily reward can only be claimed once.';
+        optionsNode.querySelectorAll('button').forEach(button => button.addEventListener('click', () => submitDailyChallenge(Number(button.dataset.dailyIndex))));
+    } catch (error) {
+        status.textContent = 'Challenge unavailable';
+        questionNode.textContent = 'Sign in to load your daily wildlife challenge.';
+        feedback.textContent = error.message || 'Please try again later.';
+    }
+}
+
+async function submitDailyChallenge(selectedAnswerIndex) {
+    const optionsNode = document.getElementById("dailyChallengeOptions");
+    const feedback = document.getElementById("dailyChallengeFeedback");
+    const status = document.getElementById("dailyChallengeStatus");
+    if (!dailyChallengeQuestionId || !optionsNode || !feedback) return;
+    optionsNode.querySelectorAll('button').forEach(button => { button.disabled = true; });
+    try {
+        const result = await API.request("/api/learning/daily-challenge/complete", { method: "POST", body: JSON.stringify({ questionId: dailyChallengeQuestionId, selectedAnswerIndex }) });
+        feedback.textContent = (result.correct ? 'Correct answer. ' : 'Not quite. ') + (result.explanation || '') + ` You earned ${result.xpAwarded} XP.`;
+        status.textContent = 'Completed for today';
+        loadLearningLeaderboard();
+loadDailyChallenge();
+    } catch (error) {
+        feedback.textContent = error.message || 'Your answer could not be submitted. Reload the challenge and try again.';
+        optionsNode.querySelectorAll('button').forEach(button => { button.disabled = false; button.addEventListener('click', () => submitDailyChallenge(Number(button.dataset.dailyIndex)), { once: true }); });
+    }
+}
 // VERIFIED XP LEADERBOARD
 // -----------------------------------------
 async function loadLearningLeaderboard() {
