@@ -60,9 +60,27 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("WildSphereFrontend", policy =>
     {
-        policy.AllowAnyOrigin()
-              .AllowAnyHeader()
-              .AllowAnyMethod();
+        policy.SetIsOriginAllowed(origin =>
+        {
+            if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri))
+                return false;
+
+            if (string.Equals(
+                origin,
+                "https://wilderness-wildlife-platform.onrender.com",
+                StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            // Local development servers (localhost / 127.0.0.1).
+            if (uri.IsLoopback && uri.Scheme == Uri.UriSchemeHttp)
+                return true;
+
+            // GitHub Codespaces frontend ports use HTTPS *.app.github.dev origins.
+            return uri.Scheme == Uri.UriSchemeHttps
+                && uri.Host.EndsWith(".app.github.dev", StringComparison.OrdinalIgnoreCase);
+        })
+        .AllowAnyHeader()
+        .AllowAnyMethod();
     });
 });
 
