@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Content & System | WildSphere</title><link rel="stylesheet" href="./dist/styles.css">
+<style>
+body{background:#07110d;color:#e5eee7;font-family:Arial,sans-serif}.card{background:#102019;border:1px solid #243c2e;border-radius:16px;padding:20px}.field{width:100%;background:#0b1710;border:1px solid #314839;border-radius:9px;padding:10px;color:#fff}.btn{padding:9px 13px;border-radius:9px;font-weight:600;cursor:pointer}.primary{background:#b7d3a5;color:#102016}.outline{border:1px solid #526b58;color:#dce9dd}.danger{background:#7f2929;color:#fff}table th{text-align:left;color:#b7d3a5;padding:12px;font-size:12px;text-transform:uppercase;white-space:nowrap}table td{padding:12px;border-top:1px solid #243c2e;vertical-align:top}.muted{color:#9ca3af}.pill{padding:4px 8px;border-radius:20px;background:#203c2b;color:#b7d3a5;font-size:11px}
+</style></head>
+<body>
+<header class="border-b border-white/10"><div class="max-w-7xl mx-auto px-5 py-4 flex flex-wrap justify-between items-center gap-3">
+<a href="admin.html" class="text-xl font-bold text-[#b7d3a5]">WildSphere Admin</a><div class="flex gap-2 flex-wrap"><a class="btn outline" href="admin.html">Dashboard</a><a class="btn outline" href="admin-users.html">Users</a><a class="btn outline" href="index.html">Website</a><button id="logout" class="btn danger">Logout</button></div></div></header>
+<main class="max-w-7xl mx-auto px-5 py-8">
+<div class="mb-7"><p class="text-xs tracking-widest uppercase text-[#b7d3a5] mb-2">Administration</p><h1 class="text-3xl font-bold">Content & System Management</h1><p class="muted mt-2">Manage habitats and quiz content, review platform statistics and check database availability.</p></div>
+<div id="message" class="mb-5 text-sm" role="status"></div>
+<section class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+<div class="card"><p class="muted text-sm">Animals</p><h2 id="statAnimals" class="text-3xl mt-2 font-bold">—</h2></div>
+<div class="card"><p class="muted text-sm">Habitats</p><h2 id="statHabitats" class="text-3xl mt-2 font-bold">—</h2></div>
+<div class="card"><p class="muted text-sm">Registered users</p><h2 id="statUsers" class="text-3xl mt-2 font-bold">—</h2></div>
+<div class="card"><p class="muted text-sm">Completed quizzes</p><h2 id="statQuizzes" class="text-3xl mt-2 font-bold">—</h2></div>
+</section>
+<section class="card mb-6"><div class="flex flex-wrap justify-between gap-3 items-center"><div><h2 class="text-xl font-bold">API & Database Health</h2><p class="muted text-sm mt-1">Authenticated database reachability check; no credentials are displayed.</p></div><button id="checkHealth" class="btn outline">Check now</button></div><p id="healthStatus" class="mt-4 text-sm">Not checked yet.</p></section>
+<section class="grid lg:grid-cols-2 gap-6 mb-6">
+<div class="card"><div class="flex justify-between gap-3 items-center mb-4"><div><h2 class="text-xl font-bold">Habitat Management</h2><p class="muted text-sm">Create, edit and safely remove habitat records.</p></div><button id="resetHabitat" class="btn outline">New</button></div>
+<form id="habitatForm" class="grid sm:grid-cols-2 gap-3">
+<input type="hidden" id="habitatId"><input id="habitatName" class="field" placeholder="Habitat name *" required>
+<input id="habitatType" class="field" placeholder="Type / ecosystem"><input id="habitatLocation" class="field" placeholder="Location"><input id="habitatClimate" class="field" placeholder="Climate">
+<input id="habitatImage" class="field sm:col-span-2" placeholder="Image URL (https://...)">
+<textarea id="habitatDescription" class="field sm:col-span-2" rows="3" placeholder="Description"></textarea>
+<textarea id="habitatAnimals" class="field" rows="2" placeholder="Associated animals (one per line)"></textarea>
+<textarea id="habitatThreats" class="field" rows="2" placeholder="Threats (one per line)"></textarea>
+<textarea id="habitatActions" class="field sm:col-span-2" rows="2" placeholder="Conservation actions (one per line)"></textarea>
+<div class="sm:col-span-2 flex justify-end"><button class="btn primary" id="saveHabitat">Save habitat</button></div>
+</form>
+<div class="overflow-x-auto mt-6"><table class="w-full text-sm"><thead><tr><th>Habitat</th><th>Type / location</th><th>Actions</th></tr></thead><tbody id="habitatRows"><tr><td colspan="3" class="muted py-5">Loading...</td></tr></tbody></table></div>
+</div>
+<div class="card"><div class="flex justify-between gap-3 items-center mb-4"><div><h2 class="text-xl font-bold">Quiz Question Management</h2><p class="muted text-sm">Edit content and deactivate questions without deleting history.</p></div><button id="resetQuestion" class="btn outline">New</button></div>
+<form id="questionForm" class="grid gap-3">
+<input type="hidden" id="questionId"><textarea id="questionText" class="field" rows="2" placeholder="Question *" required></textarea>
+<div class="grid sm:grid-cols-2 gap-3"><input id="questionCategory" class="field" value="Wildlife" placeholder="Category *"><select id="questionDifficulty" class="field"><option>Easy</option><option>Medium</option><option>Hard</option></select></div>
+<textarea id="questionOptions" class="field" rows="4" placeholder="Options — one per line (minimum 2)" required></textarea>
+<div class="grid sm:grid-cols-2 gap-3"><label class="text-sm muted">Correct option number (1-based)<input id="correctIndex" type="number" min="1" value="1" class="field mt-1" required></label><label class="text-sm muted">Related animal<input id="relatedAnimal" class="field mt-1"></label></div>
+<textarea id="questionExplanation" class="field" rows="2" placeholder="Explanation"></textarea>
+<label class="text-sm flex gap-2 items-center"><input id="questionActive" type="checkbox" checked> Active question</label>
+<div class="flex justify-end"><button id="saveQuestion" class="btn primary">Save question</button></div></form>
+<div class="overflow-x-auto mt-6"><table class="w-full text-sm"><thead><tr><th>Question</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead><tbody id="questionRows"><tr><td colspan="4" class="muted py-5">Loading...</td></tr></tbody></table></div>
+</div></section>
+<section class="card"><div class="flex flex-wrap justify-between gap-3 items-center mb-4"><div><h2 class="text-xl font-bold">Quiz Analytics</h2><p class="muted text-sm">Based on completed server-recorded quiz attempts.</p></div><button id="refreshAnalytics" class="btn outline">Refresh analytics</button></div><div class="grid sm:grid-cols-2 gap-4 mb-4"><div><p class="muted text-sm">Average score</p><p id="averageScore" class="text-2xl font-bold">—</p></div><div><p class="muted text-sm">Total completed attempts</p><p id="completedAttempts" class="text-2xl font-bold">—</p></div></div><div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr><th>Category</th><th>Attempts</th><th>Average score</th></tr></thead><tbody id="analyticsRows"><tr><td colspan="3" class="muted py-4">Loading...</td></tr></tbody></table></div></section>
+<p class="muted text-xs mt-5">Admin access is enforced by the backend. Quiz questions are deactivated rather than physically deleted to protect existing attempts and learning history.</p>
+</main>
+<script src="./src/config.js"></script><script src="./src/api.js"></script><script src="./src/admin-content.js"></script>
+</body></html>
