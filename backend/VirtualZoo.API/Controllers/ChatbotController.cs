@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using MongoDB.Driver;
 using VirtualZoo.API.Data;
 using VirtualZoo.API.Models.Animals;
@@ -9,6 +10,7 @@ namespace VirtualZoo.API.Controllers
 {
     [ApiController]
     [Route("api/chatbot")]
+    [EnableRateLimiting("ai-chat")]
     public sealed class ChatbotController : ControllerBase
     {
         private readonly GeminiChatService _gemini;
@@ -28,6 +30,7 @@ namespace VirtualZoo.API.Controllers
 
         [HttpPost("identify")]
         [RequestSizeLimit(6000000)]
+        [EnableRateLimiting("ai-image")]
         public async Task<IActionResult> IdentifyAnimal([FromBody] AnimalImageRequest request, CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(request.ImageData) || request.ImageData.Length > 5600000)
