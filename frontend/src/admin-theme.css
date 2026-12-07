@@ -1,0 +1,29 @@
+/* WildSphere Admin — shared control-centre design */
+:root{color-scheme:dark;--ws-bg:#07110d;--ws-panel:rgba(15,31,23,.88);--ws-panel2:#12271c;--ws-line:rgba(178,211,164,.17);--ws-accent:#c2dfa9;--ws-muted:#9baa9f;--ws-text:#edf4ed;--ws-danger:#e58c83}
+html{scroll-behavior:smooth}body{min-height:100vh!important;background:radial-gradient(ellipse at 12% 0%,rgba(69,117,70,.22),transparent 34%),radial-gradient(ellipse at 92% 16%,rgba(130,157,89,.12),transparent 28%),linear-gradient(145deg,#06100b 0%,#091710 48%,#07120e 100%)!important;color:var(--ws-text)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:radial-gradient(rgba(210,235,194,.18) .7px,transparent .7px);background-size:23px 23px;mask-image:linear-gradient(to bottom,black,transparent 85%);z-index:0}
+body>header,body>main,body>.modal-bg{position:relative;z-index:1}
+body>header{background:rgba(5,15,10,.82)!important;backdrop-filter:blur(18px);border-bottom:1px solid var(--ws-line)!important;box-shadow:0 12px 35px rgba(0,0,0,.16)}
+body>header>div{max-width:1440px!important;min-height:72px}
+body>main{max-width:1440px!important;padding-top:42px!important;padding-bottom:64px!important}
+body>main>section:first-child h1,body>main>div:first-child h1,body>main>div:first-child h2{letter-spacing:-.045em;line-height:1.1}
+body>main>section:first-child p:first-child,body>main>div:first-child p:first-child{color:var(--ws-accent)!important;font-weight:700;letter-spacing:.2em!important}
+.admin-card,.card{background:linear-gradient(145deg,rgba(20,43,30,.94),rgba(11,27,19,.94))!important;border:1px solid var(--ws-line)!important;border-radius:20px!important;box-shadow:0 18px 45px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.025);transition:border-color .2s,transform .2s,box-shadow .2s}
+.admin-card:hover,.card:hover{border-color:rgba(194,223,169,.32)!important;box-shadow:0 22px 48px rgba(0,0,0,.22)}
+body>main>section.grid>button.admin-card{min-height:158px;position:relative;overflow:hidden}
+body>main>section.grid>button.admin-card:after{content:"";position:absolute;width:130px;height:130px;border-radius:50%;right:-52px;top:-55px;background:rgba(194,223,169,.055);pointer-events:none}
+.admin-input,.field,.input,input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea{background:rgba(4,15,9,.72)!important;border:1px solid rgba(177,207,164,.2)!important;border-radius:11px!important;color:#f2f7f0!important;outline:none!important;transition:border-color .18s,box-shadow .18s}
+.admin-input:focus,.field:focus,.input:focus,input:focus,select:focus,textarea:focus{border-color:var(--ws-accent)!important;box-shadow:0 0 0 3px rgba(194,223,169,.1)!important}
+input::placeholder,textarea::placeholder{color:#788b7c!important}
+.admin-btn,.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px!important;padding:10px 15px!important;font-weight:650!important;font-size:13px!important;transition:transform .16s,filter .16s,border-color .16s,background .16s;text-decoration:none}
+.admin-btn:hover,.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.admin-primary,.primary,.green{background:linear-gradient(135deg,#d0e8b8,#a9cb91)!important;color:#102016!important;border:1px solid rgba(221,245,203,.4)!important}
+.admin-secondary,.outline{background:rgba(255,255,255,.025)!important;border:1px solid rgba(194,223,169,.25)!important;color:#e2eee0!important}
+.admin-danger,.danger,.red{background:rgba(127,41,41,.88)!important;color:#fff!important;border:1px solid rgba(229,140,131,.28)!important}
+table{border-collapse:separate!important;border-spacing:0!important}table thead{background:rgba(194,223,169,.055)}table th{color:var(--ws-accent)!important;font-size:10px!important;letter-spacing:.13em;padding:15px!important}table td{border-top:1px solid rgba(178,211,164,.11)!important;padding:14px!important;color:#dce8dc}table tbody tr{transition:background .15s}table tbody tr:hover{background:rgba(194,223,169,.045)!important}
+.status-pill,.pill{display:inline-flex;align-items:center;border:1px solid rgba(194,223,169,.18);border-radius:99px;padding:5px 10px;background:rgba(194,223,169,.09);color:var(--ws-accent);font-size:11px;font-weight:650}
+.modal-bg{backdrop-filter:blur(8px)!important}.modal-box{background:linear-gradient(145deg,#142a1d,#0b1911)!important;border:1px solid var(--ws-line)!important;box-shadow:0 28px 90px rgba(0,0,0,.55)!important}
+#message,#adminMessage{padding:0 2px;min-height:20px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ws-accent);outline-offset:3px}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
+@media(max-width:640px){body>main{padding-top:28px!important}body>header>div{align-items:flex-start}table td{padding:11px!important}.admin-card,.card{border-radius:16px!important}}
