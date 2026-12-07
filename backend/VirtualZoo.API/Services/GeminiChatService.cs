@@ -46,6 +46,49 @@ namespace VirtualZoo.API.Services
             _configuration = configuration;
         }
 
+        public async Task<string> IdentifyAnimalAsync(string mimeType, string base64Image, CancellationToken cancellationToken)
+        {
+            var apiKey = _configuration["GEMINI_API_KEY"];
+            if (string.IsNullOrWhiteSpace(apiKey))
+                throw new InvalidOperationException("The Gemini API key is not configured on the server.");
+
+            var prompt = "Act as a careful wildlife identification assistant. Examine the attached image and identify the animal only if visible evidence supports it. Return: likely common name, scientific name if reasonably certain, confidence (High/Medium/Low), visible identifying features, likely habitat or geographic range (clearly label as general species information), and 2-3 useful facts. If the image is unclear, shows multiple possible species, or is not an animal, say so and ask for a clearer image. Never invent a precise location, population count, conservation status, or claim that the animal is definitely identified when uncertain. If uncertain between species, give the narrowest reliable taxonomic level and explain the ambiguity. Do not infer where or when the photo was taken.";
+            var payload = new
+            {
+                systemInstruction = new { parts = new[] { new { text = SystemInstruction } } },
+                contents = new[]
+                {
+                    new
+                    {
+                        role = "user",
+                        parts = new object[]
+                        {
+                            new { text = prompt },
+                            new { inlineData = new { mimeType, data = base64Image } }
+                        }
+                    }
+                },
+                generationConfig = new { temperature = 0.2, maxOutputTokens = 700 }
+            };
+
+            using var request = new HttpRequestMessage(HttpMethod.Post,
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent");
+            request.Headers.Add("x-goog-api-key", apiKey);
+            request.Content = JsonContent.Create(payload);
+            using var response = await _httpClient.SendAsync(request, cancellationToken);
+            var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
+            if (!response.IsSuccessStatusCode)
+                throw new HttpRequestException("Gemini image identification request failed.", null, response.StatusCode);
+
+            using var document = JsonDocument.Parse(responseBody);
+            if (document.RootElement.TryGetProperty("candidates", out var candidates) && candidates.GetArrayLength() > 0 &&
+                candidates[0].TryGetProperty("content", out var content) && content.TryGetProperty("parts", out var parts))
+            {
+                var answer = string.Join("", parts.EnumerateArray().Where(part => part.TryGetProperty("text", out _)).Select(part => part.GetProperty("text").GetString()));
+                if (!string.IsNullOrWhiteSpace(answer)) return answer.Trim();
+            }
+            throw new InvalidOperationException("Gemini did not return an identification result.");
+        }
         public async Task<string> GenerateReplyAsync(
             IReadOnlyList<GeminiChatMessage> messages,
             string animalCatalogue,
