@@ -702,7 +702,8 @@ const quizState = {
     incorrect: 0,
     answered: false,
     selectedAnswer: null,
-    category: "General"
+    category: "General",
+    attemptId: null
 };
 
 const quizStart = document.getElementById("quizStart");
@@ -743,7 +744,9 @@ async function startQuiz() {
     quizFeedback.classList.add("hidden");
 
     try {
-        const result = await API.request("/api/learning/questions?count=20");
+        if (!API.token()) throw new Error("Log in to start a tracked quiz and earn XP.");
+        const result = await API.request("/api/learning/attempts", { method: "POST", body: JSON.stringify({ category: "Wildlife", count: 20 }) });
+        quizState.attemptId = result.attemptId;
 
         if (!result.data || result.data.length === 0) {
             throw new Error("No quiz questions are currently available.");
@@ -849,12 +852,9 @@ async function selectQuizAnswer(selectedOption) {
     `;
 
     try {
-        const result = await API.request("/api/learning/answer", {
+        const result = await API.request("/api/learning/attempts/" + quizState.attemptId + "/answer", {
             method: "POST",
-            body: JSON.stringify({
-                questionId: question.id,
-                selectedAnswerIndex: selectedOption.originalIndex
-            })
+            body: JSON.stringify({ questionId: question.id, selectedAnswerIndex: selectedOption.originalIndex })
         });
 
         const isCorrect = result.correct;
@@ -964,24 +964,12 @@ function nextQuizQuestion() {
 // -----------------------------------------
 
 async function saveQuizResult() {
-    if (!API.token()) {
-        return false;
-    }
-
+    if (!API.token() || !quizState.attemptId) return null;
     try {
-        await API.request("/api/learning/results", {
-            method: "POST",
-            body: JSON.stringify({
-                quizCategory: "Wildlife",
-                totalQuestions: quizState.questions.length,
-                correctAnswers: quizState.correct
-            })
-        });
-
-        return true;
+        return await API.request("/api/learning/attempts/" + quizState.attemptId + "/complete", { method: "POST", body: JSON.stringify({}) });
     } catch (error) {
-        console.error("Quiz result could not be saved:", error);
-        return false;
+        console.error("Quiz result could not be finalized:", error);
+        return null;
     }
 }
 
@@ -1045,15 +1033,18 @@ async function showQuizResults() {
         </div>
     `;
 
-    const saved = await saveQuizResult();
-
+    const completion = await saveQuizResult();
     const saveMessage = document.getElementById("quizSaveMessage");
-
     if (saveMessage) {
-        saveMessage.textContent = API.token()
-            ? (saved ? "Your quiz score has been saved to your account." :
-                "Quiz completed, but the score could not be saved.")
-            : "Log in to save your quiz score to your profile.";
+        saveMessage.textContent = completion
+            ? "Saved securely · +" + completion.xpAwarded + " XP · Level " + completion.progress.level + " · " + completion.progress.currentStreak + "-day streak"
+            : "Your quiz result could not be finalized. Please check your connection and try again.";
+    }
+    if (completion && saveMessage) {
+        const reward = document.createElement("p");
+        reward.className = "text-sm text-[#b7d3a5] mt-3";
+        reward.textContent = "Total XP: " + completion.progress.totalXp + " · Achievements: " + completion.progress.achievements.length;
+        saveMessage.after(reward);
     }
 }
 
