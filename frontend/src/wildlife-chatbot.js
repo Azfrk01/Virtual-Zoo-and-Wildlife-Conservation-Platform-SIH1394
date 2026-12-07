@@ -227,7 +227,13 @@
                 body: JSON.stringify({ mimeType: file.type, imageData })
             });
             typing.remove();
-            addMessage(result.identification || "No identification result was returned.", "bot");
+            const identification = result.identification || "No identification result was returned.";
+            conversation.push(
+                { role: "user", content: "Please identify the animal in the uploaded image." },
+                { role: "assistant", content: identification }
+            );
+            if (conversation.length > 12) conversation.splice(0, conversation.length - 12);
+            addMessage(identification, "bot");
             imageStatus.textContent = "Analysis complete. Results may be uncertain.";
         } catch (error) {
             typing.remove();
