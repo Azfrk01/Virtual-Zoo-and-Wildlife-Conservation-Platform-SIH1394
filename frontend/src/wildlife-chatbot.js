@@ -17,6 +17,9 @@
     #wcInput{flex:1;min-width:0;background:#ffffff0a;color:white;border:1px solid #ffffff25;border-radius:10px;padding:10px;font-size:13px}
     #wcSend{background:#b7d3a5;color:#102016;padding:0 12px;border-radius:10px;font-weight:700}
     #wcSend:disabled{opacity:.55;cursor:wait}
+    #wcImageTools{padding:8px 10px;border-top:1px solid #ffffff15;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    #wcImageButton{font-size:12px;color:#b7d3a5;border:1px solid #b7d3a555;border-radius:9px;padding:7px 10px}
+    #wcImageStatus{font-size:11px;color:#9ca3af;min-width:0;overflow-wrap:anywhere}
     .wcQuick{font-size:11px;color:#b7d3a5;border:1px solid #b7d3a533;border-radius:20px;padding:6px 9px}
     .wcTyping{opacity:.7;font-style:italic}
     @media(max-width:480px){#wildlifeChatWidget{right:10px;bottom:10px}#wildlifeChatPanel{bottom:66px}}
@@ -35,6 +38,11 @@
                 <button class="wcQuick" data-q="How can I help wildlife?">Help wildlife</button>
                 <button class="wcQuick" data-q="What causes extinction?">Extinction</button>
             </div>
+            <div id="wcImageTools">
+                <input id="wcImageInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                <button id="wcImageButton" type="button">Identify an animal from a photo</button>
+                <span id="wcImageStatus" aria-live="polite">JPG, PNG or WebP · max 4 MB</span>
+            </div>
             <form id="wcForm"><input id="wcInput" maxlength="2000" placeholder="Ask about wildlife or WildSphere..." autocomplete="off"><button id="wcSend" type="submit">Send</button></form>
         </div>`;
     document.body.appendChild(widget);
@@ -44,6 +52,9 @@
     const input = document.getElementById("wcInput");
     const sendButton = document.getElementById("wcSend");
     const form = document.getElementById("wcForm");
+    const imageInput = document.getElementById("wcImageInput");
+    const imageButton = document.getElementById("wcImageButton");
+    const imageStatus = document.getElementById("wcImageStatus");
     const conversation = [];
     let busy = false;
 
@@ -112,6 +123,54 @@
         if (panel.classList.contains("open")) input.focus();
     };
     document.getElementById("wcClose").onclick = () => panel.classList.remove("open");
+    imageButton.onclick = () => imageInput.click();
+    imageInput.onchange = async () => {
+        const file = imageInput.files && imageInput.files[0];
+        if (!file) return;
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            imageStatus.textContent = "Please select a JPG, PNG or WebP image.";
+            imageInput.value = "";
+            return;
+        }
+        if (file.size > 4 * 1024 * 1024) {
+            imageStatus.textContent = "Image must be smaller than 4 MB.";
+            imageInput.value = "";
+            return;
+        }
+        if (busy) return;
+        busy = true;
+        imageButton.disabled = true;
+        sendButton.disabled = true;
+        input.disabled = true;
+        imageStatus.textContent = "Analysing image…";
+        const typing = addMessage("Examining the animal in your photo…", "bot", "wcTyping");
+        try {
+            const dataUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error("Could not read this image."));
+                reader.readAsDataURL(file);
+            });
+            const imageData = String(dataUrl).split(",")[1];
+            const result = await window.API.request("/api/chatbot/identify", {
+                method: "POST",
+                body: JSON.stringify({ mimeType: file.type, imageData })
+            });
+            typing.remove();
+            addMessage(result.identification || "No identification result was returned.", "bot");
+            imageStatus.textContent = "Analysis complete. Results may be uncertain.";
+        } catch (error) {
+            typing.remove();
+            addMessage(error.message || "Image identification failed. Please try again.", "bot", "wcError");
+            imageStatus.textContent = "Image analysis failed.";
+        } finally {
+            busy = false;
+            imageButton.disabled = false;
+            sendButton.disabled = false;
+            input.disabled = false;
+            imageInput.value = "";
+        }
+    };
     form.onsubmit = event => {
         event.preventDefault();
         send(input.value);
