@@ -47,6 +47,7 @@ async function loadProfile() {
         renderProfileDetails();
         renderLearningProgress();
         renderFavoriteAnimals();
+        renderRecentlyViewedAnimals();
         renderSavedHabitats();
         renderQuizHistory();
         renderProfileStats();
@@ -73,7 +74,7 @@ function renderLearningProgress() {
     setText("profileBadges", (p.achievements || []).length);
     const next = document.getElementById("profileNextLevel");
     if (next) next.textContent = (100 - ((Number(p.totalXp) || 0) % 100)) + " XP to next level";
-    const labels = { "first-quiz": "First Steps", "quiz-explorer": "Quiz Explorer", "dedicated-naturalist": "Dedicated Naturalist", "perfect-score": "Perfect Score", "three-day-streak": "Three-Day Streak", "week-of-wildlife": "Week of Wildlife" };
+    const labels = { "first-quiz": "First Steps", "quiz-explorer": "Quiz Explorer", "dedicated-naturalist": "Dedicated Naturalist", "perfect-score": "Perfect Score", "three-day-streak": "Three-Day Streak", "week-of-wildlife": "Week of Wildlife", "daily-challenger": "Daily Challenger", "week-of-challenges": "Challenge Regular" };
     const container = document.getElementById("profileAchievementList");
     if (container) {
         const achievements = p.achievements || [];
@@ -201,6 +202,38 @@ async function removeFavorite(animalId) {
         alert("Unable to remove favorite: " + error.message);
     }
 }
+
+function renderRecentlyViewedAnimals() {
+    const container = document.getElementById("recentlyViewedAnimals");
+    if (!container) return;
+    let items = [];
+    try {
+        const parsed = JSON.parse(localStorage.getItem("wildsphere_recently_viewed") || "[]");
+        items = Array.isArray(parsed) ? parsed.filter(item => item && item.id && item.name).slice(0, 8) : [];
+    } catch (error) {
+        console.warn("Recently viewed history is invalid:", error);
+    }
+    const clearButton = document.getElementById("clearRecentAnimals");
+    if (clearButton) clearButton.disabled = items.length === 0;
+    if (!items.length) {
+        container.innerHTML = '<div class="profile-empty-card sm:col-span-2 lg:col-span-4"><h3 class="text-xl serif mb-2">No recently viewed species</h3><p class="text-sm text-gray-400">Open an animal profile in Explorer and it will appear here for quick access.</p><a href="explorer.html" class="btn-primary mt-5 inline-flex">Explore animals →</a></div>';
+        return;
+    }
+    container.innerHTML = items.map(item => {
+        const name = escapeHTML(item.name);
+        const scientific = escapeHTML(item.scientific || "");
+        const image = escapeHTML(item.image || "./assets/animals/placeholder.svg");
+        const category = escapeHTML(item.category || "Wildlife");
+        const status = escapeHTML(item.status || "Status not recorded");
+        return '<article class="profile-collection-card">' +
+            '<div class="profile-collection-image-wrap"><img src="' + image + '" alt="' + name + '" class="profile-collection-image" loading="lazy" onerror="this.onerror=null;this.src=\'./assets/animals/placeholder.svg\';"></div>' +
+            '<div class="p-4"><p class="text-xs text-emerald-400 mb-2">' + category + ' · ' + status + '</p><h3 class="text-lg serif">' + name + '</h3><p class="text-xs italic text-gray-500 mt-1">' + scientific + '</p><a class="btn-outline inline-flex mt-4 !px-3 !py-2 text-xs" href="explorer.html?animal=' + encodeURIComponent(item.id) + '">View in Explorer →</a></div></article>';
+    }).join("");
+}
+document.getElementById("clearRecentAnimals")?.addEventListener("click", () => {
+    localStorage.removeItem("wildsphere_recently_viewed");
+    renderRecentlyViewedAnimals();
+});
 
 // -----------------------------------------
 // SAVED HABITATS
