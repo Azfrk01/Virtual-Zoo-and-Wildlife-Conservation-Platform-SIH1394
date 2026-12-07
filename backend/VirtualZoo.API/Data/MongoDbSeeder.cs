@@ -515,6 +515,9 @@ namespace VirtualZoo.API.Data
             foreach (var question in questions)
             {
                 var filter = Builders<QuizQuestion>.Filter.Eq(q => q.Question, question.Question);
+                var existing = await _context.QuizQuestions.Find(filter).FirstOrDefaultAsync();
+                if (existing != null)
+                    question.Id = existing.Id; // Preserve MongoDB's immutable _id during replacement.
                 await _context.QuizQuestions.ReplaceOneAsync(filter, question, new ReplaceOptions { IsUpsert = true });
             }
 
