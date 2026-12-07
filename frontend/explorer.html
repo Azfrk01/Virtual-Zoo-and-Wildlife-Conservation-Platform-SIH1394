@@ -9,6 +9,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./dist/styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <style>#distributionMap { height: 300px; min-height: 260px; width: 100%; border-radius: 14px; z-index: 1; background: #14251b; }</style>
 
 <style>
     body {
@@ -280,6 +282,16 @@
                 <p class="text-xs text-gray-500 mt-3">Classification is retrieved from GBIF. If a reliable match is unavailable, the tree is not inferred.</p>
             </section>
 
+
+            <section class="mt-6 bg-white/5 rounded-xl p-5" aria-labelledby="distributionMapTitle">
+                <p class="eyebrow mb-2">Recorded geographic observations · GBIF</p>
+                <h3 id="distributionMapTitle" class="text-xl serif mb-3">Species distribution map</h3>
+                <div id="distributionMapStatus" class="text-sm text-gray-400 mb-3" aria-live="polite">Loading georeferenced occurrence records...</div>
+                <div id="distributionMap" role="img" aria-label="Map of recorded georeferenced observations for this species"></div>
+                <p class="text-xs text-gray-500 mt-3">Pins show individual records indexed by GBIF, not a confirmed range boundary, population density, or proof that the species is currently present. Records may be clustered in areas with more reporting.</p>
+                <a id="distributionMapSource" class="inline-block mt-2 text-xs underline text-[#a5c89b]" href="https://www.gbif.org/occurrence/search" target="_blank" rel="noopener noreferrer">Explore GBIF occurrence records ↗</a>
+            </section>
+
             <section class="mt-6" aria-labelledby="relatedSpeciesTitle">
                 <p class="eyebrow mb-2">Explore connections</p>
                 <h3 id="relatedSpeciesTitle" class="text-xl serif mb-3">Related species</h3>
@@ -293,6 +305,7 @@
     </div>
 </div>
 <script src="src/api.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
 <script src="./src/explorer.js"></script>
 <script src="./src/profile-nav.js"></script>
