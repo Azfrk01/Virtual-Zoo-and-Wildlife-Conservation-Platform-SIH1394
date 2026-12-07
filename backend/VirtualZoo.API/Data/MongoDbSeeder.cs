@@ -476,72 +476,50 @@ namespace VirtualZoo.API.Data
 
         private async Task SeedQuizQuestionsAsync()
         {
-            long count = await _context.QuizQuestions.CountDocumentsAsync(
-                FilterDefinition<QuizQuestion>.Empty);
-
-            if (count > 0)
-            {
-                Console.WriteLine("Quiz questions already exist. Skipping seed.");
-                return;
-            }
-
+            // Upsert by question text so existing quiz history and question IDs remain valid.
+            // All questions in this bank are available to the general Wildlife quiz.
             List<QuizQuestion> questions = new()
             {
-                new QuizQuestion
-                {
-                    Question = "Which is the largest living land animal?",
-                    Category = "Wildlife",
-                    Difficulty = "Easy",
-                    Options = new[]
-                    {
-                        "Lion",
-                        "African Elephant",
-                        "Giraffe",
-                        "Rhino"
-                    },
-                    CorrectAnswerIndex = 1,
-                    Explanation = "The African elephant is the largest living land animal.",
-                    RelatedAnimal = "African Elephant"
-                },
-
-                new QuizQuestion
-                {
-                    Question = "What is the main diet of a blue whale?",
-                    Category = "Marine Life",
-                    Difficulty = "Easy",
-                    Options = new[]
-                    {
-                        "Fish",
-                        "Seaweed",
-                        "Krill",
-                        "Squid"
-                    },
-                    CorrectAnswerIndex = 2,
-                    Explanation = "Blue whales primarily feed on tiny shrimp-like animals called krill.",
-                    RelatedAnimal = "Blue Whale"
-                },
-
-                new QuizQuestion
-                {
-                    Question = "Where did the dodo originally live?",
-                    Category = "Extinct Species",
-                    Difficulty = "Easy",
-                    Options = new[]
-                    {
-                        "India",
-                        "Mauritius",
-                        "Australia",
-                        "Madagascar"
-                    },
-                    CorrectAnswerIndex = 1,
-                    Explanation = "The dodo was native to the island of Mauritius.",
-                    RelatedAnimal = "Dodo"
-                }
+                new QuizQuestion { Question = "Which is the largest living land animal?", Category = "Wildlife", Difficulty = "Easy", Options = new[] { "Lion", "African Elephant", "Giraffe", "Rhino" }, CorrectAnswerIndex = 1, Explanation = "The African elephant is the largest living land animal.", RelatedAnimal = "African Elephant" },
+                new QuizQuestion { Question = "What is the main diet of a blue whale?", Category = "Wildlife", Difficulty = "Easy", Options = new[] { "Fish", "Seaweed", "Krill", "Squid" }, CorrectAnswerIndex = 2, Explanation = "Blue whales feed mainly on krill.", RelatedAnimal = "Blue Whale" },
+                new QuizQuestion { Question = "Where did the dodo originally live?", Category = "Wildlife", Difficulty = "Easy", Options = new[] { "India", "Mauritius", "Australia", "Madagascar" }, CorrectAnswerIndex = 1, Explanation = "The dodo was endemic to Mauritius.", RelatedAnimal = "Dodo" },
+                new QuizQuestion { Question = "What is the scientific name of the Bengal tiger?", Category = "Wildlife", Difficulty = "Medium", Options = new[] { "Panthera leo", "Panthera tigris tigris", "Acinonyx jubatus", "Puma concolor" }, CorrectAnswerIndex = 1, Explanation = "The Bengal tiger is Panthera tigris tigris.", RelatedAnimal = "Bengal Tiger" },
+                new QuizQuestion { Question = "Which animal is known for using echolocation to navigate?", Category = "Wildlife", Difficulty = "Easy", Options = new[] { "Bat", "Giraffe", "Panda", "Ostrich" }, CorrectAnswerIndex = 0, Explanation = "Many bat species use echolocation to navigate and locate prey.", RelatedAnimal = "Bat" },
+                new QuizQuestion { Question = "What is a group of lions commonly called?", Category = "Wildlife", Difficulty = "Easy", Options = new[] { "Pack", "Pride", "Colony", "Herd" }, CorrectAnswerIndex = 1, Explanation = "A social group of lions is called a pride.", RelatedAnimal = "Lion" },
+                new QuizQuestion { Question = "Which of these is a marsupial?", Category = "Wildlife", Difficulty = "Easy", Options = new[] { "Koala", "Tiger", "Polar bear", "Dolphin" }, CorrectAnswerIndex = 0, Explanation = "Koalas are marsupials; females carry young in a pouch.", RelatedAnimal = "Koala" },
+                new QuizQuestion { Question = "What helps a polar bear stay warm in Arctic conditions?", Category = "Wildlife", Difficulty = "Easy", Options = new[] { "Thin skin", "Blubber and dense fur", "Large ears", "Scales" }, CorrectAnswerIndex = 1, Explanation = "A thick layer of blubber and dense insulating fur reduce heat loss.", RelatedAnimal = "Polar Bear" },
+                new QuizQuestion { Question = "Which bird is famous for its ability to mimic many sounds?", Category = "Wildlife", Difficulty = "Medium", Options = new[] { "Penguin", "Lyrebird", "Flamingo", "Albatross" }, CorrectAnswerIndex = 1, Explanation = "Lyrebirds are exceptional vocal mimics.", RelatedAnimal = "Lyrebird" },
+                new QuizQuestion { Question = "What is the primary role of decomposers in an ecosystem?", Category = "Wildlife", Difficulty = "Medium", Options = new[] { "Create sunlight", "Recycle nutrients", "Stop rainfall", "Produce oxygen only" }, CorrectAnswerIndex = 1, Explanation = "Decomposers break down organic matter and return nutrients to ecosystems.", RelatedAnimal = "Ecosystems" },
+                new QuizQuestion { Question = "Which of these animals is a reptile?", Category = "Wildlife", Difficulty = "Easy", Options = new[] { "Salamander", "Crocodile", "Frog", "Newt" }, CorrectAnswerIndex = 1, Explanation = "Crocodiles are reptiles; salamanders, frogs and newts are amphibians.", RelatedAnimal = "Crocodile" },
+                new QuizQuestion { Question = "What is the main threat to sea turtles from discarded fishing gear?", Category = "Wildlife", Difficulty = "Medium", Options = new[] { "Entanglement", "Overheating", "Lack of fresh water", "Excessive fur growth" }, CorrectAnswerIndex = 0, Explanation = "Discarded fishing gear can entangle sea turtles and cause injury or drowning.", RelatedAnimal = "Sea Turtle" },
+                new QuizQuestion { Question = "Which mammal lays eggs?", Category = "Wildlife", Difficulty = "Medium", Options = new[] { "Kangaroo", "Platypus", "Sloth", "Meerkat" }, CorrectAnswerIndex = 1, Explanation = "The platypus is an egg-laying mammal called a monotreme.", RelatedAnimal = "Platypus" },
+                new QuizQuestion { Question = "What is the term for an animal that is active mainly at night?", Category = "Wildlife", Difficulty = "Easy", Options = new[] { "Diurnal", "Nocturnal", "Aquatic", "Arboreal" }, CorrectAnswerIndex = 1, Explanation = "Nocturnal animals are primarily active at night.", RelatedAnimal = "Owl" },
+                new QuizQuestion { Question = "Which ecosystem is characterised by permanently frozen subsoil?", Category = "Wildlife", Difficulty = "Medium", Options = new[] { "Tundra", "Tropical rainforest", "Mangrove", "Savanna" }, CorrectAnswerIndex = 0, Explanation = "Permafrost is a defining feature of much of the Arctic tundra.", RelatedAnimal = "Arctic Fox" },
+                new QuizQuestion { Question = "What is biodiversity?", Category = "Wildlife", Difficulty = "Easy", Options = new[] { "Variety of life", "Only the number of predators", "A type of weather", "A single habitat" }, CorrectAnswerIndex = 0, Explanation = "Biodiversity describes the variety of life at genetic, species and ecosystem levels.", RelatedAnimal = "Biodiversity" },
+                new QuizQuestion { Question = "Which animal is the fastest land animal over short distances?", Category = "Wildlife", Difficulty = "Easy", Options = new[] { "Lion", "Cheetah", "Horse", "Grey wolf" }, CorrectAnswerIndex = 1, Explanation = "The cheetah is the fastest land animal over short bursts.", RelatedAnimal = "Cheetah" },
+                new QuizQuestion { Question = "What is the primary function of a giraffe's long neck?", Category = "Wildlife", Difficulty = "Easy", Options = new[] { "Digging", "Reaching leaves high in trees", "Swimming faster", "Storing water" }, CorrectAnswerIndex = 1, Explanation = "A long neck helps giraffes browse foliage high above the ground.", RelatedAnimal = "Giraffe" },
+                new QuizQuestion { Question = "Which conservation status means a species faces an extremely high risk of extinction in the wild?", Category = "Wildlife", Difficulty = "Medium", Options = new[] { "Least Concern", "Near Threatened", "Critically Endangered", "Data Deficient" }, CorrectAnswerIndex = 2, Explanation = "Critically Endangered is the highest risk category before Extinct in the Wild and Extinct.", RelatedAnimal = "Conservation" },
+                new QuizQuestion { Question = "What is habitat fragmentation?", Category = "Wildlife", Difficulty = "Medium", Options = new[] { "Joining forests together", "Breaking habitat into smaller isolated areas", "Seasonal migration", "Natural camouflage" }, CorrectAnswerIndex = 1, Explanation = "Fragmentation divides continuous habitat into smaller, often isolated patches.", RelatedAnimal = "Habitat Conservation" },
+                new QuizQuestion { Question = "Which animal uses a specialised wrist bone like an extra thumb to grip bamboo?", Category = "Wildlife", Difficulty = "Medium", Options = new[] { "Red panda", "Cheetah", "Blue whale", "Ostrich" }, CorrectAnswerIndex = 0, Explanation = "The red panda has an enlarged wrist bone that functions like a thumb.", RelatedAnimal = "Red Panda" },
+                new QuizQuestion { Question = "What is the main ecological role of many large predators?", Category = "Wildlife", Difficulty = "Medium", Options = new[] { "Regulating prey populations", "Producing all plant nutrients", "Creating rainfall", "Preventing all competition" }, CorrectAnswerIndex = 0, Explanation = "Predators can help regulate prey populations and influence ecosystem balance.", RelatedAnimal = "Tiger" },
+                new QuizQuestion { Question = "Which ocean animal is a fish, not a mammal?", Category = "Wildlife", Difficulty = "Easy", Options = new[] { "Dolphin", "Whale shark", "Blue whale", "Seal" }, CorrectAnswerIndex = 1, Explanation = "The whale shark is the largest fish; whales, dolphins and seals are mammals.", RelatedAnimal = "Whale Shark" },
+                new QuizQuestion { Question = "What is the purpose of wildlife corridors?", Category = "Wildlife", Difficulty = "Medium", Options = new[] { "Separate populations", "Connect habitats for animal movement", "Increase road traffic", "Replace protected areas" }, CorrectAnswerIndex = 1, Explanation = "Wildlife corridors connect habitat patches and support movement and gene flow.", RelatedAnimal = "Wildlife Corridors" },
+                new QuizQuestion { Question = "Which of these is an amphibian?", Category = "Wildlife", Difficulty = "Easy", Options = new[] { "Frog", "Tortoise", "Eagle", "Lizard" }, CorrectAnswerIndex = 0, Explanation = "Frogs are amphibians, with life cycles commonly involving aquatic larvae.", RelatedAnimal = "Frog" },
+                new QuizQuestion { Question = "What does an animal's scientific name usually consist of in binomial nomenclature?", Category = "Wildlife", Difficulty = "Medium", Options = new[] { "Family and order", "Genus and species", "Habitat and diet", "Kingdom and class" }, CorrectAnswerIndex = 1, Explanation = "Binomial nomenclature uses a genus name followed by a specific epithet.", RelatedAnimal = "Taxonomy" },
+                new QuizQuestion { Question = "Why are mangrove forests important for coastal wildlife?", Category = "Wildlife", Difficulty = "Medium", Options = new[] { "They provide nursery habitat and coastal protection", "They stop all tides", "They contain no salt", "They prevent every storm" }, CorrectAnswerIndex = 0, Explanation = "Mangroves provide habitat and nursery grounds while helping reduce coastal erosion.", RelatedAnimal = "Mangrove Ecosystem" },
+                new QuizQuestion { Question = "Which behaviour describes seasonal movement between regions?", Category = "Wildlife", Difficulty = "Easy", Options = new[] { "Hibernation", "Migration", "Mimicry", "Camouflage" }, CorrectAnswerIndex = 1, Explanation = "Migration is regular movement between areas, often linked to seasons or resources.", RelatedAnimal = "Migratory Birds" },
+                new QuizQuestion { Question = "What is poaching?", Category = "Wildlife", Difficulty = "Easy", Options = new[] { "Illegal hunting or capturing of wildlife", "Restoring forests", "Scientific population monitoring", "Releasing rehabilitated animals" }, CorrectAnswerIndex = 0, Explanation = "Poaching is the illegal hunting, capture or killing of wild animals.", RelatedAnimal = "Wildlife Protection" },
+                new QuizQuestion { Question = "Which animal is native to the eastern Himalayas and nearby mountain forests?", Category = "Wildlife", Difficulty = "Medium", Options = new[] { "Red panda", "Emperor penguin", "Meerkat", "Kangaroo" }, CorrectAnswerIndex = 0, Explanation = "Red pandas occur in temperate mountain forests of the eastern Himalayas and adjoining regions.", RelatedAnimal = "Red Panda" }
             };
 
-            await _context.QuizQuestions.InsertManyAsync(questions);
+            foreach (var question in questions)
+            {
+                var filter = Builders<QuizQuestion>.Filter.Eq(q => q.Question, question.Question);
+                await _context.QuizQuestions.ReplaceOneAsync(filter, question, new ReplaceOptions { IsUpsert = true });
+            }
 
-            Console.WriteLine($"{questions.Count} quiz questions inserted.");
+            var total = await _context.QuizQuestions.CountDocumentsAsync(q => q.IsActive);
+            Console.WriteLine($"Quiz question bank checked: {questions.Count} curated questions; {total} active questions available.");
         }
 
         private async Task SeedVideosAsync()
