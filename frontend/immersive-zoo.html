@@ -18,7 +18,13 @@
 <main>
 <section class="immersive-intro"><div><p class="immersive-kicker">WILDLIFE WITHOUT BOUNDARIES</p><h1>Enter the <em>wild.</em></h1><p>Look around, explore habitats, and discover life from every direction.</p></div><div class="immersive-status"><span class="status-dot"></span> 360° EXPERIENCE</div></section>
 <section class="viewer-wrap"><div id="pano" aria-label="Interactive 360 panorama viewer"></div><div class="viewer-overlay-top"><span id="sceneTag">WILDSphere · Entrance</span><span>Drag to look around · Scroll to zoom</span></div><div class="viewer-controls"><button id="scenePrev" aria-label="Previous habitat" title="Previous habitat">←</button><button id="sceneNext" aria-label="Next habitat" title="Next habitat">→</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="resetView" aria-label="Reset view">↺</button><button id="fullscreen" aria-label="Fullscreen">⛶</button></div><div id="sceneInfo" class="scene-info"><p class="scene-label">WELCOME</p><h2>Welcome to WildSphere</h2><p>Choose a habitat below to begin your journey.</p></div></section>
-<section class="habitat-selector"><div class="selector-heading"><div><p class="immersive-kicker">CHOOSE YOUR DESTINATION</p><h2>Explore ecosystems</h2></div><span id="sceneCount">07 DESTINATIONS</span></div><div id="sceneCards" class="scene-cards"></div><p class="panorama-credits">Panorama image credits and licenses are listed below the destination cards.</p></section>
+<section class="habitat-selector"><div class="selector-heading"><div><p class="immersive-kicker">CHOOSE YOUR DESTINATION</p><h2>Explore ecosystems</h2></div><span id="sceneCount">07 DESTINATIONS</span></div>
+<div class="guided-tour-bar" aria-label="Guided habitat tour controls">
+ <div><strong>Guided habitat tour</strong><p id="guidedTourStatus" role="status" aria-live="polite">Explore seven landscape panoramas at your own pace, or start the guided route.</p></div>
+ <div class="guided-tour-actions"><button id="guidedTourToggle" type="button">Start guided tour</button><button id="guidedTourNext" type="button">Next habitat</button></div>
+</div>
+<p class="panorama-disclosure">These seven 360° scenes are landscape panoramas for exploring ecosystem environments, not photographs of real animal enclosures. For animal-centred 360° footage, use the verified video experiences below.</p>
+<div id="sceneCards" class="scene-cards"></div><p class="panorama-credits">Panorama image credits and licenses are listed below the destination cards.</p></section>
 
 <section class="wildlife-intelligence" id="wildlifeIntelligence">
 <div class="animal-360-heading"><p class="immersive-kicker">LIVE WILDLIFE DATA</p><h2>Wildlife Intelligence</h2><p>Search species and explore taxonomy, community observations, range records and images from public wildlife datasets.</p></div>
