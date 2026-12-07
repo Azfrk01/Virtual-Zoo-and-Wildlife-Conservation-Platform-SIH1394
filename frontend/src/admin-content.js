@@ -153,7 +153,9 @@ async function loadChatAnalytics() {
     $("chatFeatureRows").innerHTML='<tr><td colspan="3" class="text-red-400 py-4">'+esc(e.message)+'</td></tr>';
   }
 }
-\n$("refreshChatAnalytics").addEventListener("click",loadChatAnalytics);\n$("resetHabitat").addEventListener("click",resetHabitat);
+
+$("refreshChatAnalytics").addEventListener("click",loadChatAnalytics);
+$("resetHabitat").addEventListener("click",resetHabitat);
 $("resetQuestion").addEventListener("click",resetQuestion);
 $("checkHealth").addEventListener("click",checkHealth);
 $("refreshAnalytics").addEventListener("click",loadAnalytics);
