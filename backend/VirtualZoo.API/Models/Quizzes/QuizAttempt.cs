@@ -20,6 +20,7 @@ public sealed class QuizAttempt
     public bool IsCompleted { get; set; }
     public DateTime? CompletedAt { get; set; }
     public int? CorrectAnswers { get; set; }
+    public int XpAwarded { get; set; }
 }
 
 public sealed class QuizAttemptAnswer
