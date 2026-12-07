@@ -1126,7 +1126,7 @@ async function submitDailyChallenge(selectedAnswerIndex) {
 loadDailyChallenge();
     } catch (error) {
         feedback.textContent = error.message || 'Your answer could not be submitted. Reload the challenge and try again.';
-        optionsNode.querySelectorAll('button').forEach(button => { button.disabled = false; button.addEventListener('click', () => submitDailyChallenge(Number(button.dataset.dailyIndex)), { once: true }); });
+        optionsNode.querySelectorAll('button').forEach(button => { button.disabled = false; });
     }
 }
 // VERIFIED XP LEADERBOARD
