@@ -307,6 +307,95 @@ public class WildlifeDataController : ControllerBase
         }
     }
 
+
+    [HttpGet("country-biodiversity")]
+    public async Task<IActionResult> CountryBiodiversity([FromQuery] string country, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(country) || !System.Text.RegularExpressions.Regex.IsMatch(country.Trim(), "^[A-Za-z]{2}$"))
+            return BadRequest(new { message = "Provide a two-letter ISO country code, such as IN." });
+
+        var countryCode = country.Trim().ToUpperInvariant();
+        var cacheKey = "gbif-country-biodiversity:" + countryCode;
+        if (_cache.TryGetValue(cacheKey, out object? cached)) return Ok(cached);
+
+        var client = _clients.CreateClient("wildlife");
+        var requestUrl = "https://api.gbif.org/v1/occurrence/search?country=" + countryCode
+            + "&facet=speciesKey&facet=iucnRedListCategory&facet=basisOfRecord&facetLimit=10&limit=0";
+
+        try
+        {
+            using var response = await client.GetAsync(requestUrl, cancellationToken);
+            response.EnsureSuccessStatusCode();
+            using var json = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
+            var root = json.RootElement;
+            var facets = new Dictionary<string, List<object>>(StringComparer.OrdinalIgnoreCase);
+            if (root.TryGetProperty("facets", out var facetArray) && facetArray.ValueKind == System.Text.Json.JsonValueKind.Array)
+            {
+                foreach (var facet in facetArray.EnumerateArray())
+                {
+                    var field = facet.TryGetProperty("field", out var fieldValue) ? fieldValue.GetString() : null;
+                    if (string.IsNullOrWhiteSpace(field) || !facet.TryGetProperty("counts", out var counts)) continue;
+                    var values = new List<object>();
+                    foreach (var item in counts.EnumerateArray().Take(10))
+                    {
+                        var name = item.TryGetProperty("name", out var nameValue) ? nameValue.ToString() : "";
+                        var count = item.TryGetProperty("count", out var countValue) && countValue.TryGetInt64(out var parsed) ? parsed : 0;
+                        values.Add(new { name, count });
+                    }
+                    facets[field] = values;
+                }
+            }
+
+            var topTaxa = new List<object>();
+            if (facets.TryGetValue("SPECIES_KEY", out var speciesFacets))
+            {
+                var lookups = speciesFacets.Take(5).Select(async item =>
+                {
+                    var raw = System.Text.Json.JsonSerializer.Serialize(item);
+                    using var itemJson = System.Text.Json.JsonDocument.Parse(raw);
+                    var name = itemJson.RootElement.GetProperty("name").GetString();
+                    var count = itemJson.RootElement.GetProperty("count").GetInt64();
+                    if (!long.TryParse(name, out var speciesKey)) return null;
+                    try
+                    {
+                        using var taxonResponse = await client.GetAsync("https://api.gbif.org/v1/species/" + speciesKey, cancellationToken);
+                        if (!taxonResponse.IsSuccessStatusCode) return (object)new { key = speciesKey, scientificName = "Taxon " + speciesKey, occurrenceRecords = count, sourceUrl = "https://www.gbif.org/species/" + speciesKey };
+                        using var taxonJson = System.Text.Json.JsonDocument.Parse(await taxonResponse.Content.ReadAsStringAsync(cancellationToken));
+                        var taxon = taxonJson.RootElement;
+                        var scientificName = taxon.TryGetProperty("scientificName", out var scientific) ? scientific.GetString() : "Taxon " + speciesKey;
+                        var canonicalName = taxon.TryGetProperty("canonicalName", out var canonical) ? canonical.GetString() : scientificName;
+                        return (object)new { key = speciesKey, scientificName = canonicalName, occurrenceRecords = count, sourceUrl = "https://www.gbif.org/species/" + speciesKey };
+                    }
+                    catch { return (object)new { key = speciesKey, scientificName = "Taxon " + speciesKey, occurrenceRecords = count, sourceUrl = "https://www.gbif.org/species/" + speciesKey }; }
+                });
+                topTaxa.AddRange((await Task.WhenAll(lookups)).Where(item => item != null)!);
+            }
+
+            var result = new
+            {
+                country = countryCode,
+                totalOccurrenceRecords = root.TryGetProperty("count", out var total) && total.TryGetInt64(out var totalCount) ? totalCount : 0,
+                iucnCategoryRecords = facets.TryGetValue("IUCN_RED_LIST_CATEGORY", out var categories) ? categories : new List<object>(),
+                occurrenceRecordTypes = facets.TryGetValue("BASIS_OF_RECORD", out var recordTypes) ? recordTypes : new List<object>(),
+                mostRecordedTaxa = topTaxa,
+                source = "GBIF Occurrence API",
+                sourceUrl = requestUrl,
+                retrievedAt = DateTimeOffset.UtcNow,
+                interpretation = "Counts are indexed GBIF occurrence records. They are not a complete country species inventory, abundance estimates, or official national IUCN assessments. IUCN categories appear only where supplied with indexed occurrence records."
+            };
+            _cache.Set(cacheKey, result, TimeSpan.FromHours(6));
+            return Ok(result);
+        }
+        catch (HttpRequestException)
+        {
+            return StatusCode(503, new { message = "GBIF country biodiversity data is temporarily unavailable. Please retry later." });
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return StatusCode(502, new { message = "GBIF returned an unreadable country biodiversity response." });
+        }
+    }
+
     [HttpGet("commons-images")]
     public async Task<IActionResult> CommonsImages([FromQuery] string q)
     {
