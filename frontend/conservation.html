@@ -245,6 +245,38 @@
 
     </section>
 
+
+    <!-- LIVE CATALOGUE INSIGHTS -->
+    <section class="site-container mb-16" id="catalogue-insights">
+        <div class="mb-8">
+            <p class="eyebrow mb-3">WildSphere data snapshot</p>
+            <h2 class="text-3xl md:text-4xl serif">Conservation catalogue insights</h2>
+            <p class="text-gray-400 mt-4 max-w-2xl leading-7">
+                A live summary of species currently documented in this platform.
+                These figures describe the WildSphere catalogue, not global wildlife population estimates.
+            </p>
+        </div>
+        <div id="conservationOverviewStatus" class="text-sm text-gray-400 mb-4" role="status" aria-live="polite">
+            Loading catalogue insights…
+        </div>
+        <div id="conservationOverviewCards" class="grid grid-cols-2 lg:grid-cols-5 gap-4"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-6">
+            <article class="glass rounded-2xl p-6">
+                <h3 class="font-semibold mb-4">Conservation status</h3>
+                <div id="conservationStatusBreakdown" class="space-y-3"></div>
+            </article>
+            <article class="glass rounded-2xl p-6">
+                <h3 class="font-semibold mb-4">Habitats represented</h3>
+                <div id="conservationHabitatBreakdown" class="space-y-3"></div>
+            </article>
+            <article class="glass rounded-2xl p-6">
+                <h3 class="font-semibold mb-4">Regions represented</h3>
+                <div id="conservationRegionBreakdown" class="space-y-3"></div>
+            </article>
+        </div>
+        <p id="conservationOverviewUpdated" class="text-xs text-gray-500 mt-4"></p>
+    </section>
+
     <!-- SPECIES SPOTLIGHT -->
     <section class="site-container mb-16" id="species">
 
