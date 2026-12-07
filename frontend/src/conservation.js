@@ -603,7 +603,8 @@ async function loadConservationOverview() {
 
     try {
         const response = await API.request("/api/conservation/overview");
-        const data = response.data || {};
+        // This endpoint returns summary at the root; accept an optional data envelope too.
+        const data = response.data?.summary ? response.data : response;
         const summary = data.summary || {};
         cards.innerHTML = metrics.map(([label, key]) => `<article class="glass rounded-2xl p-5">
             <p class="text-xs text-gray-400 leading-5">${label}</p>
