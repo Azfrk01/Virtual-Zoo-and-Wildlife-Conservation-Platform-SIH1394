@@ -1132,12 +1132,79 @@ async function submitDailyChallenge(selectedAnswerIndex) {
         feedback.textContent = (result.correct ? 'Correct answer. ' : 'Not quite. ') + (result.explanation || '') + ` You earned ${result.xpAwarded} XP.`;
         status.textContent = 'Completed for today';
         loadLearningLeaderboard();
-loadDailyChallenge();
+        loadLearningProgress();
     } catch (error) {
         feedback.textContent = error.message || 'Your answer could not be submitted. Reload the challenge and try again.';
         optionsNode.querySelectorAll('button').forEach(button => { button.disabled = false; });
     }
 }
+
+const learningAchievementCatalog = {
+    "first-quiz": ["First Steps", "Completed your first wildlife quiz."],
+    "quiz-explorer": ["Quiz Explorer", "Completed five wildlife quizzes."],
+    "dedicated-naturalist": ["Dedicated Naturalist", "Completed ten wildlife quizzes."],
+    "perfect-score": ["Perfect Score", "Answered every question correctly in a quiz."],
+    "three-day-streak": ["Three-Day Streak", "Recorded learning activity on three consecutive UTC days."],
+    "week-of-wildlife": ["Week of Wildlife", "Recorded learning activity on seven consecutive UTC days."],
+    "daily-challenger": ["Daily Challenger", "Completed your first daily wildlife challenge."],
+    "week-of-challenges": ["Challenge Regular", "Completed seven daily wildlife challenges."]
+};
+
+async function loadLearningProgress() {
+    const status = document.getElementById("learningProgressStatus");
+    const stats = document.getElementById("learningProgressStats");
+    const achievementsNode = document.getElementById("learningAchievements");
+    if (!status || !stats || !achievementsNode) return;
+    try {
+        const response = await API.request("/api/learning/progress");
+        const progress = response.data || {};
+        const totalXp = Math.max(0, Number(progress.totalXp) || 0);
+        const level = Math.max(1, Number(progress.level) || Math.floor(totalXp / 100) + 1);
+        const currentXp = totalXp % 100;
+        const completedChallenges = Math.max(0, Number(progress.dailyChallengesCompleted) || 0);
+        const achievements = Array.isArray(progress.achievements) ? progress.achievements : [];
+        const cards = [
+            ["Total XP", totalXp.toLocaleString(), "Earned from verified learning activities"],
+            ["Current level", level.toString(), "One level for each 100 XP"],
+            ["Learning streak", (Number(progress.currentStreak) || 0) + " days", "Consecutive UTC days with learning activity"],
+            ["Quizzes completed", (Number(progress.quizzesCompleted) || 0).toLocaleString(), "Completed full quiz attempts"],
+            ["Daily challenges", completedChallenges.toLocaleString(), "Daily challenge rewards claimed"],
+            ["Perfect quizzes", (Number(progress.perfectQuizzes) || 0).toLocaleString(), "Quiz attempts with every answer correct"],
+            ["Longest streak", (Number(progress.longestStreak) || 0) + " days", "Your personal best learning streak"],
+            ["Badges earned", achievements.length.toLocaleString(), "Achievements unlocked"]
+        ];
+        stats.innerHTML = cards.map(([label, value, note]) =>
+            '<article class="rounded-2xl border border-white/10 bg-white/[0.035] p-4">' +
+            '<p class="text-xs text-gray-400">' + label + '</p>' +
+            '<p class="text-2xl serif text-[#b7d3a5] mt-2">' + escapeLeaderboardText(value) + '</p>' +
+            '<p class="text-xs text-gray-500 mt-2 leading-5">' + note + '</p></article>'
+        ).join("");
+        const levelLabel = document.getElementById("learningLevelProgressLabel");
+        const levelBar = document.getElementById("learningLevelProgressBar");
+        if (levelLabel) levelLabel.textContent = currentXp + " / 100 XP";
+        if (levelBar) levelBar.style.width = currentXp + "%";
+        const count = document.getElementById("learningAchievementCount");
+        if (count) count.textContent = achievements.length + " earned";
+        const allKeys = Object.keys(learningAchievementCatalog);
+        achievementsNode.innerHTML = allKeys.map(key => {
+            const item = learningAchievementCatalog[key];
+            const earned = achievements.includes(key);
+            return '<article class="rounded-2xl border ' + (earned ? 'border-[#b7d3a5]/35 bg-[#b7d3a5]/[0.07]' : 'border-white/10 bg-white/[0.02]') + ' p-4">' +
+                '<div class="flex items-center justify-between gap-2"><h4 class="font-semibold text-sm">' + item[0] + '</h4>' +
+                '<span class="text-[10px] uppercase tracking-wider ' + (earned ? 'text-[#b7d3a5]' : 'text-gray-500') + '">' + (earned ? 'Unlocked' : 'Locked') + '</span></div>' +
+                '<p class="text-xs text-gray-400 leading-5 mt-2">' + item[1] + '</p></article>';
+        }).join("");
+        status.textContent = "Progress synced from your account.";
+    } catch (error) {
+        status.textContent = error.status === 401
+            ? "Sign in to view your personal learning progress."
+            : "Your progress could not be loaded. Refresh the page to retry.";
+        stats.innerHTML = '<p class="text-sm text-gray-400 col-span-full">Your learning statistics are temporarily unavailable.</p>';
+        achievementsNode.innerHTML = '<p class="text-sm text-gray-400 col-span-full">Achievement data will appear when your account progress loads.</p>';
+        console.error("Learning progress failed to load:", error);
+    }
+}
+
 // VERIFIED XP LEADERBOARD
 // -----------------------------------------
 async function loadLearningLeaderboard() {
@@ -1165,5 +1232,6 @@ renderLearningContent();
 renderLearningVideos();
 loadLearningLeaderboard();
 loadDailyChallenge();
+loadLearningProgress();
 
 console.log("WildSphere Learning Center initialized with API.");
