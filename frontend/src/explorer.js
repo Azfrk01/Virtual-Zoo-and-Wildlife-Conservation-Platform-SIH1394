@@ -39,6 +39,7 @@ async function loadSpecies() {
         populateDynamicFilters();
         await loadFavorites();
         render();
+        renderAnimalOfTheDay();
     } catch (error) {
         console.error("Failed to load animals from API:", error);
         grid.innerHTML = "";
@@ -325,6 +326,72 @@ function render() {
 
 // ------------------------------
 
+// ANIMAL OF THE DAY + RELATED SPECIES
+
+function escapeExplorerHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+}
+
+function renderAnimalOfTheDay() {
+    const container = document.getElementById("animalOfDayContent");
+    if (!container || !species.length) return;
+    const now = new Date();
+    const yearStart = Date.UTC(now.getUTCFullYear(), 0, 0);
+    const dayNumber = Math.floor((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - yearStart) / 86400000);
+    const animal = species[(dayNumber - 1) % species.length];
+    container.innerHTML = `
+        <img src="${escapeExplorerHTML(animal.image)}" alt="${escapeExplorerHTML(animal.name)}"
+             class="w-full h-56 md:h-64 object-cover rounded-2xl" loading="lazy"
+             onerror="this.onerror=null;this.src='./assets/animals/placeholder.svg';">
+        <div>
+            <p class="text-xs uppercase tracking-widest text-[#a5c89b] mb-2">${escapeExplorerHTML(animal.category)} · ${escapeExplorerHTML(animal.status)}</p>
+            <h3 class="text-3xl serif mb-1">${escapeExplorerHTML(animal.name)}</h3>
+            <p class="italic text-gray-400 mb-4">${escapeExplorerHTML(animal.scientific)}</p>
+            <p class="text-gray-300 leading-7 mb-5">${escapeExplorerHTML(animal.description)}</p>
+            <div class="flex flex-wrap gap-3 text-sm text-gray-400 mb-5">
+                <span>Habitat: ${escapeExplorerHTML(animal.habitat)}</span>
+                <span>Diet: ${escapeExplorerHTML(animal.diet || "Not recorded")}</span>
+            </div>
+            <button class="btn-primary" type="button" data-detail="${escapeExplorerHTML(animal.id)}">Explore this species ↗</button>
+        </div>`;
+    container.querySelector("[data-detail]")?.addEventListener("click", () => openDetails(animal.id));
+}
+
+function getRelatedSpecies(animal) {
+    return species.filter(candidate => candidate.id !== animal.id).map(candidate => {
+        let score = 0;
+        if (animal.habitat && candidate.habitat.toLowerCase() === animal.habitat.toLowerCase()) score += 3;
+        if (animal.diet && candidate.diet.toLowerCase() === animal.diet.toLowerCase()) score += 2;
+        if (animal.category && candidate.category.toLowerCase() === animal.category.toLowerCase()) score += 1;
+        return { candidate, score };
+    }).filter(item => item.score > 0)
+      .sort((a, b) => b.score - a.score || a.candidate.name.localeCompare(b.candidate.name))
+      .slice(0, 3).map(item => item.candidate);
+}
+
+function renderRelatedSpecies(animal) {
+    const container = document.getElementById("relatedSpeciesList");
+    if (!container) return;
+    const related = getRelatedSpecies(animal);
+    if (!related.length) {
+        container.innerHTML = '<p class="text-sm text-gray-500">No related species are recorded in the current catalogue.</p>';
+        return;
+    }
+    container.innerHTML = related.map(item => `
+        <button type="button" data-related-id="${escapeExplorerHTML(item.id)}"
+                class="text-left bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl p-3 transition">
+            <img src="${escapeExplorerHTML(item.image)}" alt="" class="w-full h-20 object-cover rounded-lg mb-2"
+                 loading="lazy" onerror="this.onerror=null;this.src='./assets/animals/placeholder.svg';">
+            <span class="block text-sm font-semibold">${escapeExplorerHTML(item.name)}</span>
+            <span class="block text-xs text-gray-500 mt-1">${escapeExplorerHTML(item.habitat)}</span>
+        </button>`).join("");
+    container.querySelectorAll("[data-related-id]").forEach(button => {
+        button.addEventListener("click", () => openDetails(button.dataset.relatedId));
+    });
+}
+
 /* SPECIES COMPARISON */
 function escapeComparisonText(value) {
     const text = value == null || String(value).trim() === "" ? "Not recorded in the WildSphere catalogue" : String(value);
@@ -494,6 +561,7 @@ function openDetails(id) {
     document.getElementById("detailStatus").textContent = animal.status;
     document.getElementById("detailDiet").textContent = animal.diet;
     document.getElementById("detailFact").textContent = animal.fact;
+    renderRelatedSpecies(animal);
 
     updateModalFavoriteButton(id);
 
