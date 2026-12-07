@@ -38,6 +38,12 @@ namespace VirtualZoo.API.Data
         public IMongoCollection<QuizResult> QuizResults =>
             _database.GetCollection<QuizResult>("QuizResults");
 
+        public IMongoCollection<QuizAttempt> QuizAttempts =>
+            _database.GetCollection<QuizAttempt>("QuizAttempts");
+
+        public IMongoCollection<GamificationProfile> GamificationProfiles =>
+            _database.GetCollection<GamificationProfile>("GamificationProfiles");
+
         public IMongoCollection<EducationalVideo> EducationalVideos =>
             _database.GetCollection<EducationalVideo>("EducationalVideos");
 
