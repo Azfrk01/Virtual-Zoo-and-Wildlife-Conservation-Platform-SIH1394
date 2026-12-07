@@ -753,7 +753,9 @@ function renderCountryFacet(targetId, rows, labelMap = {}) {
     }).join("");
 }
 
+let countryBiodiversityRequestId = 0;
 async function loadCountryBiodiversity() {
+    const requestId = ++countryBiodiversityRequestId;
     const select = document.getElementById("biodiversityCountry");
     const status = document.getElementById("countryBiodiversityStatus");
     const results = document.getElementById("countryBiodiversityResults");
@@ -766,11 +768,15 @@ async function loadCountryBiodiversity() {
     results.classList.add("hidden");
     try {
         const data = await API.countryBiodiversity(country);
+        if (requestId !== countryBiodiversityRequestId || select.value !== country) return;
         const metrics = document.getElementById("countryBiodiversityMetrics");
+        const categoryRecords = (Array.isArray(data.iucnCategoryRecords) ? data.iucnCategoryRecords : [])
+            .reduce((sum, item) => sum + (Number(item.count) || 0), 0);
+        const recordTypeCount = (Array.isArray(data.occurrenceRecordTypes) ? data.occurrenceRecordTypes : []).length;
         metrics.innerHTML = [
-            ["Indexed occurrence records", Number(data.totalOccurrenceRecords || 0).toLocaleString(), "GBIF records returned for this country. One record is not one animal."],
-            ["Top taxa displayed", String((data.mostRecordedTaxa || []).length), "Up to five leading species entries, not the country's total species count."],
-            ["Selected country", countryNames[data.country] || data.country, "Country filter used for this GBIF query."]
+            ["Indexed occurrence records", Number(data.totalOccurrenceRecords || 0).toLocaleString(), "All occurrence records GBIF reports for this country query. A record is not an individual animal."],
+            ["Records with an IUCN category", categoryRecords.toLocaleString(), "Sum of GBIF records carrying an IUCN category facet in this response. Not a count of unique threatened species."],
+            ["Record types returned", String(recordTypeCount), "Number of occurrence-record documentation types returned in the facet response, not a biodiversity total."]
         ].map(([label, value, explanation]) => `<article class="glass rounded-2xl p-5 insight-metric"><p class="text-xs text-gray-400">${label}</p><p class="text-2xl serif text-[#b7d3a5] mt-2">${escapeConservationText(value)}</p><p class="text-xs text-gray-500 leading-5 mt-2">${explanation}</p></article>`).join("");
         renderCountryFacet("countryStatusBreakdown", data.iucnCategoryRecords, iucnCategoryNames);
         renderCountryFacet("countryRecordBreakdown", data.occurrenceRecordTypes);
@@ -782,10 +788,13 @@ async function loadCountryBiodiversity() {
         results.classList.remove("hidden");
         status.textContent = `Loaded GBIF records for ${countryNames[data.country] || data.country}. Retrieved ${new Date(data.retrievedAt).toLocaleString()}.`;
     } catch (error) {
+        if (requestId !== countryBiodiversityRequestId) return;
         status.textContent = error.message || "Country biodiversity data is temporarily unavailable.";
     } finally {
-        button.disabled = false;
-        button.textContent = "Load country insights";
+        if (requestId === countryBiodiversityRequestId) {
+            button.disabled = false;
+            button.textContent = "Load country insights";
+        }
     }
 }
 const countryLoadButton = document.getElementById("loadCountryBiodiversity");
