@@ -139,9 +139,23 @@ async function loadAnalytics() {
     $("analyticsRows").innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.category)}</td><td>${x.attempts}</td><td>${x.averageScore}%</td></tr>`).join(""):'<tr><td colspan="3" class="muted py-4">No completed quiz attempts recorded yet.</td></tr>';
   } catch(e){$("analyticsRows").innerHTML='<tr><td colspan="3" class="text-red-400 py-4">'+esc(e.message)+'</td></tr>';}
 }
-$("resetHabitat").addEventListener("click",resetHabitat);
+
+async function loadChatAnalytics() {
+  try {
+    const r=await API.request("/api/admin/chatbot-analytics");
+    $("chatRequests").textContent=r.totalRequests??0;
+    $("chatDuration").textContent=(r.averageDurationMs??0)+" ms";
+    const features=r.byFeature||[];
+    $("chatFeatureRows").innerHTML=features.length?features.map(x=>`<tr><td>${esc(x.feature)}</td><td>${x.requests}</td><td>${x.averageDurationMs} ms</td></tr>`).join(""):'<tr><td colspan="3" class="muted py-4">No chatbot requests recorded in this period yet.</td></tr>';
+    const modes=r.byMode||[];
+    $("chatModeRows").innerHTML=modes.length?modes.map(x=>`<span class="pill">${esc(x.mode)} · ${x.requests}</span>`).join(""):'<span class="muted text-sm">No chat-mode data yet.</span>';
+  } catch(e) {
+    $("chatFeatureRows").innerHTML='<tr><td colspan="3" class="text-red-400 py-4">'+esc(e.message)+'</td></tr>';
+  }
+}
+\n$("refreshChatAnalytics").addEventListener("click",loadChatAnalytics);\n$("resetHabitat").addEventListener("click",resetHabitat);
 $("resetQuestion").addEventListener("click",resetQuestion);
 $("checkHealth").addEventListener("click",checkHealth);
 $("refreshAnalytics").addEventListener("click",loadAnalytics);
 $("logout").addEventListener("click",()=>{API.logout();location.href="account.html";});
-(async()=>{if(await authorize()){await Promise.all([loadOverview(),loadHabitats(),loadQuestions(),loadAnalytics()]);await checkHealth();}})();
+(async()=>{if(await authorize()){await Promise.all([loadOverview(),loadHabitats(),loadQuestions(),loadAnalytics(),loadChatAnalytics()]);await checkHealth();}})();
