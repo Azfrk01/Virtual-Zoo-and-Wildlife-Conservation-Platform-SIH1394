@@ -270,7 +270,7 @@ dotnet restore
 dotnet run
 ```
 
-The frontend's local fallback API address is `http://localhost:5065`. If your backend uses another port, update the local API configuration in `frontend/src/config.js` or the API configuration helper, and do not commit private values.
+The checked-in `frontend/src/config.js` points to the deployed API. For local development, temporarily change `window.WILDSphere_API_URL` to `http://localhost:5065` (or remove that override to use the local fallback in `api.js`). Restore the production URL before committing. If your backend uses another port, update the local API configuration accordingly.
 
 ### 4. Build and serve the frontend
 
