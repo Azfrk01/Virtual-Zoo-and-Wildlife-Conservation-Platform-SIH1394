@@ -661,11 +661,11 @@ async function loadConservationOverview() {
     if (!status || !cards || !window.API) return;
 
     const metrics = [
-        ["Total catalogue species", "totalSpeciesInCatalogue"],
-        ["Living species", "livingSpeciesInCatalogue"],
-        ["Extinct species", "extinctSpeciesInCatalogue"],
-        ["At-risk records", "atRiskSpeciesInCatalogue"],
-        ["Featured living", "featuredLivingSpecies"]
+        ["Catalogue species", "totalSpeciesInCatalogue", "Animal profiles stored in the WildSphere database."],
+        ["Living species", "livingSpeciesInCatalogue", "Catalogue profiles not marked as extinct."],
+        ["Extinct species", "extinctSpeciesInCatalogue", "Catalogue profiles marked as extinct."],
+        ["At-risk species", "atRiskSpeciesInCatalogue", "Living catalogue profiles rated Vulnerable, Endangered or Critically Endangered."],
+        ["Featured species", "featuredLivingSpecies", "Living profiles marked as featured in WildSphere."]
     ];
 
     try {
@@ -691,9 +691,10 @@ async function loadConservationOverview() {
         }
 
         const summary = data.summary || {};
-        cards.innerHTML = metrics.map(([label, key]) => `<article class="glass rounded-2xl p-5">
+        cards.innerHTML = metrics.map(([label, key, explanation]) => `<article class="glass rounded-2xl p-5 insight-metric" title="${escapeConservationText(explanation)}">
             <p class="text-xs text-gray-400 leading-5">${label}</p>
             <p class="text-3xl serif text-[#b7d3a5] mt-2 tabular-nums">${Number(summary[key]) || 0}</p>
+            <p class="text-xs text-gray-500 leading-5 mt-2">${explanation}</p>
         </article>`).join("");
 
         renderConservationBreakdown("conservationStatusBreakdown", data.statusBreakdown, "status");
@@ -767,10 +768,10 @@ async function loadCountryBiodiversity() {
         const data = await API.countryBiodiversity(country);
         const metrics = document.getElementById("countryBiodiversityMetrics");
         metrics.innerHTML = [
-            ["Indexed occurrence records", Number(data.totalOccurrenceRecords || 0).toLocaleString()],
-            ["Top taxa returned", String((data.mostRecordedTaxa || []).length)],
-            ["Country", countryNames[data.country] || data.country]
-        ].map(([label, value]) => `<article class="glass rounded-2xl p-5"><p class="text-xs text-gray-400">${label}</p><p class="text-2xl serif text-[#b7d3a5] mt-2">${escapeConservationText(value)}</p></article>`).join("");
+            ["Indexed occurrence records", Number(data.totalOccurrenceRecords || 0).toLocaleString(), "GBIF records returned for this country. One record is not one animal."],
+            ["Top taxa displayed", String((data.mostRecordedTaxa || []).length), "Up to five leading species entries, not the country's total species count."],
+            ["Selected country", countryNames[data.country] || data.country, "Country filter used for this GBIF query."]
+        ].map(([label, value, explanation]) => `<article class="glass rounded-2xl p-5 insight-metric"><p class="text-xs text-gray-400">${label}</p><p class="text-2xl serif text-[#b7d3a5] mt-2">${escapeConservationText(value)}</p><p class="text-xs text-gray-500 leading-5 mt-2">${explanation}</p></article>`).join("");
         renderCountryFacet("countryStatusBreakdown", data.iucnCategoryRecords, iucnCategoryNames);
         renderCountryFacet("countryRecordBreakdown", data.occurrenceRecordTypes);
         const taxa = document.getElementById("countryTopTaxa");
@@ -791,6 +792,7 @@ const countryLoadButton = document.getElementById("loadCountryBiodiversity");
 if (countryLoadButton) countryLoadButton.addEventListener("click", loadCountryBiodiversity);
 const countrySelect = document.getElementById("biodiversityCountry");
 if (countrySelect) countrySelect.addEventListener("change", loadCountryBiodiversity);
+if (countrySelect) loadCountryBiodiversity();
 
 // INITIALIZATION
 // -------------------------------

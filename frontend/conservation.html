@@ -256,6 +256,10 @@
                 These figures describe the WildSphere catalogue, not global wildlife population estimates.
             </p>
         </div>
+        <div class="insight-explainer glass rounded-2xl p-5 mb-5">
+            <h3 class="font-semibold mb-2">How to read these numbers</h3>
+            <p class="text-sm text-gray-400 leading-6">These counts are calculated from animal profiles stored in WildSphere. One catalogue profile counts as one species record. They do not represent the number of animals alive in the wild, global population sizes, or every species on Earth.</p>
+        </div>
         <div id="conservationOverviewStatus" class="text-sm text-gray-400 mb-4" role="status" aria-live="polite">
             Loading catalogue insights…
         </div>
@@ -310,20 +314,30 @@
                 </div>
                 <button id="loadCountryBiodiversity" class="btn-primary !py-3 !px-6" type="button">Load country insights</button>
             </div>
-            <p id="countryBiodiversityStatus" class="text-sm text-gray-400 mt-5" role="status" aria-live="polite">Select a country to load GBIF biodiversity records.</p>
+            <div class="insight-explainer mt-5">
+                <h3 class="font-semibold mb-2">What each figure means</h3>
+                <ul class="text-sm text-gray-400 leading-6 space-y-1">
+                    <li><strong class="text-gray-200">Indexed occurrence records:</strong> observations and specimen records GBIF has indexed for the selected country. This is not a count of individual animals.</li>
+                    <li><strong class="text-gray-200">Top taxa shown:</strong> the number of leading species entries displayed below, not the country's total species richness.</li>
+                    <li><strong class="text-gray-200">IUCN categories on records:</strong> conservation-category labels attached to some GBIF records. Counts are records, not unique threatened species or a national Red List.</li>
+                    <li><strong class="text-gray-200">Record types:</strong> how observations were documented, such as human observations or preserved specimens.</li>
+                    <li><strong class="text-gray-200">Most recorded taxa:</strong> species with the largest number of indexed records in this result, not the most abundant species.</li>
+                </ul>
+            </div>
+            <p id="countryBiodiversityStatus" class="text-sm text-gray-400 mt-5" role="status" aria-live="polite">Loading biodiversity records for India…</p>
             <div id="countryBiodiversityResults" class="hidden mt-6">
                 <div id="countryBiodiversityMetrics" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-6">
                     <article class="glass rounded-2xl p-5">
-                        <h3 class="font-semibold mb-4">IUCN categories on records</h3>
+                        <h3 class="font-semibold mb-2">IUCN categories on records</h3><p class="text-xs text-gray-500 mb-4">Number of records carrying each category.</p>
                         <div id="countryStatusBreakdown" class="space-y-3"></div>
                     </article>
                     <article class="glass rounded-2xl p-5">
-                        <h3 class="font-semibold mb-4">Occurrence record types</h3>
+                        <h3 class="font-semibold mb-2">Occurrence record types</h3><p class="text-xs text-gray-500 mb-4">How GBIF records were documented.</p>
                         <div id="countryRecordBreakdown" class="space-y-3"></div>
                     </article>
                     <article class="glass rounded-2xl p-5">
-                        <h3 class="font-semibold mb-4">Most recorded taxa</h3>
+                        <h3 class="font-semibold mb-2">Most recorded taxa</h3><p class="text-xs text-gray-500 mb-4">Top five species by indexed record count.</p>
                         <div id="countryTopTaxa" class="space-y-3"></div>
                     </article>
                 </div>

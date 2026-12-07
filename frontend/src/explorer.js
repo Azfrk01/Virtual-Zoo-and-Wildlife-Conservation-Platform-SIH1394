@@ -3,11 +3,14 @@ let species = [];
 
 
 async function loadSpecies() {
-    grid.innerHTML = '<p class="text-gray-400 text-center py-12">Loading wildlife records from database...</p>';
+    const dayPanel = document.getElementById("animalOfDayContent");
+    grid.innerHTML = '<p class="text-gray-400 text-center py-12">Loading wildlife records from the database…</p>';
+    if (dayPanel) dayPanel.innerHTML = '<p class="text-gray-400">Selecting today’s wildlife discovery…</p>';
 
     try {
-        const result = await API.request("/api/animals?page=1&pageSize=100");
-        const records = result.data || [];
+        const result = await API.request("/api/animals?page=1&pageSize=100&sortBy=name");
+        const records = Array.isArray(result.data) ? result.data : [];
+        if (!records.length) throw new Error("The animal catalogue returned no species records.");
 
         species = records.map(animal => ({
             id: animal.id,
@@ -40,11 +43,17 @@ async function loadSpecies() {
         await loadFavorites();
         render();
         renderAnimalOfTheDay();
+        renderSpeciesComparison();
+        updateComparisonTray();
     } catch (error) {
         console.error("Failed to load animals from API:", error);
+        species = [];
         grid.innerHTML = "";
         emptyState.classList.remove("hidden");
-        emptyState.textContent = "Could not load animals from the server. Please refresh the page or try again later.";
+        emptyState.innerHTML = '<h2 class="text-2xl serif mb-3">Wildlife catalogue unavailable</h2><p class="text-gray-400 mb-5">The species list could not be loaded. Check your connection and try again.</p><button id="retrySpeciesLoad" class="btn-primary" type="button">Retry loading species</button>';
+        document.getElementById("retrySpeciesLoad")?.addEventListener("click", loadSpecies);
+        if (dayPanel) dayPanel.innerHTML = '<div class="rounded-2xl border border-white/10 bg-white/[.03] p-5"><p class="text-amber-200 font-medium">Today’s discovery is temporarily unavailable.</p><p class="text-sm text-gray-400 mt-2">The daily feature needs the animal catalogue. Retry after the catalogue connection is restored.</p><button id="retryAnimalDay" type="button" class="btn-outline mt-4">Retry</button></div>';
+        document.getElementById("retryAnimalDay")?.addEventListener("click", loadSpecies);
         document.getElementById("totalAnimals").textContent = "—";
         document.getElementById("visibleAnimals").textContent = "0";
         document.getElementById("favoriteCount").textContent = state.favorites.length;
@@ -549,7 +558,11 @@ function escapeExplorerHTML(value) {
 
 function renderAnimalOfTheDay() {
     const container = document.getElementById("animalOfDayContent");
-    if (!container || !species.length) return;
+    if (!container) return;
+    if (!species.length) {
+        container.innerHTML = '<p class="text-gray-400">No species are available for today’s discovery yet.</p>';
+        return;
+    }
     const now = new Date();
     const yearStart = Date.UTC(now.getUTCFullYear(), 0, 0);
     const dayNumber = Math.floor((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - yearStart) / 86400000);
@@ -626,6 +639,30 @@ function toggleComparison(id) {
     }
     render();
     renderSpeciesComparison();
+    updateComparisonTray();
+    if (state.comparisonIds.length >= 2) {
+        const panel = document.getElementById("speciesComparison");
+        panel?.classList.remove("hidden");
+        panel?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+}
+
+function updateComparisonTray() {
+    const tray = document.getElementById("compareTray");
+    const count = document.getElementById("compareTrayCount");
+    const hint = document.getElementById("compareTrayHint");
+    if (!tray) return;
+    const total = state.comparisonIds.length;
+    tray.classList.toggle("hidden", total === 0);
+    if (count) count.textContent = total === 1 ? "1 species selected" : `${total} species selected`;
+    if (hint) hint.textContent = total < 2
+        ? " Select at least one more animal to compare side by side."
+        : " Your comparison is ready. Open the table to review differences.";
+    const view = document.getElementById("viewComparison");
+    if (view) {
+        view.disabled = total < 2;
+        view.textContent = total < 2 ? "Select one more species" : "View comparison ↓";
+    }
 }
 
 function renderSpeciesComparison() {
@@ -644,7 +681,7 @@ function renderSpeciesComparison() {
         return;
     }
 
-    if (help) help.textContent = `${selected.length} of 3 species selected. Values come from WildSphere animal records; missing fields are explicitly marked.`;
+    if (help) help.textContent = `${selected.length} species selected. This side-by-side table compares the information stored in the WildSphere catalogue; missing values are shown explicitly.`;
 
     const fields = [
         ["Common name", "name"],
@@ -665,7 +702,7 @@ function renderSpeciesComparison() {
     ];
 
     table.innerHTML = `
-        <table class="w-full min-w-[640px] text-sm border-collapse">
+        <table class="w-full min-w-[640px] text-sm border-collapse explorer-comparison-table">
             <thead><tr>
                 <th class="text-left text-gray-400 p-3 border-b border-white/10">Attribute</th>
                 ${selected.map(animal => `<th class="text-left text-[#b7d3a5] p-3 border-b border-white/10">${escapeComparisonText(animal.name)}</th>`).join("")}
@@ -902,16 +939,29 @@ function resetAll() {
 document.getElementById("resetFilters").addEventListener("click", resetAll);
 document.getElementById("emptyReset").addEventListener("click", resetAll);
 
+document.getElementById("closeComparison")?.addEventListener("click", () => {
+    document.getElementById("speciesComparison")?.classList.add("hidden");
+});
+document.getElementById("viewComparison")?.addEventListener("click", () => {
+    const panel = document.getElementById("speciesComparison");
+    if (!panel || state.comparisonIds.length < 2) return;
+    panel.classList.remove("hidden");
+    renderSpeciesComparison();
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+});
 document.getElementById("clearComparison")?.addEventListener("click", () => {
     state.comparisonIds = [];
     render();
     renderSpeciesComparison();
+    updateComparisonTray();
 });
 document.getElementById("closeComparison")?.addEventListener("click", () => {
     document.getElementById("speciesComparison")?.classList.add("hidden");
 });
 
+
 // Initial application start: load database records.
 loadSpecies();
+updateComparisonTray();
 
 console.log("WildSphere Animal Explorer initialized.");

@@ -101,21 +101,26 @@
     <!-- FILTERS -->
     <section class="site-container">
 
-        <div class="glass rounded-3xl p-5 md:p-7 mb-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="explorer-filter-panel glass rounded-3xl p-5 md:p-7 mb-8">
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+                <div>
+                    <p class="eyebrow mb-2">Find your species</p>
+                    <h2 class="text-xl md:text-2xl serif">Explore the catalogue</h2>
+                    <p class="text-sm text-gray-500 mt-1">Start with a search, then narrow results using filters.</p>
+                </div>
+                <button id="resetFilters" class="explorer-reset-button" type="button">↺ Reset all filters</button>
+            </div>
 
-                <div class="lg:col-span-2">
-                    <label class="text-xs text-gray-400 mb-2 block">Search species</label>
+            <div class="explorer-primary-filters">
+                <div class="explorer-search-field">
+                    <label for="searchInput">Search species</label>
                     <div class="search-box rounded-xl flex items-center gap-3 px-4">
-                        <span>⌕</span>
-                        <input id="searchInput" type="search"
-                            placeholder="Name, scientific name or keyword..."
-                            class="w-full py-3">
+                        <span aria-hidden="true">⌕</span>
+                        <input id="searchInput" type="search" placeholder="Name, scientific name or keyword..." class="w-full py-3">
                     </div>
                 </div>
-
-                <div>
-                    <label for="categoryFilter" class="text-xs text-gray-400 mb-2 block">Animal category</label>
+                <div class="explorer-filter-field">
+                    <label for="categoryFilter">Animal category</label>
                     <select id="categoryFilter" class="filter-select">
                         <option value="All">All categories</option>
                         <option value="Mammal">Mammals</option>
@@ -125,9 +130,8 @@
                         <option value="Amphibian">Amphibians</option>
                     </select>
                 </div>
-
-                <div>
-                    <label for="habitatFilter" class="text-xs text-gray-400 mb-2 block">Habitat</label>
+                <div class="explorer-filter-field">
+                    <label for="habitatFilter">Habitat</label>
                     <select id="habitatFilter" class="filter-select">
                         <option value="All">All habitats</option>
                         <option value="Savanna">Savanna</option>
@@ -141,57 +145,49 @@
                         <option value="Mountain">Mountain</option>
                     </select>
                 </div>
-
-                <div>
-                    <label for="regionFilter" class="text-xs text-gray-400 mb-2 block">Geographic region</label>
-                    <select id="regionFilter" class="filter-select">
-                        <option value="All">All regions</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label for="dietFilter" class="text-xs text-gray-400 mb-2 block">Diet</label>
-                    <select id="dietFilter" class="filter-select">
-                        <option value="All">All diets</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label for="statusFilter" class="text-xs text-gray-400 mb-2 block">Conservation status</label>
-                    <select id="statusFilter" class="filter-select">
-                        <option value="All">All statuses</option>
-                        <option value="Least Concern">Least Concern</option>
-                        <option value="Near Threatened">Near Threatened</option>
-                        <option value="Vulnerable">Vulnerable</option>
-                        <option value="Endangered">Endangered</option>
-                        <option value="Critically Endangered">Critically Endangered</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label for="sortFilter" class="text-xs text-gray-400 mb-2 block">Sort results</label>
-                    <select id="sortFilter" class="filter-select">
-                        <option value="default">Featured order</option>
-                        <option value="az">Name: A–Z</option>
-                        <option value="za">Name: Z–A</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="text-xs text-gray-400 mb-2 block">Favorites</label>
-                    <button id="favoritesToggle" class="filter-select w-full text-left">
-                        ♡ Show favorites only
-                    </button>
-                </div>
-
-                <div>
-                    <label class="text-xs text-gray-400 mb-2 block">Reset filters</label>
-                    <button id="resetFilters" class="filter-select w-full text-left hover:border-[#b7d3a5]">
-                        ↺ Reset everything
-                    </button>
-                </div>
-
             </div>
+
+            <details class="explorer-advanced-filters" open>
+                <summary>More filters <span>Region · Diet · Conservation status · Sort</span></summary>
+                <div class="explorer-advanced-grid">
+                    <div class="explorer-filter-field">
+                        <label for="regionFilter">Geographic region</label>
+                        <select id="regionFilter" class="filter-select"><option value="All">All regions</option></select>
+                    </div>
+                    <div class="explorer-filter-field">
+                        <label for="dietFilter">Diet</label>
+                        <select id="dietFilter" class="filter-select"><option value="All">All diets</option></select>
+                    </div>
+                    <div class="explorer-filter-field">
+                        <label for="statusFilter">Conservation status</label>
+                        <select id="statusFilter" class="filter-select">
+                            <option value="All">All statuses</option>
+                            <option value="Least Concern">Least Concern</option>
+                            <option value="Near Threatened">Near Threatened</option>
+                            <option value="Vulnerable">Vulnerable</option>
+                            <option value="Endangered">Endangered</option>
+                            <option value="Critically Endangered">Critically Endangered</option>
+                        </select>
+                    </div>
+                    <div class="explorer-filter-field">
+                        <label for="sortFilter">Sort results</label>
+                        <select id="sortFilter" class="filter-select">
+                            <option value="default">Featured order</option>
+                            <option value="az">Name: A–Z</option>
+                            <option value="za">Name: Z–A</option>
+                        </select>
+                    </div>
+                </div>
+            </details>
+            <div class="explorer-filter-actions">
+                <span class="text-xs text-gray-500">Personal collection</span>
+                <button id="favoritesToggle" class="explorer-action-button" type="button">♡ Show favorites only</button>
+            </div>
+        </div>
+
+        <div id="compareTray" class="compare-tray hidden" aria-live="polite">
+            <div><strong id="compareTrayCount">0 species selected</strong><span id="compareTrayHint"> Select up to three animals to compare their catalogue details.</span></div>
+            <button id="viewComparison" type="button" class="btn-primary !py-2.5 !px-5">View comparison ↓</button>
         </div>
 
         <!-- RESULTS -->
