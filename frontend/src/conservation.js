@@ -556,6 +556,79 @@ document.getElementById("conservationEmptyReset")
     .addEventListener("click", resetConservationFilters);
 
 // -------------------------------
+
+/* LIVE CATALOGUE CONSERVATION INSIGHTS */
+function escapeConservationText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+}
+
+function renderConservationBreakdown(elementId, rows, labelKey) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    if (!Array.isArray(rows) || rows.length === 0) {
+        element.innerHTML = '<p class="text-sm text-gray-500">No catalogue records available.</p>';
+        return;
+    }
+    const max = Math.max(...rows.map(row => Number(row.catalogueCount) || 0), 1);
+    element.innerHTML = rows.map(row => {
+        const label = escapeConservationText(row[labelKey] || "Not specified");
+        const count = Number(row.catalogueCount) || 0;
+        const width = Math.max(0, Math.min(100, count / max * 100));
+        return `<div>
+            <div class="flex justify-between gap-3 text-sm mb-1">
+                <span class="text-gray-300">${label}</span>
+                <span class="text-[#b7d3a5] tabular-nums">${count}</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full bg-[#b7d3a5]" style="width:${width}%"></div>
+            </div>
+        </div>`;
+    }).join("");
+}
+
+async function loadConservationOverview() {
+    const status = document.getElementById("conservationOverviewStatus");
+    const cards = document.getElementById("conservationOverviewCards");
+    if (!status || !cards || !window.API) return;
+
+    const metrics = [
+        ["Total catalogue species", "totalSpeciesInCatalogue"],
+        ["Living species", "livingSpeciesInCatalogue"],
+        ["Extinct species", "extinctSpeciesInCatalogue"],
+        ["At-risk records", "atRiskSpeciesInCatalogue"],
+        ["Featured living", "featuredLivingSpecies"]
+    ];
+
+    try {
+        const response = await API.request("/api/conservation/overview");
+        const data = response.data || {};
+        const summary = data.summary || {};
+        cards.innerHTML = metrics.map(([label, key]) => `<article class="glass rounded-2xl p-5">
+            <p class="text-xs text-gray-400 leading-5">${label}</p>
+            <p class="text-3xl serif text-[#b7d3a5] mt-2 tabular-nums">${Number(summary[key]) || 0}</p>
+        </article>`).join("");
+
+        renderConservationBreakdown("conservationStatusBreakdown", data.statusBreakdown, "status");
+        renderConservationBreakdown("conservationHabitatBreakdown", data.habitatBreakdown, "habitat");
+        renderConservationBreakdown("conservationRegionBreakdown", data.regionBreakdown, "region");
+
+        const updated = document.getElementById("conservationOverviewUpdated");
+        if (updated && data.generatedAt) {
+            const date = new Date(data.generatedAt);
+            updated.textContent = Number.isNaN(date.getTime())
+                ? ""
+                : `Catalogue snapshot generated ${date.toLocaleString()} · Counts reflect database records only.`;
+        }
+        status.textContent = "Live catalogue summary loaded.";
+    } catch (error) {
+        status.textContent = "Live catalogue insights are temporarily unavailable. The educational conservation guide remains available.";
+        cards.innerHTML = "";
+        console.error("Unable to load conservation overview:", error);
+    }
+}
+
 // INITIALIZATION
 // -------------------------------
 
@@ -564,5 +637,6 @@ renderStatusGuide();
 renderConservationSpecies();
 renderInitiatives();
 renderActions();
+loadConservationOverview();
 
 console.log("WildSphere Conservation Hub initialized.");
