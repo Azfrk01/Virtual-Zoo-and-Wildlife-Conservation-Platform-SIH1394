@@ -44,6 +44,7 @@ window.API = {
     async commonsImages(query) { return this.wildlife("/api/wildlife/commons-images?q=" + encodeURIComponent(query)); },
     async inatObservations(taxonId) { return this.wildlife("/api/wildlife/inat-observations?taxonId=" + encodeURIComponent(taxonId)); },
     async gbifOccurrences(taxonKey) { return this.wildlife("/api/wildlife/gbif-occurrences?taxonKey=" + encodeURIComponent(taxonKey)); },
+    async populationTrend(scientificName) { return this.wildlife("/api/wildlife/population-trend?scientificName=" + encodeURIComponent(scientificName)); },
     logout() {
         localStorage.removeItem("wildsphere_token");
         localStorage.removeItem("wildsphere_user");
