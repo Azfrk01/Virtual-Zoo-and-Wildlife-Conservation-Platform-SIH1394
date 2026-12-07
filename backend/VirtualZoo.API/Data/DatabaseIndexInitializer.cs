@@ -70,6 +70,29 @@ public sealed class DatabaseIndexInitializer
         await _db.Users.Indexes.CreateManyAsync(userIndexes, cancellationToken);
         await _db.QuizResults.Indexes.CreateManyAsync(quizIndexes, cancellationToken);
 
+        var progressIndexes = new[]
+        {
+            new CreateIndexModel<GamificationProfile>(
+                Builders<GamificationProfile>.IndexKeys.Ascending(p => p.UserId),
+                new CreateIndexOptions { Name = "idx_gamification_user_unique", Unique = true }),
+            new CreateIndexModel<GamificationProfile>(
+                Builders<GamificationProfile>.IndexKeys.Descending(p => p.TotalXp),
+                new CreateIndexOptions { Name = "idx_gamification_total_xp" })
+        };
+
+        var attemptIndexes = new[]
+        {
+            new CreateIndexModel<QuizAttempt>(
+                Builders<QuizAttempt>.IndexKeys.Ascending(a => a.UserId).Ascending(a => a.IsCompleted),
+                new CreateIndexOptions { Name = "idx_quiz_attempt_user_completed" }),
+            new CreateIndexModel<QuizAttempt>(
+                Builders<QuizAttempt>.IndexKeys.Ascending(a => a.ExpiresAt),
+                new CreateIndexOptions { Name = "idx_quiz_attempt_expiry", ExpireAfter = TimeSpan.FromDays(2) })
+        };
+
+        await _db.GamificationProfiles.Indexes.CreateManyAsync(progressIndexes, cancellationToken);
+        await _db.QuizAttempts.Indexes.CreateManyAsync(attemptIndexes, cancellationToken);
+
         _logger.LogInformation(
             "WildSphere database indexes verified for animal search, user lookup, and quiz history.");
     }
