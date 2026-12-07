@@ -1775,3 +1775,47 @@ h1, h2, h3, .serif {
     .compare-tray { align-items: flex-start; flex-direction: column; top: 76px; }
     .compare-tray button { width: 100%; }
 }
+
+
+/* Explorer daily discovery and comparison clarity */
+.animal-day-empty {
+    padding: 22px;
+    border: 1px dashed rgba(183,211,165,.28);
+    border-radius: 18px;
+    background: rgba(255,255,255,.025);
+}
+.compare-tray {
+    gap: 18px;
+}
+#compareTrayNames {
+    line-height: 1.5;
+}
+#speciesComparison {
+    border-color: rgba(183,211,165,.24);
+    background: linear-gradient(145deg, rgba(183,211,165,.045), rgba(255,255,255,.02));
+}
+#comparisonTable {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 14px;
+}
+#comparisonTable table {
+    width: 100%;
+}
+#comparisonTable thead {
+    position: sticky;
+    top: 0;
+    background: #102016;
+    z-index: 2;
+}
+#comparisonTable tbody tr:nth-child(even) {
+    background: rgba(255,255,255,.025);
+}
+#comparisonTable th, #comparisonTable td {
+    line-height: 1.55;
+}
+@media (max-width: 560px) {
+    #speciesComparison { padding: 18px; }
+    #comparisonTable { margin-inline: -2px; }
+}
