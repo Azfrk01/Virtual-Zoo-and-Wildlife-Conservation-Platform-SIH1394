@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | WildSphere</title>
     <link rel="stylesheet" href="./dist/styles.css">
+<link rel="stylesheet" href="./src/admin-theme.css">
     <style>
         body { background:#07110d; color:#e5eee7; font-family:Arial,sans-serif; }
         .admin-card { background:#102019; border:1px solid #243c2e; border-radius:18px; padding:22px; }
@@ -50,21 +51,21 @@
             <h3 class="font-bold text-lg">Animal Management</h3>
             <p class="text-sm text-gray-400 mt-1">Add, edit, search and delete animal records.</p>
         </button>
-        <button type="button" class="admin-card text-left opacity-80">
+        <a href="conservation.html" class="admin-card text-left block">
             <div class="text-2xl mb-3">🌿</div>
-            <h3 class="font-bold text-lg">Conservation</h3>
-            <p class="text-sm text-gray-400 mt-1">Conservation content management — coming next.</p>
-        </button>
-        <button type="button" class="admin-card text-left opacity-80">
+            <h3 class="font-bold text-lg">Conservation Overview</h3>
+            <p class="text-sm text-gray-400 mt-1">Review biodiversity intelligence and conservation insights.</p>
+        </a>
+        <a href="admin-content.html" class="admin-card text-left block">
             <div class="text-2xl mb-3">📚</div>
-            <h3 class="font-bold text-lg">Learning</h3>
-            <p class="text-sm text-gray-400 mt-1">Manage educational content and quizzes — coming next.</p>
-        </button>
-        <button type="button" class="admin-card text-left opacity-80">
+            <h3 class="font-bold text-lg">Content & Learning</h3>
+            <p class="text-sm text-gray-400 mt-1">Manage habitats, quiz questions and platform health.</p>
+        </a>
+        <a href="admin-users.html" class="admin-card text-left block">
             <div class="text-2xl mb-3">👥</div>
-            <h3 class="font-bold text-lg">Users</h3>
-            <p class="text-sm text-gray-400 mt-1">User management — coming next.</p>
-        </button>
+            <h3 class="font-bold text-lg">User Management</h3>
+            <p class="text-sm text-gray-400 mt-1">Manage accounts, access status and administrator roles.</p>
+        </a>
     </section>
 
     <div id="adminMessage" class="mb-5 text-sm"></div>
