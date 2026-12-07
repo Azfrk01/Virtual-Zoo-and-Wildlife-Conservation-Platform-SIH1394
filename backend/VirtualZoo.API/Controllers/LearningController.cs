@@ -160,8 +160,21 @@ public class LearningController : ControllerBase
     public async Task<IActionResult> Leaderboard([FromQuery] int limit = 10)
     {
         limit = Math.Clamp(limit, 1, 50);
-        var profiles = await _db.GamificationProfiles.Find(_ => true)
+        var profiles = await _db.GamificationProfiles.Find(p => p.TotalXp > 0)
             .SortByDescending(p => p.TotalXp).ThenByDescending(p => p.QuizzesCompleted).Limit(limit).ToListAsync();
+
+        // Include the signed-in learner's profile if a transient leaderboard query missed it.
+        // This keeps the public ranking endpoint consistent with the progress shown on Profile.
+        var currentUserId = CurrentUserId();
+        if (currentUserId != null && profiles.All(p => p.UserId != currentUserId))
+        {
+            var ownProfile = await _db.GamificationProfiles.Find(p => p.UserId == currentUserId).FirstOrDefaultAsync();
+            if (ownProfile != null && ownProfile.TotalXp > 0)
+                profiles.Add(ownProfile);
+        }
+
+        profiles = profiles.OrderByDescending(p => p.TotalXp)
+            .ThenByDescending(p => p.QuizzesCompleted).Take(limit).ToList();
         var ids = profiles.Select(p => p.UserId).ToList();
         var users = await _db.Users.Find(u => ids.Contains(u.Id!)).Project(u => new { u.Id, u.FullName }).ToListAsync();
         var names = users.ToDictionary(u => u.Id!, u => u.FullName);
