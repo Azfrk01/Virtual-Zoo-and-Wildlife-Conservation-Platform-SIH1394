@@ -588,6 +588,73 @@ function renderConservationBreakdown(elementId, rows, labelKey) {
     }).join("");
 }
 
+function normalizeConservationStatus(value) {
+    const status = String(value || "").trim().toLowerCase();
+    const aliases = {
+        cr: "Critically Endangered",
+        "critically endangered": "Critically Endangered",
+        en: "Endangered",
+        endangered: "Endangered",
+        vu: "Vulnerable",
+        vulnerable: "Vulnerable",
+        nt: "Near Threatened",
+        "near threatened": "Near Threatened",
+        lc: "Least Concern",
+        "least concern": "Least Concern",
+        dd: "Data Deficient",
+        "data deficient": "Data Deficient",
+        ew: "Extinct in the Wild",
+        "extinct in the wild": "Extinct in the Wild",
+        ex: "Extinct",
+        extinct: "Extinct"
+    };
+    return aliases[status] || (value ? String(value).trim() : "Not specified");
+}
+
+function buildConservationOverviewFromAnimals(animals) {
+    const isExtinct = animal => Boolean(animal.isExtinct ?? animal.IsExtinct) ||
+        normalizeConservationStatus(animal.conservationStatus ?? animal.ConservationStatus) === "Extinct";
+    const statusOf = animal => normalizeConservationStatus(animal.conservationStatus ?? animal.ConservationStatus);
+    const countBy = (key, label) => {
+        const counts = new Map();
+        animals.forEach(animal => {
+            const value = String(animal[key] ?? animal[key[0].toUpperCase() + key.slice(1)] ?? "").trim() || "Not specified";
+            counts.set(value, (counts.get(value) || 0) + 1);
+        });
+        return [...counts.entries()]
+            .map(([value, catalogueCount]) => ({ [label]: value, catalogueCount }))
+            .sort((a, b) => b.catalogueCount - a.catalogueCount)
+            .slice(0, 10);
+    };
+
+    const statusCounts = new Map();
+    animals.forEach(animal => {
+        const status = statusOf(animal);
+        statusCounts.set(status, (statusCounts.get(status) || 0) + 1);
+    });
+
+    return {
+        generatedAt: new Date().toISOString(),
+        dataScope: "WildSphere catalogue records; not global population totals",
+        summary: {
+            totalSpeciesInCatalogue: animals.length,
+            extinctSpeciesInCatalogue: animals.filter(isExtinct).length,
+            livingSpeciesInCatalogue: animals.filter(animal => !isExtinct(animal)).length,
+            atRiskSpeciesInCatalogue: animals.filter(animal =>
+                !isExtinct(animal) && ["Critically Endangered", "Endangered", "Vulnerable"].includes(statusOf(animal))
+            ).length,
+            featuredLivingSpecies: animals.filter(animal =>
+                Boolean(animal.isFeatured ?? animal.IsFeatured) && !isExtinct(animal)
+            ).length
+        },
+        statusBreakdown: [...statusCounts.entries()]
+            .map(([status, catalogueCount]) => ({ status, catalogueCount }))
+            .sort((a, b) => b.catalogueCount - a.catalogueCount),
+        habitatBreakdown: countBy("habitat", "habitat"),
+        regionBreakdown: countBy("region", "region")
+    };
+}
+
 async function loadConservationOverview() {
     const status = document.getElementById("conservationOverviewStatus");
     const cards = document.getElementById("conservationOverviewCards");
@@ -602,9 +669,27 @@ async function loadConservationOverview() {
     ];
 
     try {
-        const response = await API.request("/api/conservation/overview");
-        // This endpoint returns summary at the root; accept an optional data envelope too.
-        const data = response.data?.summary ? response.data : response;
+        let data = null;
+        let usedFallback = false;
+
+        try {
+            const response = await API.request("/api/conservation/overview");
+            data = response.data?.summary ? response.data : response;
+        } catch (overviewError) {
+            console.warn("Conservation overview endpoint unavailable; trying animal catalogue:", overviewError);
+        }
+
+        if (!data?.summary || Number(data.summary.totalSpeciesInCatalogue) === 0) {
+            const animalResponse = await API.request("/api/animals?page=1&pageSize=100&sortBy=name");
+            const animals = Array.isArray(animalResponse.data) ? animalResponse.data : [];
+            if (animals.length > 0) {
+                data = buildConservationOverviewFromAnimals(animals);
+                usedFallback = true;
+            } else if (!data?.summary) {
+                throw new Error("The API returned no conservation summary and no animal catalogue records.");
+            }
+        }
+
         const summary = data.summary || {};
         cards.innerHTML = metrics.map(([label, key]) => `<article class="glass rounded-2xl p-5">
             <p class="text-xs text-gray-400 leading-5">${label}</p>
@@ -619,10 +704,14 @@ async function loadConservationOverview() {
         if (updated && data.generatedAt) {
             const date = new Date(data.generatedAt);
             updated.textContent = Number.isNaN(date.getTime())
-                ? ""
+                ? "Counts reflect WildSphere database records only."
                 : `Catalogue snapshot generated ${date.toLocaleString()} · Counts reflect database records only.`;
         }
-        status.textContent = "Live catalogue summary loaded.";
+        status.textContent = usedFallback
+            ? "Catalogue data loaded from the animal records endpoint."
+            : Number(summary.totalSpeciesInCatalogue) > 0
+                ? "Live catalogue summary loaded."
+                : "No animal records are currently available in the WildSphere catalogue.";
     } catch (error) {
         status.textContent = "Live catalogue insights are temporarily unavailable. The educational conservation guide remains available.";
         cards.innerHTML = "";
