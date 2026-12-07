@@ -278,7 +278,7 @@ public class WildlifeDataController : ControllerBase
                     item.url, scope = item.global ? "Global" : "Regional"
                 }),
                 populationEstimate = (object?)null,
-                note = "This is the population trend reported in IUCN assessments, not a live animal count. A numeric population estimate is shown only when the assessment explicitly provides one.",
+                note = "This panel reports the population trend recorded in IUCN assessments; it does not calculate or infer a numeric population count.",
                 source = "IUCN Red List of Threatened Species API v4",
                 sourceUrl = "https://www.iucnredlist.org/",
                 retrievedAt = DateTimeOffset.UtcNow
