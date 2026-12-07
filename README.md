@@ -15,6 +15,11 @@ WildSphere is a full-stack wildlife education and conservation platform. It brin
 | Learning Centre | https://wilderness-wildlife-platform.onrender.com/learning.html |
 | Conservation Hub | https://wilderness-wildlife-platform.onrender.com/conservation.html |
 | Lost / Extinct Species | https://wilderness-wildlife-platform.onrender.com/extinct.html |
+| Account | https://wilderness-wildlife-platform.onrender.com/account.html |
+| User Profile (login required) | https://wilderness-wildlife-platform.onrender.com/profile.html |
+| Admin Portal (admin role required) | https://wilderness-wildlife-platform.onrender.com/admin.html |
+| Admin Content (admin role required) | https://wilderness-wildlife-platform.onrender.com/admin-content.html |
+| Admin Users (admin role required) | https://wilderness-wildlife-platform.onrender.com/admin-users.html |
 | GitHub repository | https://github.com/Azfrk01/Virtual-Zoo-and-Wildlife-Conservation-Platform-SIH1394 |
 
 The frontend is hosted on Render. It communicates with the ASP.NET Core API hosted at `https://virtual-zoo-and-wildlife-conservation.onrender.com`. Application data is stored in MongoDB Atlas.
