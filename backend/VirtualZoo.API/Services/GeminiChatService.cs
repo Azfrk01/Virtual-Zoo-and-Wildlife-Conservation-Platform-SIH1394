@@ -116,9 +116,19 @@ namespace VirtualZoo.API.Services
             }
             throw new InvalidOperationException("Gemini did not return an identification result.");
         }
+        private static string GetModeInstruction(string mode) => mode switch
+        {
+            "animal-facts" => "MODE: ANIMAL FACTS EXPERT. Prioritize accurate species profiles, taxonomy, physical traits, diet, behaviour, adaptations, habitat and fascinating verified facts. Explain uncertainty and distinguish similar species.",
+            "conservation" => "MODE: CONSERVATION ADVISOR. Prioritize threats, habitat protection, responsible actions, conservation methods and credible organizations. Do not invent live project details, population trends, or IUCN categories. Clearly date and qualify estimates.",
+            "emergency" => "MODE: WILDLIFE EMERGENCY GUIDE. Prioritize human and animal safety. Tell users to keep distance, avoid touching, feeding, chasing, restraining or treating wildlife, secure people and pets, and contact local wildlife authorities or qualified rescuers. Ask for country/region only if needed to identify the correct authority. Never provide risky capture or veterinary procedures.",
+            "education" => "MODE: WILDLIFE EDUCATOR. Explain concepts step by step for learners, define scientific terms, use examples and short knowledge checks when useful. Adapt complexity to the user's level.",
+            _ => "MODE: WILDLIFE EXPERT. Answer general wildlife, animal, conservation and WildSphere questions accurately and clearly."
+        };
+
         public async Task<string> GenerateReplyAsync(
             IReadOnlyList<GeminiChatMessage> messages,
             string animalCatalogue,
+            string mode,
             CancellationToken cancellationToken)
         {
             var apiKey = _configuration["GEMINI_API_KEY"];
@@ -137,7 +147,7 @@ namespace VirtualZoo.API.Services
                 {
                     parts = new[]
                     {
-                        new { text = SystemInstruction + "\n\nCurrent WildSphere animal catalogue:\n" + animalCatalogue }
+                        new { text = SystemInstruction + "\n\nSelected assistant mode:\n" + GetModeInstruction(mode) + "\n\nCurrent WildSphere animal catalogue:\n" + animalCatalogue }
                     }
                 },
                 contents,
