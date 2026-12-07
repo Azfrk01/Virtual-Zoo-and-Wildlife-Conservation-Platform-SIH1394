@@ -14,6 +14,7 @@ builder.Services.Configure<MongoDBSettings>(
 
 builder.Services.AddSingleton<MongoDbContext>();
 builder.Services.AddSingleton<MongoDbSeeder>();
+builder.Services.AddSingleton<DatabaseIndexInitializer>();
 builder.Services.AddSingleton<MongoDbService>();
 builder.Services.AddSingleton<JwtService>();
 
@@ -68,6 +69,7 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 await app.Services.GetRequiredService<MongoDbSeeder>().SeedAsync();
+await app.Services.GetRequiredService<DatabaseIndexInitializer>().EnsureIndexesAsync();
 
 if (app.Environment.IsDevelopment())
 {
