@@ -40,7 +40,10 @@ async function loadSpecies() {
         }));
 
         populateDynamicFilters();
-        await loadFavorites();
+        try { await loadFavorites(); } catch (favoriteError) {
+            console.warn("Favorites unavailable; continuing Explorer without them.", favoriteError);
+            state.favorites = [];
+        }
         render();
         renderAnimalOfTheDay();
         renderSpeciesComparison();
@@ -559,20 +562,36 @@ function escapeExplorerHTML(value) {
 function renderAnimalOfTheDay() {
     const container = document.getElementById("animalOfDayContent");
     if (!container) return;
-    if (!species.length) {
-        container.innerHTML = '<p class="text-gray-400">No species are available for today’s discovery yet.</p>';
+
+    const availableSpecies = species.filter(animal => animal && animal.id && animal.name);
+    if (!availableSpecies.length) {
+        container.innerHTML = `
+            <div class="animal-day-empty" role="status">
+                <p class="font-semibold text-amber-200">Today's discovery could not be selected.</p>
+                <p class="text-sm text-gray-400 mt-2">The catalogue has not returned any usable animal profiles yet.</p>
+                <button id="retryAnimalDay" type="button" class="btn-outline mt-4">Retry catalogue</button>
+            </div>`;
+        container.querySelector("#retryAnimalDay")?.addEventListener("click", loadSpecies);
         return;
     }
+
+    // Stable daily selection: sort by ID first so database ordering changes
+    // do not cause the featured animal to jump during the same day.
+    const stableSpecies = [...availableSpecies].sort((a, b) =>
+        String(a.id).localeCompare(String(b.id)));
     const now = new Date();
-    const yearStart = Date.UTC(now.getUTCFullYear(), 0, 0);
-    const dayNumber = Math.floor((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - yearStart) / 86400000);
-    const animal = species[(dayNumber - 1) % species.length];
+    const dateKey = now.getUTCFullYear() * 1000 +
+        Math.floor((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) -
+        Date.UTC(now.getUTCFullYear(), 0, 1)) / 86400000);
+    const index = dateKey % stableSpecies.length;
+    const animal = stableSpecies[index];
+
     container.innerHTML = `
         <img src="${escapeExplorerHTML(animal.image)}" alt="${escapeExplorerHTML(animal.name)}"
              class="w-full h-56 md:h-64 object-cover rounded-2xl" loading="lazy"
              onerror="this.onerror=null;this.src='./assets/animals/placeholder.svg';">
         <div>
-            <p class="text-xs uppercase tracking-widest text-[#a5c89b] mb-2">${escapeExplorerHTML(animal.category)} · ${escapeExplorerHTML(animal.status)}</p>
+            <p class="text-xs uppercase tracking-widest text-[#a5c89b] mb-2">Today's featured species · ${escapeExplorerHTML(animal.category)} · ${escapeExplorerHTML(animal.status)}</p>
             <h3 class="text-3xl serif mb-1">${escapeExplorerHTML(animal.name)}</h3>
             <p class="italic text-gray-400 mb-4">${escapeExplorerHTML(animal.scientific)}</p>
             <p class="text-gray-300 leading-7 mb-5">${escapeExplorerHTML(animal.description)}</p>
@@ -658,10 +677,22 @@ function updateComparisonTray() {
     if (hint) hint.textContent = total < 2
         ? " Select at least one more animal to compare side by side."
         : " Your comparison is ready. Open the table to review differences.";
+    const names = document.getElementById("compareTrayNames");
+    if (names) {
+        const selectedAnimals = state.comparisonIds
+            .map(id => species.find(animal => animal.id === id))
+            .filter(Boolean);
+        names.textContent = selectedAnimals.length
+            ? "Selected: " + selectedAnimals.map(animal => animal.name).join(" · ")
+            : "";
+    }
     const view = document.getElementById("viewComparison");
     if (view) {
         view.disabled = total < 2;
-        view.textContent = total < 2 ? "Select one more species" : "View comparison ↓";
+        view.textContent = total < 2 ? "Select one more species" : "Open side-by-side comparison ↓";
+        view.setAttribute("aria-label", total < 2
+            ? "Select at least two animals to compare"
+            : "Scroll to the side-by-side animal comparison");
     }
 }
 
