@@ -170,12 +170,23 @@
                       "; confidence: " + (gbif.confidence ?? "not provided") + "/100" +
                       (gbif.sourceUrl ? " · Source: " + gbif.sourceUrl : "")
                     : "**GBIF:** No confident name match returned.";
+                const occurrence = data.occurrenceSummary || {};
+                const countryRows = (occurrence.topCountriesByRecordCount || []).map(item =>
+                    "- " + (item.code || "Unknown country") + ": " + Number(item.records || 0).toLocaleString() + " records"
+                );
+                const occurrenceText = occurrence.totalOccurrenceRecords !== undefined
+                    ? "**Indexed occurrence records:** " + Number(occurrence.totalOccurrenceRecords).toLocaleString() +
+                      (countryRows.length ? "\\n\\n**Countries with the most indexed records:**\\n" + countryRows.join("\\n") : "") +
+                      (occurrence.sourceUrl ? "\\n\\nSource: " + occurrence.sourceUrl : "") +
+                      "\\n\\n> These are biodiversity occurrence records, not the number of animals alive or a population estimate."
+                    : (occurrence.message || "Occurrence summary is not available for this taxonomic match.");
                 const reply = "# 🔎 Species research: " + data.query +
-                    "\n\n## iNaturalist taxonomy matches\n" +
-                    (inat.length ? inat.join("\n") : "No iNaturalist taxon matches returned.") +
-                    "\n\n## GBIF taxonomy match\n" + gbifText +
-                    "\n\n> **Data scope:** " + data.notice +
-                    "\n\n**Retrieved:** " + new Date(data.retrievedAt).toLocaleString();
+                    "\\n\\n## iNaturalist taxonomy matches\\n" +
+                    (inat.length ? inat.join("\\n") : "No iNaturalist taxon matches returned.") +
+                    "\\n\\n## GBIF taxonomy match\\n" + gbifText +
+                    "\\n\\n## GBIF occurrence records\\n" + occurrenceText +
+                    "\\n\\n> **Data scope:** " + data.notice +
+                    "\\n\\n**Retrieved:** " + new Date(data.retrievedAt).toLocaleString();
                 typing.remove();
                 addMessage(reply, "bot");
                 conversation.push({ role: "user", content: text }, { role: "assistant", content: reply });
