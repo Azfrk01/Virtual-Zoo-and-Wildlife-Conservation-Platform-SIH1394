@@ -13,205 +13,243 @@ namespace VirtualZoo.API.Controllers;
 public class LearningController : ControllerBase
 {
     private readonly MongoDbContext _db;
+    public LearningController(MongoDbContext db) => _db = db;
 
-    public LearningController(MongoDbContext db)
-    {
-        _db = db;
-    }
-
-    // GET: api/learning/videos
     [HttpGet("videos")]
     public async Task<IActionResult> GetVideos()
     {
-        var videos = await _db.EducationalVideos
-            .Find(v => v.IsActive)
-            .SortByDescending(v => v.IsFeatured)
-            .ToListAsync();
-
-        return Ok(new
-        {
-            success = true,
-            count = videos.Count,
-            data = videos
-        });
+        var videos = await _db.EducationalVideos.Find(v => v.IsActive)
+            .SortByDescending(v => v.IsFeatured).ToListAsync();
+        return Ok(new { success = true, count = videos.Count, data = videos });
     }
 
-    // GET: api/learning/videos/{id}
     [HttpGet("videos/{id}")]
     public async Task<IActionResult> GetVideo(string id)
     {
-        if (!ObjectId.TryParse(id, out _))
-            return BadRequest();
-
-        var video = await _db.EducationalVideos
-            .Find(v => v.Id == id && v.IsActive)
-            .FirstOrDefaultAsync();
-
-        if (video == null)
-            return NotFound();
-
-        return Ok(new { success = true, data = video });
+        if (!ObjectId.TryParse(id, out _)) return BadRequest();
+        var video = await _db.EducationalVideos.Find(v => v.Id == id && v.IsActive).FirstOrDefaultAsync();
+        return video == null ? NotFound() : Ok(new { success = true, data = video });
     }
 
-    // GET: api/learning/questions
-    // Correct answers are deliberately not returned.
+    // Legacy practice endpoint. It never awards XP or creates a result.
     [HttpGet("questions")]
-    public async Task<IActionResult> GetQuestions(
-        [FromQuery] string? category,
-        [FromQuery] string? difficulty,
-        [FromQuery] int count = 10)
+    public async Task<IActionResult> GetQuestions([FromQuery] string? category, [FromQuery] string? difficulty, [FromQuery] int count = 10)
     {
         count = Math.Clamp(count, 1, 50);
-
         var filter = Builders<QuizQuestion>.Filter.Eq(q => q.IsActive, true);
-
         if (!string.IsNullOrWhiteSpace(category))
-        {
-            filter &= Builders<QuizQuestion>.Filter.Regex(
-                q => q.Category,
-                new MongoDB.Bson.BsonRegularExpression(category, "i")
-            );
-        }
-
+            filter &= Builders<QuizQuestion>.Filter.Regex(q => q.Category, new BsonRegularExpression(BsonRegularExpression.Escape(category), "i"));
         if (!string.IsNullOrWhiteSpace(difficulty))
-        {
-            filter &= Builders<QuizQuestion>.Filter.Regex(
-                q => q.Difficulty,
-                new MongoDB.Bson.BsonRegularExpression(difficulty, "i")
-            );
-        }
-
-        var questions = await _db.QuizQuestions
-            .Find(filter)
-            .Limit(count)
-            .ToListAsync();
-
-        var safeQuestions = questions.Select(q => new
-        {
-            id = q.Id ?? "",
-            question = q.Question,
-            category = q.Category,
-            difficulty = q.Difficulty,
-            options = q.Options,
-            relatedAnimal = q.RelatedAnimal
-        });
-
-        return Ok(new
-        {
-            success = true,
-            count = questions.Count,
-            data = safeQuestions
-        });
+            filter &= Builders<QuizQuestion>.Filter.Regex(q => q.Difficulty, new BsonRegularExpression(BsonRegularExpression.Escape(difficulty), "i"));
+        var questions = await _db.QuizQuestions.Find(filter).Limit(count).ToListAsync();
+        return Ok(new { success = true, count = questions.Count, data = questions.Select(SafeQuestion) });
     }
 
-    // POST: api/learning/answer
+    // Legacy answer-check endpoint remains for practice only; it grants no XP.
     [HttpPost("answer")]
-    public async Task<IActionResult> CheckAnswer(
-        [FromBody] AnswerRequest request)
+    public async Task<IActionResult> CheckAnswer([FromBody] AnswerRequest request)
     {
-        if (!ObjectId.TryParse(request.QuestionId, out _))
-            return BadRequest();
-
-        var question = await _db.QuizQuestions
-            .Find(q => q.Id == request.QuestionId && q.IsActive)
-            .FirstOrDefaultAsync();
-
-        if (question == null)
-            return NotFound();
-
-        var correct = request.SelectedAnswerIndex ==
-                      question.CorrectAnswerIndex;
-
-        return Ok(new
-        {
-            success = true,
-            correct,
-            correctAnswerIndex = question.CorrectAnswerIndex,
-            explanation = question.Explanation
-        });
+        if (!ObjectId.TryParse(request.QuestionId, out _) || request.SelectedAnswerIndex < 0) return BadRequest();
+        var question = await _db.QuizQuestions.Find(q => q.Id == request.QuestionId && q.IsActive).FirstOrDefaultAsync();
+        if (question == null) return NotFound();
+        var correct = request.SelectedAnswerIndex == question.CorrectAnswerIndex;
+        return Ok(new { success = true, correct, correctAnswerIndex = question.CorrectAnswerIndex, explanation = question.Explanation });
     }
 
-    // POST: api/learning/results
+    [Authorize]
+    [HttpPost("attempts")]
+    public async Task<IActionResult> StartAttempt([FromBody] StartQuizRequest request)
+    {
+        var userId = CurrentUserId();
+        if (userId == null) return Unauthorized();
+        var count = Math.Clamp(request.Count, 1, 20);
+        var filter = Builders<QuizQuestion>.Filter.Eq(q => q.IsActive, true);
+        if (!string.IsNullOrWhiteSpace(request.Category))
+            filter &= Builders<QuizQuestion>.Filter.Regex(q => q.Category, new BsonRegularExpression(BsonRegularExpression.Escape(request.Category), "i"));
+        var questions = await _db.QuizQuestions.Aggregate()
+            .Match(filter).Sample(count).ToListAsync();
+        if (questions.Count == 0) return Conflict(new { success = false, message = "No quiz questions are available for this category." });
+
+        var attempt = new QuizAttempt {
+            UserId = userId, QuizCategory = string.IsNullOrWhiteSpace(request.Category) ? "Wildlife" : request.Category.Trim(),
+            QuestionIds = questions.Select(q => q.Id!).ToArray(), CreatedAt = DateTime.UtcNow,
+            ExpiresAt = DateTime.UtcNow.AddHours(2)
+        };
+        await _db.QuizAttempts.InsertOneAsync(attempt);
+        return Ok(new { success = true, attemptId = attempt.Id, expiresAt = attempt.ExpiresAt,
+            count = questions.Count, data = questions.Select(SafeQuestion) });
+    }
+
+    [Authorize]
+    [HttpPost("attempts/{attemptId}/answer")]
+    public async Task<IActionResult> SubmitAttemptAnswer(string attemptId, [FromBody] AttemptAnswerRequest request)
+    {
+        var userId = CurrentUserId();
+        if (userId == null) return Unauthorized();
+        if (!ObjectId.TryParse(attemptId, out _) || !ObjectId.TryParse(request.QuestionId, out _) || request.SelectedAnswerIndex < 0)
+            return BadRequest(new { message = "Invalid attempt or answer." });
+
+        var attempt = await _db.QuizAttempts.Find(a => a.Id == attemptId && a.UserId == userId).FirstOrDefaultAsync();
+        if (attempt == null) return NotFound();
+        if (attempt.IsCompleted || attempt.ExpiresAt <= DateTime.UtcNow) return Conflict(new { message = "This quiz attempt is closed." });
+        if (!attempt.QuestionIds.Contains(request.QuestionId)) return BadRequest(new { message = "Question does not belong to this attempt." });
+        if (attempt.Answers.Any(a => a.QuestionId == request.QuestionId)) return Conflict(new { message = "This question has already been answered." });
+
+        var question = await _db.QuizQuestions.Find(q => q.Id == request.QuestionId && q.IsActive).FirstOrDefaultAsync();
+        if (question == null) return Conflict(new { message = "Question is no longer available." });
+        if (request.SelectedAnswerIndex >= question.Options.Length) return BadRequest(new { message = "Selected option is out of range." });
+
+        var correct = request.SelectedAnswerIndex == question.CorrectAnswerIndex;
+        var answer = new QuizAttemptAnswer { QuestionId = request.QuestionId, SelectedAnswerIndex = request.SelectedAnswerIndex, IsCorrect = correct };
+        var update = Builders<QuizAttempt>.Update.Push(a => a.Answers, answer);
+        var updated = await _db.QuizAttempts.FindOneAndUpdateAsync(
+            a => a.Id == attemptId && a.UserId == userId && !a.IsCompleted &&
+                 a.ExpiresAt > DateTime.UtcNow && !a.Answers.Any(x => x.QuestionId == request.QuestionId),
+            update, new FindOneAndUpdateOptions<QuizAttempt> { ReturnDocument = ReturnDocument.After });
+        if (updated == null) return Conflict(new { message = "Answer could not be recorded. Refresh your quiz state." });
+
+        return Ok(new { success = true, correct, correctAnswerIndex = question.CorrectAnswerIndex,
+            explanation = question.Explanation, answeredCount = updated.Answers.Count, totalQuestions = updated.QuestionIds.Length });
+    }
+
+    [Authorize]
+    [HttpPost("attempts/{attemptId}/complete")]
+    public async Task<IActionResult> CompleteAttempt(string attemptId)
+    {
+        var userId = CurrentUserId();
+        if (userId == null) return Unauthorized();
+        if (!ObjectId.TryParse(attemptId, out _)) return BadRequest();
+        var attempt = await _db.QuizAttempts.Find(a => a.Id == attemptId && a.UserId == userId).FirstOrDefaultAsync();
+        if (attempt == null) return NotFound();
+        if (attempt.IsCompleted)
+            return Ok(new { success = true, alreadyCompleted = true, correctAnswers = attempt.CorrectAnswers,
+                totalQuestions = attempt.QuestionIds.Length, xpAwarded = attempt.XpAwarded, progress = await GetProgressForUser(userId) });
+        if (attempt.ExpiresAt <= DateTime.UtcNow) return Conflict(new { message = "This quiz attempt has expired." });
+        if (attempt.Answers.Count != attempt.QuestionIds.Length) return Conflict(new { message = "Answer every question before completing the quiz." });
+
+        var correct = attempt.Answers.Count(a => a.IsCorrect);
+        var total = attempt.QuestionIds.Length;
+        var xp = Math.Max(5, correct * 10 + (correct == total ? 20 : 0));
+        var now = DateTime.UtcNow;
+        var completed = await _db.QuizAttempts.FindOneAndUpdateAsync(
+            a => a.Id == attemptId && a.UserId == userId && !a.IsCompleted && a.Answers.Count == a.QuestionIds.Length,
+            Builders<QuizAttempt>.Update.Set(a => a.IsCompleted, true).Set(a => a.CompletedAt, now)
+                .Set(a => a.CorrectAnswers, correct).Set(a => a.XpAwarded, xp),
+            new FindOneAndUpdateOptions<QuizAttempt> { ReturnDocument = ReturnDocument.After });
+        if (completed == null) return Conflict(new { message = "This quiz attempt was completed in another request." });
+
+        var result = new QuizResult { UserId = userId, QuizCategory = attempt.QuizCategory,
+            TotalQuestions = total, CorrectAnswers = correct, ScorePercentage = Math.Round((double)correct / total * 100, 2), CompletedAt = now };
+        await _db.QuizResults.InsertOneAsync(result);
+        var progress = await AwardProgress(userId, correct, total, xp, now);
+        return Ok(new { success = true, correctAnswers = correct, totalQuestions = total,
+            scorePercentage = result.ScorePercentage, xpAwarded = xp, progress });
+    }
+
+    [Authorize]
+    [HttpGet("progress")]
+    public async Task<IActionResult> MyProgress()
+    {
+        var userId = CurrentUserId();
+        if (userId == null) return Unauthorized();
+        return Ok(new { success = true, data = await GetProgressForUser(userId) });
+    }
+
+    [HttpGet("leaderboard")]
+    public async Task<IActionResult> Leaderboard([FromQuery] int limit = 10)
+    {
+        limit = Math.Clamp(limit, 1, 50);
+        var profiles = await _db.GamificationProfiles.Find(_ => true)
+            .SortByDescending(p => p.TotalXp).ThenByDescending(p => p.QuizzesCompleted).Limit(limit).ToListAsync();
+        var ids = profiles.Select(p => p.UserId).ToList();
+        var users = await _db.Users.Find(u => ids.Contains(u.Id!)).Project(u => new { u.Id, u.FullName }).ToListAsync();
+        var names = users.ToDictionary(u => u.Id!, u => u.FullName);
+        return Ok(new { success = true, data = profiles.Select((p, i) => new {
+            rank = i + 1, displayName = names.TryGetValue(p.UserId, out var name) ? name : "Wildlife Explorer",
+            totalXp = p.TotalXp, level = p.Level, quizzesCompleted = p.QuizzesCompleted, currentStreak = p.CurrentStreak
+        }) });
+    }
+
+    [Authorize]
+    [HttpGet("daily-challenge")]
+    public async Task<IActionResult> DailyChallenge()
+    {
+        var userId = CurrentUserId();
+        if (userId == null) return Unauthorized();
+        var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var completed = await _db.QuizAttempts.Find(a => a.UserId == userId && a.IsCompleted &&
+            a.CompletedAt != null && a.CompletedAt.Value >= DateTime.UtcNow.Date).AnyAsync();
+        var questions = await _db.QuizQuestions.Find(q => q.IsActive)
+            .SortBy(q => q.Id).ToListAsync();
+        if (questions.Count == 0) return Ok(new { success = true, date = today, completed, challenge = (object?)null });
+        var dayNumber = DateTime.UtcNow.DayOfYear;
+        var selected = questions[dayNumber % questions.Count];
+        return Ok(new { success = true, date = today, completed,
+            challenge = new { id = selected.Id, question = SafeQuestion(selected), rewardXp = 25 } });
+    }
+
+    // Legacy route is intentionally disabled: client-submitted scores cannot earn progress.
     [Authorize]
     [HttpPost("results")]
-    public async Task<IActionResult> SaveResult(
-        [FromBody] QuizResultRequest request)
-    {
-        var userIdString = User.FindFirst("userId")?.Value;
+    public IActionResult SaveResult([FromBody] QuizResultRequest request) =>
+        Conflict(new { success = false, message = "Client-submitted scores are no longer accepted. Complete a server-managed quiz attempt instead." });
 
-        if (!ObjectId.TryParse(userIdString, out _))
-            return Unauthorized();
-
-        var userId = userIdString!;
-
-        if (request.TotalQuestions <= 0 ||
-            request.CorrectAnswers < 0 ||
-            request.CorrectAnswers > request.TotalQuestions)
-        {
-            return BadRequest(new
-            {
-                success = false,
-                message = "Invalid quiz result."
-            });
-        }
-
-        var result = new QuizResult
-        {
-            UserId = userId,
-            QuizCategory = request.QuizCategory,
-            TotalQuestions = request.TotalQuestions,
-            CorrectAnswers = request.CorrectAnswers,
-            ScorePercentage = Math.Round(
-                (double)request.CorrectAnswers /
-                request.TotalQuestions * 100, 2),
-            CompletedAt = DateTime.UtcNow
-        };
-
-        await _db.QuizResults.InsertOneAsync(result);
-
-        return Ok(new
-        {
-            success = true,
-            message = "Quiz result saved.",
-            data = result
-        });
-    }
-
-    // GET: api/learning/results/my
     [Authorize]
     [HttpGet("results/my")]
     public async Task<IActionResult> MyResults()
     {
-        var userIdString = User.FindFirst("userId")?.Value;
+        var userId = CurrentUserId();
+        if (userId == null) return Unauthorized();
+        var results = await _db.QuizResults.Find(r => r.UserId == userId)
+            .SortByDescending(r => r.CompletedAt).ToListAsync();
+        return Ok(new { success = true, count = results.Count, data = results });
+    }
 
-        if (!ObjectId.TryParse(userIdString, out _))
-            return Unauthorized();
+    private string? CurrentUserId()
+    {
+        var id = User.FindFirst("userId")?.Value;
+        return ObjectId.TryParse(id, out _) ? id : null;
+    }
 
-        var userId = userIdString!;
+    private static object SafeQuestion(QuizQuestion q) => new {
+        id = q.Id ?? "", question = q.Question, category = q.Category,
+        difficulty = q.Difficulty, options = q.Options, relatedAnimal = q.RelatedAnimal
+    };
 
-        var results = await _db.QuizResults
-            .Find(r => r.UserId == userId)
-            .SortByDescending(r => r.CompletedAt)
-            .ToListAsync();
+    private async Task<object> GetProgressForUser(string userId)
+    {
+        var p = await _db.GamificationProfiles.Find(x => x.UserId == userId).FirstOrDefaultAsync();
+        return p ?? new GamificationProfile { UserId = userId };
+    }
 
-        return Ok(new
-        {
-            success = true,
-            count = results.Count,
-            data = results
-        });
+    private async Task<object> AwardProgress(string userId, int correct, int total, int xp, DateTime now)
+    {
+        var filter = Builders<GamificationProfile>.Filter.Eq(p => p.UserId, userId);
+        var p = await _db.GamificationProfiles.Find(filter).FirstOrDefaultAsync();
+        var today = now.ToString("yyyy-MM-dd");
+        var yesterday = now.AddDays(-1).ToString("yyyy-MM-dd");
+        var streak = p == null ? 1 : p.LastActivityDateUtc == today ? p.CurrentStreak :
+            p.LastActivityDateUtc == yesterday ? p.CurrentStreak + 1 : 1;
+        var achievements = p?.Achievements ?? [];
+        void Add(string key) { if (!achievements.Contains(key)) achievements.Add(key); }
+        var completed = (p?.QuizzesCompleted ?? 0) + 1;
+        if (completed >= 1) Add("first-quiz");
+        if (completed >= 5) Add("quiz-explorer");
+        if (completed >= 10) Add("dedicated-naturalist");
+        if (correct == total) Add("perfect-score");
+        if (streak >= 3) Add("three-day-streak");
+        if (streak >= 7) Add("week-of-wildlife");
+        var update = Builders<GamificationProfile>.Update
+            .Inc(x => x.TotalXp, xp).Set(x => x.Level, ((p?.TotalXp ?? 0) + xp) / 100 + 1)
+            .Set(x => x.QuizzesCompleted, completed).Set(x => x.PerfectQuizzes, (p?.PerfectQuizzes ?? 0) + (correct == total ? 1 : 0))
+            .Set(x => x.CurrentStreak, streak).Set(x => x.LongestStreak, Math.Max(p?.LongestStreak ?? 0, streak))
+            .Set(x => x.LastActivityDateUtc, today).Set(x => x.Achievements, achievements).Set(x => x.UpdatedAt, now);
+        await _db.GamificationProfiles.UpdateOneAsync(filter, update, new UpdateOptions { IsUpsert = true });
+        return await GetProgressForUser(userId);
     }
 }
 
-public class AnswerRequest
-{
-    public string QuestionId { get; set; } = "";
-    public int SelectedAnswerIndex { get; set; }
-}
-
-public class QuizResultRequest
-{
-    public string QuizCategory { get; set; } = "General";
-    public int TotalQuestions { get; set; }
-    public int CorrectAnswers { get; set; }
-}
+public sealed class AnswerRequest { public string QuestionId { get; set; } = ""; public int SelectedAnswerIndex { get; set; } }
+public sealed class QuizResultRequest { public string QuizCategory { get; set; } = "General"; public int TotalQuestions { get; set; } public int CorrectAnswers { get; set; } }
+public sealed class StartQuizRequest { public string Category { get; set; } = "Wildlife"; public int Count { get; set; } = 20; }
+public sealed class AttemptAnswerRequest { public string QuestionId { get; set; } = ""; public int SelectedAnswerIndex { get; set; } }
