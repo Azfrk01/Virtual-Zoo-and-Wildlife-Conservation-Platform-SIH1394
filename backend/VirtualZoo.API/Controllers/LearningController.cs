@@ -191,17 +191,44 @@ public class LearningController : ControllerBase
         var userId = CurrentUserId();
         if (userId == null) return Unauthorized();
         var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
-        var completed = await _db.QuizAttempts.Find(a => a.UserId == userId && a.IsCompleted &&
-            a.CompletedAt != null && a.CompletedAt.Value >= DateTime.UtcNow.Date).AnyAsync();
-        var questions = await _db.QuizQuestions.Find(q => q.IsActive)
-            .SortBy(q => q.Id).ToListAsync();
-        if (questions.Count == 0) return Ok(new { success = true, date = today, completed, challenge = (object?)null });
-        var dayNumber = DateTime.UtcNow.DayOfYear;
-        var selected = questions[dayNumber % questions.Count];
-        return Ok(new { success = true, date = today, completed,
+        var questions = await _db.QuizQuestions.Find(q => q.IsActive).SortBy(q => q.Id).ToListAsync();
+        if (questions.Count == 0) return Ok(new { success = true, date = today, completed = false, challenge = (object?)null });
+        var selected = questions[DateTime.UtcNow.DayOfYear % questions.Count];
+        var completion = await _db.DailyChallengeCompletions.Find(x => x.UserId == userId && x.ChallengeDateUtc == today).FirstOrDefaultAsync();
+        return Ok(new { success = true, date = today, completed = completion != null,
+            result = completion == null ? null : new { completion.IsCorrect, completion.XpAwarded },
             challenge = new { id = selected.Id, question = SafeQuestion(selected), rewardXp = 25 } });
     }
 
+    [Authorize]
+    [HttpPost("daily-challenge/complete")]
+    public async Task<IActionResult> CompleteDailyChallenge([FromBody] DailyChallengeAnswerRequest request)
+    {
+        var userId = CurrentUserId();
+        if (userId == null) return Unauthorized();
+        if (!ObjectId.TryParse(request.QuestionId, out _) || request.SelectedAnswerIndex < 0) return BadRequest();
+        var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var questions = await _db.QuizQuestions.Find(q => q.IsActive).SortBy(q => q.Id).ToListAsync();
+        if (questions.Count == 0) return Conflict(new { message = "No daily challenge is available." });
+        var selected = questions[DateTime.UtcNow.DayOfYear % questions.Count];
+        if (selected.Id != request.QuestionId) return Conflict(new { message = "This is not today\u0027s challenge question." });
+        if (request.SelectedAnswerIndex >= selected.Options.Length) return BadRequest(new { message = "Selected option is out of range." });
+        var correct = request.SelectedAnswerIndex == selected.CorrectAnswerIndex;
+        var xp = correct ? 25 : 5;
+        var completion = new DailyChallengeCompletion { UserId = userId, QuestionId = selected.Id!, ChallengeDateUtc = today,
+            SelectedAnswerIndex = request.SelectedAnswerIndex, IsCorrect = correct, XpAwarded = xp, CompletedAt = DateTime.UtcNow };
+        try { await _db.DailyChallengeCompletions.InsertOneAsync(completion); }
+        catch (MongoWriteException ex) when (ex.WriteError?.Category == ServerErrorCategory.DuplicateKey)
+        { return Conflict(new { message = "You have already completed today\u0027s challenge." }); }
+        var profileFilter = Builders<GamificationProfile>.Filter.Eq(x => x.UserId, userId);
+        var profile = await _db.GamificationProfiles.Find(profileFilter).FirstOrDefaultAsync();
+        var newXp = (profile?.TotalXp ?? 0) + xp;
+        await _db.GamificationProfiles.UpdateOneAsync(profileFilter,
+            Builders<GamificationProfile>.Update.Inc(x => x.TotalXp, xp).Set(x => x.Level, newXp / 100 + 1).Set(x => x.UpdatedAt, DateTime.UtcNow),
+            new UpdateOptions { IsUpsert = true });
+        return Ok(new { success = true, correct, correctAnswerIndex = selected.CorrectAnswerIndex,
+            explanation = selected.Explanation, xpAwarded = xp, progress = await GetProgressForUser(userId) });
+    }
     // Legacy route is intentionally disabled: client-submitted scores cannot earn progress.
     [Authorize]
     [HttpPost("results")]
@@ -267,3 +294,5 @@ public sealed class AnswerRequest { public string QuestionId { get; set; } = "";
 public sealed class QuizResultRequest { public string QuizCategory { get; set; } = "General"; public int TotalQuestions { get; set; } public int CorrectAnswers { get; set; } }
 public sealed class StartQuizRequest { public string Category { get; set; } = "Wildlife"; public int Count { get; set; } = 20; }
 public sealed class AttemptAnswerRequest { public string QuestionId { get; set; } = ""; public int SelectedAnswerIndex { get; set; } }
+
+public sealed class DailyChallengeAnswerRequest { public string QuestionId { get; set; } = ""; public int SelectedAnswerIndex { get; set; } }
