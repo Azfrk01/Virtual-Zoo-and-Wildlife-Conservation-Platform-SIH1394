@@ -1,0 +1,68 @@
+/* WildSphere responsive layout and spacing safeguards
+   Presentation-only overrides. No component behaviour or data logic is changed. */
+:root{scroll-padding-top:96px}
+html{scroll-behavior:smooth}
+body{overflow-x:clip}
+main{width:100%;min-width:0}
+img,svg,video,canvas,iframe{max-width:100%}
+.grid>*{min-width:0}
+.flex>*{min-width:0}
+input,select,textarea{max-width:100%;min-width:0}
+button,a{max-width:100%}
+p,h1,h2,h3,h4,label,button,a,td,th{overflow-wrap:break-word}
+table{max-width:100%}
+pre,code{overflow-wrap:anywhere;white-space:pre-wrap}
+.overflow-x-auto{max-width:100%;overscroll-behavior-x:contain}
+.site-container{width:min(1180px,calc(100% - 48px));margin-left:auto;margin-right:auto}
+main>.site-container+.site-container{margin-top:clamp(2rem,4vw,3.5rem)}
+#extinctionTimeline{gap:18px;margin-bottom:28px}
+#extinctionTimeline>.timeline-card{height:100%;min-width:0}
+.timeline-card{overflow-wrap:anywhere}
+.explorer-primary-filters,.explorer-advanced-grid{min-width:0}
+.explorer-primary-filters>* ,.explorer-advanced-grid>*{min-width:0}
+.compare-tray{min-width:0;flex-wrap:wrap}
+#comparisonTable{width:100%;max-width:100%;overflow-x:auto}
+#comparisonTable table{min-width:640px}
+.profile-main,.account-main,.account-layout{min-width:0;max-width:100%}
+.profile-history-box,.profile-collection-card,.profile-card,.profile-section{min-width:0}
+.profile-history-box{overflow-x:auto}
+.learning-stats-grid,.profile-stats-grid{min-width:0}
+.learning-stat,.profile-stat-card{min-width:0;overflow-wrap:anywhere}
+.conservation-hero,.learning-hero{min-width:0}
+.conservation-hero-content,.learning-hero-content{width:100%;min-width:0}
+.viewer-wrap,#pano,.animal-360-player-wrap,.wildlife-map-view{max-width:100%;min-width:0}
+.viewer-wrap{isolation:isolate}
+.viewer-controls{max-width:calc(100% - 20px)}
+.scene-info{overflow-wrap:anywhere}
+.guided-tour-bar,.guided-tour-actions{min-width:0}
+.modal-box,.modal-bg,[role=dialog]{max-width:100vw}
+@media(max-width:900px){
+ .site-container{width:calc(100% - 40px)}
+ .main-navigation,.header-navigation{gap:12px}
+}
+@media(max-width:768px){
+ .site-container{width:calc(100% - 32px)}
+ main>.site-container+.site-container{margin-top:2rem}
+ .compare-tray{align-items:flex-start}
+ .conservation-hero,.learning-hero{padding:clamp(22px,5vw,32px)}
+ .viewer-controls{gap:6px}
+}
+@media(max-width:560px){
+ .site-container{width:calc(100% - 28px)}
+ .timeline-container{grid-template-columns:1fr;gap:14px}
+ .learning-stats-grid,.profile-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .guided-tour-bar{align-items:stretch}
+ .guided-tour-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .guided-tour-actions button{min-width:0;white-space:normal}
+ .profile-main{padding-left:0;padding-right:0}
+}
+@media(max-width:380px){
+ .site-container{width:calc(100% - 24px)}
+ .learning-stats-grid,.profile-stats-grid{gap:10px}
+ .learning-stat-number,.profile-stat-number{font-size:clamp(22px,7vw,29px)}
+ .guided-tour-actions{grid-template-columns:1fr}
+ .viewer-controls button{width:36px;height:36px;min-width:36px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
