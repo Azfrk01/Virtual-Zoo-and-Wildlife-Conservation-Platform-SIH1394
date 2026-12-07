@@ -4,7 +4,12 @@
     const css = document.createElement("style");
     css.textContent = `
     #wildlifeChatWidget{position:fixed;right:18px;bottom:18px;z-index:99999;font-family:inherit}
-    #wildlifeChatToggle{width:58px;height:58px;border-radius:50%;background:#182c1e;color:#b7d3a5;border:1px solid #b7d3a5;box-shadow:0 6px 25px #0007;font-size:25px;cursor:pointer}
+    #wildlifeChatToggle{width:60px;height:60px;border-radius:19px;background:linear-gradient(145deg,#203b2a,#102218);color:#d8e7ce;border:1px solid rgba(183,211,165,.58);box-shadow:0 8px 26px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08);display:grid;place-items:center;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+    #wildlifeChatToggle:hover{transform:translateY(-3px);border-color:#d9bd72;box-shadow:0 12px 30px rgba(0,0,0,.42),0 0 0 4px rgba(183,211,165,.08)}
+    #wildlifeChatToggle:focus-visible{outline:3px solid #d9bd72;outline-offset:4px}
+    #wildlifeChatToggle svg{width:29px;height:29px;display:block}
+    #wildlifeChatToggle .wc-icon-bubble{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    #wildlifeChatToggle .wc-icon-dots{fill:#d9bd72;stroke:none}
     #wildlifeChatPanel{display:none;position:absolute;right:0;bottom:74px;width:min(460px,calc(100vw - 28px));height:min(640px,calc(100dvh - 100px));background:#0d1b12;border:1px solid #ffffff20;border-radius:20px;overflow:hidden;flex-direction:column;box-shadow:0 18px 55px #0009}
     #wildlifeChatPanel.open{display:flex}
     #wcHeader{padding:17px 18px;background:#182c1e;color:#b7d3a5;font-weight:700;display:flex;justify-content:space-between;align-items:center;font-size:15px;min-height:58px}
@@ -37,7 +42,14 @@
     const widget = document.createElement("div");
     widget.id = "wildlifeChatWidget";
     widget.innerHTML = `
-        <button id="wildlifeChatToggle" title="Wildlife Assistant" aria-label="Open wildlife assistant">🐾</button>
+        <button id="wildlifeChatToggle" type="button" title="WildSphere AI Assistant" aria-label="Open WildSphere AI Assistant">
+            <svg viewBox="0 0 32 32" role="img" aria-hidden="true" focusable="false">
+                <path class="wc-icon-bubble" d="M7.2 6.5h17.6a3.7 3.7 0 0 1 3.7 3.7v9.1a3.7 3.7 0 0 1-3.7 3.7h-8.2l-6.2 4v-4H7.2a3.7 3.7 0 0 1-3.7-3.7v-9.1a3.7 3.7 0 0 1 3.7-3.7Z"/>
+                <circle class="wc-icon-dots" cx="11" cy="14.8" r="1.5"/>
+                <circle class="wc-icon-dots" cx="16" cy="14.8" r="1.5"/>
+                <circle class="wc-icon-dots" cx="21" cy="14.8" r="1.5"/>
+            </svg>
+        </button>
         <div id="wildlifeChatPanel" role="dialog" aria-label="Wildlife assistant">
             <div id="wcHeader"><span>WildSphere AI Assistant</span><div style="display:flex;align-items:center;gap:12px"><button id="wcNewChat" type="button" title="Start a new conversation" style="font-size:11px;border:1px solid #b7d3a555;border-radius:8px;padding:6px 8px">New chat</button><button id="wcClose" aria-label="Close chat">×</button></div></div>
             <div id="wcMessages" aria-live="polite"></div>
