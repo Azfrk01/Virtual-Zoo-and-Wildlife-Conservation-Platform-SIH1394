@@ -374,6 +374,109 @@ async function loadTaxonomy(animal) {
 }
 
 
+
+ // GBIF DISTRIBUTION MAP — recorded coordinate observations only
+let distributionMapRequestId = 0;
+let distributionMapInstance = null;
+
+async function loadDistributionMap(animal) {
+    const status = document.getElementById("distributionMapStatus");
+    const mapElement = document.getElementById("distributionMap");
+    const sourceLink = document.getElementById("distributionMapSource");
+    if (!status || !mapElement) return;
+
+    const requestId = ++distributionMapRequestId;
+    if (distributionMapInstance) {
+        distributionMapInstance.remove();
+        distributionMapInstance = null;
+    }
+    status.textContent = "Finding a confident GBIF species match...";
+    mapElement.innerHTML = "";
+
+    try {
+        const match = await API.gbifSearch(animal.scientific);
+        if (requestId !== distributionMapRequestId || state.currentDetail !== animal.id) return;
+        const matchType = String(match.matchType || "").toUpperCase();
+        const confidence = Number(match.confidence || 0);
+        const taxonKey = Number(match.usageKey || 0);
+
+        if (!taxonKey || !(matchType === "EXACT" || confidence >= 90)) {
+            status.textContent = "A sufficiently confident GBIF species match was not found. The map was not generated.";
+            mapElement.innerHTML = '<p class="p-4 text-sm text-gray-400">No verified taxon key available.</p>';
+            return;
+        }
+
+        const data = await API.gbifOccurrences(taxonKey);
+        if (requestId !== distributionMapRequestId || state.currentDetail !== animal.id) return;
+
+        const records = Array.isArray(data.results) ? data.results : [];
+        const points = records.filter(record => {
+            const lat = Number(record.decimalLatitude);
+            const lng = Number(record.decimalLongitude);
+            return Number.isFinite(lat) && Number.isFinite(lng) &&
+                lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+        });
+
+        if (sourceLink) {
+            sourceLink.href = "https://www.gbif.org/occurrence/search?taxon_key=" + encodeURIComponent(taxonKey);
+        }
+
+        if (!points.length) {
+            status.textContent = "GBIF returned no coordinate-bearing records in the current sample.";
+            mapElement.innerHTML = '<p class="p-4 text-sm text-gray-400">No mappable observations were returned. This does not mean the species is absent from an area.</p>';
+            return;
+        }
+
+        if (!window.L || typeof window.L.map !== "function") {
+            status.textContent = "The map library could not load. Open the GBIF source link to inspect the records.";
+            return;
+        }
+
+        status.textContent = `Showing ${points.length} georeferenced records from the returned sample of ${Number(data.count || points.length).toLocaleString()} GBIF records. This is not a complete species range map.`;
+        distributionMapInstance = L.map(mapElement, { scrollWheelZoom: false }).setView([20, 0], 2);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 18,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
+        }).addTo(distributionMapInstance);
+
+        const bounds = [];
+        points.forEach(record => {
+            const lat = Number(record.decimalLatitude);
+            const lng = Number(record.decimalLongitude);
+            const marker = L.circleMarker([lat, lng], {
+                radius: 6,
+                color: "#d6e9c7",
+                weight: 1,
+                fillColor: "#6e9a68",
+                fillOpacity: 0.8
+            }).addTo(distributionMapInstance);
+            const country = record.country || record.countryCode || "Country not recorded";
+            const date = record.eventDate ? String(record.eventDate).slice(0, 10) : "Date not recorded";
+            const basis = record.basisOfRecord || "Record type not recorded";
+            const occurrenceUrl = record.key
+                ? "https://www.gbif.org/occurrence/" + encodeURIComponent(record.key)
+                : "https://www.gbif.org/occurrence/search?taxon_key=" + encodeURIComponent(taxonKey);
+            marker.bindPopup(
+                `<div><strong>${escapeExplorerHTML(country)}</strong><br><span>${escapeExplorerHTML(date)}</span><br><span>${escapeExplorerHTML(basis)}</span><br><a href="${occurrenceUrl}" target="_blank" rel="noopener noreferrer">Open GBIF record</a></div>`
+            );
+            bounds.push([lat, lng]);
+        });
+
+        if (bounds.length === 1) distributionMapInstance.setView(bounds[0], 5);
+        else distributionMapInstance.fitBounds(bounds, { padding: [24, 24], maxZoom: 5 });
+        requestAnimationFrame(() => {
+            if (requestId === distributionMapRequestId && distributionMapInstance) {
+                distributionMapInstance.invalidateSize();
+            }
+        });
+    } catch (error) {
+        if (requestId !== distributionMapRequestId || state.currentDetail !== animal.id) return;
+        console.error("GBIF distribution map failed:", error);
+        status.textContent = "Distribution records are temporarily unavailable. Try opening this animal again later.";
+        mapElement.innerHTML = '<p class="p-4 text-sm text-gray-400">Map data could not be loaded.</p>';
+    }
+}
+
  // IUCN POPULATION TREND TRACKER
 let populationTrendRequestId = 0;
 
@@ -660,6 +763,7 @@ function openDetails(id) {
     renderRelatedSpecies(animal);
     loadTaxonomy(animal);
     loadPopulationTrend(animal);
+    loadDistributionMap(animal);
 
     updateModalFavoriteButton(id);
 
