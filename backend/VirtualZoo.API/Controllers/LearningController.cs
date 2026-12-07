@@ -38,9 +38,9 @@ public class LearningController : ControllerBase
         count = Math.Clamp(count, 1, 50);
         var filter = Builders<QuizQuestion>.Filter.Eq(q => q.IsActive, true);
         if (!string.IsNullOrWhiteSpace(category))
-            filter &= Builders<QuizQuestion>.Filter.Regex(q => q.Category, new BsonRegularExpression(BsonRegularExpression.Escape(category), "i"));
+            filter &= Builders<QuizQuestion>.Filter.Regex(q => q.Category, new BsonRegularExpression(Regex.Escape(category), "i"));
         if (!string.IsNullOrWhiteSpace(difficulty))
-            filter &= Builders<QuizQuestion>.Filter.Regex(q => q.Difficulty, new BsonRegularExpression(BsonRegularExpression.Escape(difficulty), "i"));
+            filter &= Builders<QuizQuestion>.Filter.Regex(q => q.Difficulty, new BsonRegularExpression(Regex.Escape(difficulty), "i"));
         var questions = await _db.QuizQuestions.Find(filter).Limit(count).ToListAsync();
         return Ok(new { success = true, count = questions.Count, data = questions.Select(SafeQuestion) });
     }
@@ -65,7 +65,7 @@ public class LearningController : ControllerBase
         var count = Math.Clamp(request.Count, 1, 20);
         var filter = Builders<QuizQuestion>.Filter.Eq(q => q.IsActive, true);
         if (!string.IsNullOrWhiteSpace(request.Category))
-            filter &= Builders<QuizQuestion>.Filter.Regex(q => q.Category, new BsonRegularExpression(BsonRegularExpression.Escape(request.Category), "i"));
+            filter &= Builders<QuizQuestion>.Filter.Regex(q => q.Category, new BsonRegularExpression(Regex.Escape(request.Category), "i"));
         var questions = await _db.QuizQuestions.Aggregate()
             .Match(filter).Sample(count).ToListAsync();
         if (questions.Count == 0) return Conflict(new { success = false, message = "No quiz questions are available for this category." });
