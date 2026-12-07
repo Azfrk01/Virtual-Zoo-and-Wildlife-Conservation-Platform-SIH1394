@@ -719,6 +719,79 @@ async function loadConservationOverview() {
     }
 }
 
+
+/* COUNTRY BIODIVERSITY INTELLIGENCE — GBIF */
+const countryNames = {
+    IN: "India", US: "United States", BR: "Brazil", AU: "Australia", ID: "Indonesia",
+    ZA: "South Africa", KE: "Kenya", GB: "United Kingdom", CA: "Canada", MX: "Mexico",
+    CN: "China", NZ: "New Zealand"
+};
+const iucnCategoryNames = {
+    CR: "Critically Endangered", EN: "Endangered", VU: "Vulnerable",
+    NT: "Near Threatened", LC: "Least Concern", DD: "Data Deficient",
+    EW: "Extinct in the Wild", EX: "Extinct", NE: "Not Evaluated"
+};
+
+function renderCountryFacet(targetId, rows, labelMap = {}) {
+    const target = document.getElementById(targetId);
+    if (!target) return;
+    if (!Array.isArray(rows) || rows.length === 0) {
+        target.innerHTML = '<p class="text-sm text-gray-500">No facet data returned by GBIF for this country.</p>';
+        return;
+    }
+    const max = Math.max(...rows.map(row => Number(row.count) || 0), 1);
+    target.innerHTML = rows.map(row => {
+        const raw = String(row.name || "Not specified");
+        const label = escapeConservationText(labelMap[raw] || raw.replaceAll("_", " ").toLowerCase().replace(/\\b\\w/g, char => char.toUpperCase()));
+        const count = Number(row.count) || 0;
+        const width = Math.max(0, Math.min(100, count / max * 100));
+        return `<div>
+            <div class="flex justify-between gap-3 text-sm mb-1"><span class="text-gray-300">${label}</span><span class="text-[#b7d3a5] tabular-nums">${count.toLocaleString()}</span></div>
+            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-[#b7d3a5]" style="width:${width}%"></div></div>
+        </div>`;
+    }).join("");
+}
+
+async function loadCountryBiodiversity() {
+    const select = document.getElementById("biodiversityCountry");
+    const status = document.getElementById("countryBiodiversityStatus");
+    const results = document.getElementById("countryBiodiversityResults");
+    const button = document.getElementById("loadCountryBiodiversity");
+    if (!select || !status || !results || !button || !window.API) return;
+    const country = select.value;
+    button.disabled = true;
+    button.textContent = "Loading…";
+    status.textContent = `Retrieving GBIF occurrence records for ${countryNames[country] || country}…`;
+    results.classList.add("hidden");
+    try {
+        const data = await API.countryBiodiversity(country);
+        const metrics = document.getElementById("countryBiodiversityMetrics");
+        metrics.innerHTML = [
+            ["Indexed occurrence records", Number(data.totalOccurrenceRecords || 0).toLocaleString()],
+            ["Top taxa returned", String((data.mostRecordedTaxa || []).length)],
+            ["Country", countryNames[data.country] || data.country]
+        ].map(([label, value]) => `<article class="glass rounded-2xl p-5"><p class="text-xs text-gray-400">${label}</p><p class="text-2xl serif text-[#b7d3a5] mt-2">${escapeConservationText(value)}</p></article>`).join("");
+        renderCountryFacet("countryStatusBreakdown", data.iucnCategoryRecords, iucnCategoryNames);
+        renderCountryFacet("countryRecordBreakdown", data.occurrenceRecordTypes);
+        const taxa = document.getElementById("countryTopTaxa");
+        const topTaxa = Array.isArray(data.mostRecordedTaxa) ? data.mostRecordedTaxa : [];
+        taxa.innerHTML = topTaxa.length ? topTaxa.map(item => `<div class="flex justify-between gap-3 text-sm border-b border-white/5 pb-2"><a class="text-gray-200 hover:text-[#b7d3a5] underline" href="${escapeConservationText(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeConservationText(item.scientificName)}</a><span class="text-[#b7d3a5] tabular-nums">${Number(item.occurrenceRecords || 0).toLocaleString()}</span></div>`).join("") : '<p class="text-sm text-gray-500">No species-key facets were returned.</p>';
+        document.getElementById("countryBiodiversityNote").textContent = data.interpretation || "GBIF occurrence records are not population estimates or a complete national inventory.";
+        document.getElementById("countryBiodiversitySource").href = data.sourceUrl || "https://www.gbif.org/";
+        results.classList.remove("hidden");
+        status.textContent = `Loaded GBIF records for ${countryNames[data.country] || data.country}. Retrieved ${new Date(data.retrievedAt).toLocaleString()}.`;
+    } catch (error) {
+        status.textContent = error.message || "Country biodiversity data is temporarily unavailable.";
+    } finally {
+        button.disabled = false;
+        button.textContent = "Load country insights";
+    }
+}
+const countryLoadButton = document.getElementById("loadCountryBiodiversity");
+if (countryLoadButton) countryLoadButton.addEventListener("click", loadCountryBiodiversity);
+const countrySelect = document.getElementById("biodiversityCountry");
+if (countrySelect) countrySelect.addEventListener("change", loadCountryBiodiversity);
+
 // INITIALIZATION
 // -------------------------------
 
