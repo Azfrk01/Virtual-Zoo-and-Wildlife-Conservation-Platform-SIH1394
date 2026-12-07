@@ -92,6 +92,11 @@ public sealed class DatabaseIndexInitializer
 
         await _db.GamificationProfiles.Indexes.CreateManyAsync(progressIndexes, cancellationToken);
         await _db.QuizAttempts.Indexes.CreateManyAsync(attemptIndexes, cancellationToken);
+        var dailyChallengeIndexes = new[]
+        {
+            new CreateIndexModel<DailyChallengeCompletion>(Builders<DailyChallengeCompletion>.IndexKeys.Ascending(x => x.UserId).Ascending(x => x.ChallengeDateUtc), new CreateIndexOptions { Name = "idx_daily_challenge_user_date", Unique = true })
+        };
+        await _db.DailyChallengeCompletions.Indexes.CreateManyAsync(dailyChallengeIndexes, cancellationToken);
 
         _logger.LogInformation(
             "WildSphere database indexes verified for animal search, user lookup, and quiz history.");
