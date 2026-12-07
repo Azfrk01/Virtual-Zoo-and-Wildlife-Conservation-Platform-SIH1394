@@ -146,7 +146,7 @@
             return;
         }
 
-        const researchMatch = text.match(/^\\/research\\s+(.+)$/i);
+        const researchMatch = text.match(/^\/research\s+(.+)$/i);
         if (researchMatch) {
             busy = true;
             sendButton.disabled = true;
@@ -161,21 +161,21 @@
                 const inat = (data.inaturalist?.results || []).map(item =>
                     "- **" + (item.preferredCommonName || item.name || "Taxon") + "** — " +
                     (item.name || "Scientific name unavailable") + " (" + (item.rank || "rank unavailable") + ")" +
-                    (item.sourceUrl ? " · [iNaturalist record](" + item.sourceUrl + ")" : "")
+                    (item.sourceUrl ? " · Source: " + item.sourceUrl : "")
                 );
                 const gbif = data.gbif?.result || {};
                 const gbifText = gbif.scientificName
                     ? "**GBIF match:** " + gbif.scientificName + " (" + (gbif.rank || "rank unavailable") + ")" +
                       "; match type: " + (gbif.matchType || "not specified") +
                       "; confidence: " + (gbif.confidence ?? "not provided") + "/100" +
-                      (gbif.sourceUrl ? " · [GBIF record](" + gbif.sourceUrl + ")" : "")
+                      (gbif.sourceUrl ? " · Source: " + gbif.sourceUrl : "")
                     : "**GBIF:** No confident name match returned.";
                 const reply = "# 🔎 Species research: " + data.query +
-                    "\\n\\n## iNaturalist taxonomy matches\\n" +
-                    (inat.length ? inat.join("\\n") : "No iNaturalist taxon matches returned.") +
-                    "\\n\\n## GBIF taxonomy match\\n" + gbifText +
-                    "\\n\\n> **Data scope:** " + data.notice +
-                    "\\n\\n**Retrieved:** " + new Date(data.retrievedAt).toLocaleString();
+                    "\n\n## iNaturalist taxonomy matches\n" +
+                    (inat.length ? inat.join("\n") : "No iNaturalist taxon matches returned.") +
+                    "\n\n## GBIF taxonomy match\n" + gbifText +
+                    "\n\n> **Data scope:** " + data.notice +
+                    "\n\n**Retrieved:** " + new Date(data.retrievedAt).toLocaleString();
                 typing.remove();
                 addMessage(reply, "bot");
                 conversation.push({ role: "user", content: text }, { role: "assistant", content: reply });
