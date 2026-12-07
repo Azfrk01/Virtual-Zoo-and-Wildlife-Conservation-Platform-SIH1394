@@ -180,6 +180,122 @@ public class WildlifeDataController : ControllerBase
             return StatusCode(502, new { message = "A wildlife research source returned an unreadable response." });
         }
     }
+
+    [HttpGet("population-trend")]
+    public async Task<IActionResult> PopulationTrend([FromQuery] string scientificName, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(scientificName) || scientificName.Trim().Length > 120)
+            return BadRequest(new { message = "Enter a valid scientific name (maximum 120 characters)." });
+
+        var token = _configuration["IUCN:ApiKey"];
+        if (string.IsNullOrWhiteSpace(token))
+            return StatusCode(503, new { configured = false, message = "IUCN population research is not configured yet. The administrator must add the IUCN API token to the backend environment." });
+
+        var parts = scientificName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length < 2)
+            return BadRequest(new { message = "A genus and species scientific name are required." });
+
+        var genus = parts[0];
+        var speciesName = parts[1];
+        var cacheKey = "iucn-population-trend:" + (genus + " " + speciesName).ToLowerInvariant();
+        if (_cache.TryGetValue(cacheKey, out object? cached)) return Ok(cached);
+
+        var client = _clients.CreateClient("wildlife");
+        client.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+
+        try
+        {
+            var lookupUrl = "https://api.iucnredlist.org/api/v4/taxa/scientific_name?genus_name="
+                + Uri.EscapeDataString(genus) + "&species_name=" + Uri.EscapeDataString(speciesName);
+            using var lookupResponse = await client.GetAsync(lookupUrl, cancellationToken);
+            if (lookupResponse.StatusCode == System.Net.HttpStatusCode.NotFound)
+                return NotFound(new { configured = true, available = false, message = "No IUCN Red List assessment was found for this species." });
+            if (lookupResponse.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+                return StatusCode(429, new { message = "IUCN rate limit reached. Please wait before trying again." });
+            lookupResponse.EnsureSuccessStatusCode();
+
+            using var lookupJson = System.Text.Json.JsonDocument.Parse(await lookupResponse.Content.ReadAsStringAsync(cancellationToken));
+            var root = lookupJson.RootElement;
+            if (!root.TryGetProperty("assessments", out var assessments) || assessments.ValueKind != System.Text.Json.JsonValueKind.Array || assessments.GetArrayLength() == 0)
+                return NotFound(new { configured = true, available = false, message = "IUCN has no assessment records for this species." });
+
+            var records = assessments.EnumerateArray()
+                .Select(item => new
+                {
+                    id = item.TryGetProperty("assessment_id", out var id) && id.TryGetInt64(out var idValue) ? idValue : 0,
+                    latest = item.TryGetProperty("latest", out var latest) && latest.ValueKind == System.Text.Json.JsonValueKind.True,
+                    date = item.TryGetProperty("assessment_date", out var date) ? date.GetString() : null,
+                    year = item.TryGetProperty("year_published", out var year) ? year.ToString() : null,
+                    category = item.TryGetProperty("red_list_category_code", out var category) ? category.GetString() : null,
+                    url = item.TryGetProperty("url", out var url) ? url.GetString() : null,
+                    trend = item.TryGetProperty("population_trend", out var trend) ? trend.ToString() : null,
+                    global = item.TryGetProperty("scopes", out var scopes) && scopes.ValueKind == System.Text.Json.JsonValueKind.Array
+                        && scopes.EnumerateArray().Any(scope => scope.TryGetProperty("code", out var code) && code.ToString() == "1")
+                })
+                .Where(item => item.id > 0)
+                .OrderByDescending(item => item.global)
+                .ThenByDescending(item => item.latest)
+                .ThenByDescending(item => item.date)
+                .ToList();
+
+            if (records.Count == 0)
+                return NotFound(new { configured = true, available = false, message = "IUCN returned no usable assessment records for this species." });
+
+            var selected = records.FirstOrDefault(item => item.global && item.latest)
+                ?? records.FirstOrDefault(item => item.latest)
+                ?? records[0];
+
+            var trend = selected.trend;
+            var assessmentUrl = selected.url;
+            try
+            {
+                var detailUrl = "https://api.iucnredlist.org/api/v4/assessment/" + selected.id;
+                using var detailResponse = await client.GetAsync(detailUrl, cancellationToken);
+                if (detailResponse.IsSuccessStatusCode)
+                {
+                    using var detailJson = System.Text.Json.JsonDocument.Parse(await detailResponse.Content.ReadAsStringAsync(cancellationToken));
+                    var detail = detailJson.RootElement;
+                    if (detail.TryGetProperty("population_trend", out var detailedTrend) && detailedTrend.ValueKind == System.Text.Json.JsonValueKind.String)
+                        trend = detailedTrend.GetString();
+                    if (detail.TryGetProperty("url", out var detailedUrl) && detailedUrl.ValueKind == System.Text.Json.JsonValueKind.String)
+                        assessmentUrl = detailedUrl.GetString();
+                }
+            }
+            catch (HttpRequestException) { }
+
+            var response = new
+            {
+                configured = true,
+                available = true,
+                scientificName = genus + " " + speciesName,
+                populationTrend = string.IsNullOrWhiteSpace(trend) ? "Unknown / not recorded" : trend,
+                latestAssessment = new { selected.id, selected.date, selected.year, selected.category, url = assessmentUrl, scope = selected.global ? "Global" : "Regional" },
+                assessmentHistory = records.Take(5).Select(item => new
+                {
+                    item.date, item.year, item.category,
+                    populationTrend = string.IsNullOrWhiteSpace(item.trend) ? "Not recorded" : item.trend,
+                    item.url, scope = item.global ? "Global" : "Regional"
+                }),
+                populationEstimate = (object?)null,
+                note = "This is the population trend reported in IUCN assessments, not a live animal count. A numeric population estimate is shown only when the assessment explicitly provides one.",
+                source = "IUCN Red List of Threatened Species API v4",
+                sourceUrl = "https://www.iucnredlist.org/",
+                retrievedAt = DateTimeOffset.UtcNow
+            };
+            _cache.Set(cacheKey, response, TimeSpan.FromHours(12));
+            return Ok(response);
+        }
+        catch (HttpRequestException)
+        {
+            return StatusCode(503, new { message = "IUCN Red List is temporarily unavailable. Please retry later." });
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return StatusCode(502, new { message = "IUCN returned an unreadable assessment response." });
+        }
+    }
+
     [HttpGet("commons-images")]
     public async Task<IActionResult> CommonsImages([FromQuery] string q)
     {
