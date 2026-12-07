@@ -186,7 +186,7 @@
         </div>
 
         <div id="compareTray" class="compare-tray hidden" aria-live="polite">
-            <div><strong id="compareTrayCount">0 species selected</strong><span id="compareTrayHint"> Select up to three animals to compare their catalogue details.</span></div>
+            <div class="min-w-0"><strong id="compareTrayCount">0 species selected</strong><span id="compareTrayHint"> Select up to three animals to compare their catalogue details.</span><p id="compareTrayNames" class="text-xs text-[#b7d3a5] mt-1 break-words"></p></div>
             <button id="viewComparison" type="button" class="btn-primary !py-2.5 !px-5">View comparison ↓</button>
         </div>
 
@@ -198,12 +198,12 @@
 
         <div id="explorerGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
-        <section id="speciesComparison" class="glass rounded-3xl p-6 mt-10 hidden" aria-live="polite">
+        <section id="speciesComparison" class="glass rounded-3xl p-6 mt-10 hidden" aria-live="polite" aria-labelledby="speciesComparisonTitle">
             <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
                 <div>
                     <p class="eyebrow mb-2">Side-by-side research</p>
-                    <h2 class="text-2xl serif">Compare selected species</h2>
-                    <p id="comparisonHelp" class="text-sm text-gray-400 mt-2">Choose up to three animals using the Compare control on each card.</p>
+                    <h2 id="speciesComparisonTitle" class="text-2xl serif">Side-by-side animal comparison</h2>
+                    <p id="comparisonHelp" class="text-sm text-gray-400 mt-2">Select at least two animals. This comparison appears here, below the animal cards.</p>
                 </div>
                 <div class="flex gap-2">
                     <button id="clearComparison" class="btn-outline !py-2 !px-4 text-sm">Clear</button>
