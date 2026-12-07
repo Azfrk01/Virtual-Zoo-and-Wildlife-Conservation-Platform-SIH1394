@@ -184,14 +184,14 @@ function csvCell(value) {
   if (typeof textValue === "object") textValue = JSON.stringify(textValue);
   textValue = String(textValue);
   // Prevent spreadsheet formula execution when an exported value is opened in Excel.
-  if (/^[\\s]*[=+@\\-]/.test(textValue)) textValue = "'" + textValue;
+  if (/^[\s]*[=+@\-]/.test(textValue)) textValue = "'" + textValue;
   return '"' + textValue.replace(/"/g, '""') + '"';
 }
 
 function toCsv(rows, columns) {
   const header = columns.map(column => csvCell(column.label)).join(",");
   const body = rows.map(row => columns.map(column => csvCell(row[column.key])).join(","));
-  return [header, ...body].join("\\r\\n");
+  return [header, ...body].join("\r\n");
 }
 
 async function fetchExportData() {
@@ -253,7 +253,7 @@ $("exportAnimalsCsv").addEventListener("click", () => runExport("exportAnimalsCs
     ["threats","Threats"],["conservationActions","Conservation actions"],
     ["isExtinct","Extinct"],["isFeatured","Featured"],["imageUrl","Image URL"]
   ].map(([key,label])=>({key,label}));
-  downloadExport("wildsphere-animals.csv", "\\uFEFF" + toCsv(result.data || [], columns), "text/csv;charset=utf-8");
+  downloadExport("wildsphere-animals.csv", "\uFEFF" + toCsv(result.data || [], columns), "text/csv;charset=utf-8");
 }));
 
 $("exportHabitatsCsv").addEventListener("click", () => runExport("exportHabitatsCsv", "wildsphere-habitats.csv", async () => {
@@ -263,7 +263,7 @@ $("exportHabitatsCsv").addEventListener("click", () => runExport("exportHabitats
     ["description","Description"],["animals","Associated animals"],["threats","Threats"],
     ["conservationActions","Conservation actions"],["imageUrl","Image URL"]
   ].map(([key,label])=>({key,label}));
-  downloadExport("wildsphere-habitats.csv", "\\uFEFF" + toCsv(result.data || [], columns), "text/csv;charset=utf-8");
+  downloadExport("wildsphere-habitats.csv", "\uFEFF" + toCsv(result.data || [], columns), "text/csv;charset=utf-8");
 }));
 
 $("exportQuestionsCsv").addEventListener("click", () => runExport("exportQuestionsCsv", "wildsphere-quiz-questions.csv", async () => {
@@ -273,5 +273,5 @@ $("exportQuestionsCsv").addEventListener("click", () => runExport("exportQuestio
     ["options","Options"],["correctAnswerIndex","Correct answer index (zero-based)"],
     ["explanation","Explanation"],["relatedAnimal","Related animal"],["isActive","Active"]
   ].map(([key,label])=>({key,label}));
-  downloadExport("wildsphere-quiz-questions.csv", "\\uFEFF" + toCsv(result.data || [], columns), "text/csv;charset=utf-8");
+  downloadExport("wildsphere-quiz-questions.csv", "\uFEFF" + toCsv(result.data || [], columns), "text/csv;charset=utf-8");
 }));
