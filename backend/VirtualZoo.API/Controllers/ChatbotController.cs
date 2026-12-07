@@ -4,6 +4,7 @@ using MongoDB.Driver;
 using VirtualZoo.API.Data;
 using VirtualZoo.API.Models.Animals;
 using VirtualZoo.API.Services;
+using VirtualZoo.API.Models.Analytics;
 using System.Net;
 
 namespace VirtualZoo.API.Controllers
@@ -43,9 +44,12 @@ namespace VirtualZoo.API.Controllers
             catch (FormatException) { return BadRequest(new { message = "The uploaded image data is invalid." }); }
             if (imageBytes.Length == 0 || imageBytes.Length > 4 * 1024 * 1024)
                 return BadRequest(new { message = "Choose an image smaller than 4 MB." });
+            var timer = System.Diagnostics.Stopwatch.StartNew();
             try
             {
                 var result = await _gemini.IdentifyAnimalAsync(request.MimeType.ToLowerInvariant(), request.ImageData, cancellationToken);
+                timer.Stop();
+                await TrackUsageAsync("image-identification", "image", timer.ElapsedMilliseconds, cancellationToken);
                 return Ok(new { identification = result });
             }
             catch (InvalidOperationException exception)
@@ -116,6 +120,7 @@ namespace VirtualZoo.API.Controllers
                 catalogueContext = "The live animal catalogue could not be loaded for this request. Do not guess current catalogue records.";
             }
 
+            var timer = System.Diagnostics.Stopwatch.StartNew();
             try
             {
                 var reply = await _gemini.GenerateReplyAsync(
@@ -123,6 +128,8 @@ namespace VirtualZoo.API.Controllers
                     catalogueContext,
                     request.Mode,
                     cancellationToken);
+                timer.Stop();
+                await TrackUsageAsync("chat", request.Mode, timer.ElapsedMilliseconds, cancellationToken);
                 return Ok(new { reply });
             }
             catch (InvalidOperationException exception)
@@ -140,6 +147,23 @@ namespace VirtualZoo.API.Controllers
                     ? "The free Gemini API quota is temporarily exhausted. Please wait and try again."
                     : "Gemini is temporarily unavailable. Please try again shortly.";
                 return StatusCode(status, new { message });
+            }
+        }
+
+        // Store aggregate usage metadata only. Never persist prompts, uploaded images,
+        // user identifiers, email addresses or IP addresses in analytics events.
+        private async Task TrackUsageAsync(string feature, string mode, long durationMs, CancellationToken ct)
+        {
+            try
+            {
+                await _database.ChatbotUsageEvents.InsertOneAsync(new ChatbotUsageEvent {
+                    Feature = feature, Mode = mode, Succeeded = true,
+                    DurationMs = durationMs, CreatedAtUtc = DateTime.UtcNow
+                }, cancellationToken: ct);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogWarning(exception, "Could not record chatbot usage analytics.");
             }
         }
     }
