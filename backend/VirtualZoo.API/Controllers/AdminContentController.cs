@@ -6,6 +6,7 @@ using VirtualZoo.API.Data;
 using VirtualZoo.API.Models.Animals;
 using VirtualZoo.API.Models.Habitats;
 using VirtualZoo.API.Models.Quizzes;
+using VirtualZoo.API.Models.Analytics;
 
 namespace VirtualZoo.API.Controllers;
 
@@ -187,6 +188,22 @@ public sealed class AdminContentController : ControllerBase
         return Ok(new { success = true, totalCompleted = results.Count,
             averageScore = results.Count == 0 ? 0 : Math.Round(results.Average(x => x.ScorePercentage), 1),
             categoryBreakdown = byCategory });
+    }
+
+    [HttpGet("chatbot-analytics")]
+    public async Task<IActionResult> ChatbotAnalytics(CancellationToken ct)
+    {
+        var since = DateTime.UtcNow.AddDays(-30);
+        var events = await _db.ChatbotUsageEvents.Find(x => x.CreatedAtUtc >= since).ToListAsync(ct);
+        var byFeature = events.GroupBy(x => x.Feature)
+            .Select(g => new { feature = g.Key, requests = g.Count(), averageDurationMs = Math.Round(g.Average(x => (double)x.DurationMs)) })
+            .OrderByDescending(x => x.requests).ToList();
+        var byMode = events.Where(x => x.Feature == "chat").GroupBy(x => x.Mode)
+            .Select(g => new { mode = g.Key, requests = g.Count() })
+            .OrderByDescending(x => x.requests).ToList();
+        return Ok(new { success = true, periodDays = 30, totalRequests = events.Count,
+            averageDurationMs = events.Count == 0 ? 0 : Math.Round(events.Average(x => (double)x.DurationMs)),
+            byFeature, byMode });
     }
 
     private static string[] Clean(string[]? values) => (values ?? [])
