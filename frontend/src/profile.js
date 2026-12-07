@@ -227,7 +227,7 @@ function renderRecentlyViewedAnimals() {
         const status = escapeHTML(item.status || "Status not recorded");
         return '<article class="profile-collection-card">' +
             '<div class="profile-collection-image-wrap"><img src="' + image + '" alt="' + name + '" class="profile-collection-image" loading="lazy" onerror="this.onerror=null;this.src=\'./assets/animals/placeholder.svg\';"></div>' +
-            '<div class="p-4"><p class="text-xs text-emerald-400 mb-2">' + category + ' · ' + status + '</p><h3 class="text-lg serif">' + name + '</h3><p class="text-xs italic text-gray-500 mt-1">' + scientific + '</p><a class="btn-outline inline-flex mt-4 !px-3 !py-2 text-xs" href="explorer.html?animal=' + encodeURIComponent(item.id) + '">View in Explorer →</a></div></article>';
+            '<div class="p-4"><p class="text-xs text-emerald-400 mb-2">' + category + ' · ' + status + '</p><h3 class="text-lg serif">' + name + '</h3><p class="text-xs italic text-gray-500 mt-1">' + scientific + '</p><a class="btn-outline inline-flex mt-4 !px-3 !py-2 text-xs" href="explorer.html#explorerGrid?animal=' + encodeURIComponent(item.id) + '">View in Explorer →</a></div></article>';
     }).join("");
 }
 document.getElementById("clearRecentAnimals")?.addEventListener("click", () => {
